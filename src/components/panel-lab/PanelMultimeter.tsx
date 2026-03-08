@@ -3,8 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Clock, Trash2 } from 'lucide-react';
 import { type PanelFault } from './PanelFaultSimulator';
 import { soundEngine } from '@/lib/soundEngine';
-import { Zap, Clock, Trash2 } from 'lucide-react';
-import { type PanelFault } from './PanelFaultSimulator';
 
 // Panel item → multimeter measurement points
 const panelTerminals: Record<string, { label: string; points: string[] }> = {
