@@ -10,6 +10,7 @@ import ControllerBoardSelector from '@/components/panel-lab/ControllerBoardSelec
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
 import ArcodeParameterScreen from '@/components/panel-lab/ArcodeParameterScreen';
+import { BrandParameterScreen, RelayControlScreen, type BrandId } from '@/components/panel-lab/BrandParameterScreen';
 import ControllerComparisonTable from '@/components/panel-lab/ControllerComparisonTable';
 import PanelFaultSimulator, { panelFaults } from '@/components/panel-lab/PanelFaultSimulator';
 import PanelMultimeter from '@/components/panel-lab/PanelMultimeter';
