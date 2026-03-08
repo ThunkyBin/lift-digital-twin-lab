@@ -21,6 +21,7 @@ import { soundEngine } from '@/lib/soundEngine';
 const Simulator = () => {
   const { infoPanelOpen, viewMode, setViewMode, tickAnimation } = useElevatorStore();
   const [showOscilloscope, setShowOscilloscope] = useState(false);
+  const { t } = useI18n();
 
   // Animation loop
   useEffect(() => {
