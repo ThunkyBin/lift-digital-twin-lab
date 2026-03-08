@@ -3,20 +3,24 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Gauge, AlertTriangle, Wrench, Shield, BookOpen, ChevronRight, Box, Zap, Cog } from 'lucide-react';
 import heroImage from '@/assets/hero-elevator.jpg';
+import { elevatorComponents } from '@/data/elevatorComponents';
+import { faultScenarios } from '@/data/faultScenarios';
+import { inspectionChecklist } from '@/data/inspectionChecklist';
+import { elevatorTypes } from '@/data/elevatorTypes';
 
 const features = [
   { icon: Gauge, title: 'Simülatör', desc: '3D etkileşimli asansör modeli', link: '/simulator', color: 'text-primary' },
-  { icon: AlertTriangle, title: 'Arıza Lab', desc: '10 temel arıza senaryosu', link: '/faults', color: 'text-safety-yellow' },
+  { icon: AlertTriangle, title: 'Arıza Lab', desc: `${faultScenarios.length} arıza senaryosu`, link: '/faults', color: 'text-safety-yellow' },
   { icon: Wrench, title: 'Pano Lab', desc: 'Kumanda panosu keşfi', link: '/panel', color: 'text-safety-blue' },
   { icon: Shield, title: 'Denetim', desc: 'Periyodik kontrol eğitimi', link: '/inspection', color: 'text-safety-green' },
   { icon: BookOpen, title: 'Öğrenme', desc: 'Senaryo bazlı eğitim', link: '/learn', color: 'text-copper' },
 ];
 
 const stats = [
-  { value: '25+', label: 'Bileşen' },
-  { value: '10', label: 'Arıza Senaryosu' },
-  { value: '20', label: 'Denetim Maddesi' },
-  { value: '6', label: 'Eğitim Modülü' },
+  { value: `${elevatorComponents.length}`, label: 'Bileşen' },
+  { value: `${faultScenarios.length}`, label: 'Arıza Senaryosu' },
+  { value: `${inspectionChecklist.length}`, label: 'Denetim Maddesi' },
+  { value: `${elevatorTypes.length}`, label: 'Asansör Tipi' },
 ];
 
 const Index = () => (
@@ -121,12 +125,12 @@ const Index = () => (
         <h2 className="text-xl font-bold text-foreground mb-8 text-center">Neler Yapabilirsiniz?</h2>
         <div className="grid md:grid-cols-3 gap-6 text-sm text-muted-foreground">
           <div className="space-y-3">
-            <div className="flex items-start gap-2"><Cog className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>25+ mekanik ve elektriksel bileşeni 3D ortamda inceleyin</span></div>
+            <div className="flex items-start gap-2"><Cog className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>{elevatorComponents.length} mekanik ve elektriksel bileşeni 3D ortamda inceleyin</span></div>
             <div className="flex items-start gap-2"><Zap className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Kontaktör, röle ve sürücü mantığını öğrenin</span></div>
           </div>
           <div className="space-y-3">
             <div className="flex items-start gap-2"><Shield className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Emniyet zinciri akışını takip edin, kontakları test edin</span></div>
-            <div className="flex items-start gap-2"><AlertTriangle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>10 gerçekçi arıza senaryosuyla teşhis pratiği yapın</span></div>
+            <div className="flex items-start gap-2"><AlertTriangle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>{faultScenarios.length} gerçekçi arıza senaryosuyla teşhis pratiği yapın</span></div>
           </div>
           <div className="space-y-3">
             <div className="flex items-start gap-2"><BookOpen className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Başlangıç ve uzman seviyesinde teknik bilgilere erişin</span></div>
