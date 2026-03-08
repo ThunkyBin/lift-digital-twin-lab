@@ -914,7 +914,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       <rect x={6} y={6} width={708} height={1.5} rx={1} fill="hsl(200 5% 25%)" opacity={0.4} />
 
       {/* Mounting holes with realistic depth */}
-      {[{ x: 18, y: 18 }, { x: 698, y: 18 }, { x: 18, y: 692 }, { x: 698, y: 692 }].map((p, i) => (
+      {[{ x: 18, y: 18 }, { x: 698, y: 18 }, { x: 18, y: 892 }, { x: 698, y: 892 }].map((p, i) => (
         <g key={i}>
           <circle cx={p.x} cy={p.y} r={6} fill="hsl(200 5% 8%)" />
           <circle cx={p.x} cy={p.y} r={5} fill="url(#screw-grad)" stroke="hsl(200 5% 35%)" strokeWidth={0.5} />
