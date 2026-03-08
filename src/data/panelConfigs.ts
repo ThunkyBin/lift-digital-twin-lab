@@ -152,6 +152,11 @@ const mrlWireRoutes: WireRoute[] = [
   { id: 'w-plc-vfd', from: 'plc1', to: 'vfd', signal: 'Hız Referansı', signalEn: 'Speed Reference', description: 'PLC\'den sürücüye hız referansı.', color: 'hsl(var(--accent))', type: 'signal', voltage: '0-10V Analog', points: [[190, 530], [680, 530], [680, 400], [650, 400]] },
   { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha Sinyalleri', signalEn: 'Field I/O', description: 'Saha giriş/çıkış sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [60, 560], [60, 680]] },
   { id: 'w-f6-km4', from: 'f6', to: 'km4', signal: 'Fren Besleme', signalEn: 'Brake Power', description: 'Fren kontaktörü besleme.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[590, 220], [590, 260], [690, 260], [690, 380], [400, 380]] },
+  // New component wires
+  { id: 'w-vfd-enc', from: 'vfd', to: 'enc1', signal: 'Encoder Sinyali', signalEn: 'Encoder Signal', description: 'VVVF sürücüden encoder kartına A/B/Z sinyal hattı.', color: 'hsl(var(--accent))', type: 'signal', voltage: '5V HTL', points: [[600, 460], [600, 700], [610, 700], [610, 740]] },
+  { id: 'w-ptc-plc', from: 'ptc1', to: 'plc1', signal: 'PTC Koruma', signalEn: 'Thermistor Protection', description: 'Motor termistör koruma rölesi → PLC arıza girişi.', color: 'hsl(var(--safety-yellow))', type: 'safety', voltage: '24V DC', points: [[530, 520], [530, 550], [190, 550]] },
+  { id: 'w-ups-tr1', from: 'ups1', to: 'tr1', signal: 'UPS Besleme', signalEn: 'UPS Power', description: 'Kesintisiz güç kaynağından trafo beslemesi.', color: 'hsl(var(--copper))', type: 'power', voltage: '24V DC', points: [[610, 830], [610, 700], [690, 700], [690, 220], [550, 220]] },
+  { id: 'w-pe-tb1', from: 'pe-bar', to: 'tb1', signal: 'PE Toprak', signalEn: 'PE Ground', description: 'Topraklama barası bağlantısı.', color: 'hsl(90 60% 45%)', type: 'safety', voltage: 'PE', points: [[360, 895], [360, 705]] },
 ];
 
 // ═══════════════════════════════════════
