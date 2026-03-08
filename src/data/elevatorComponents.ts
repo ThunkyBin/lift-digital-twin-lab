@@ -56,7 +56,9 @@ export interface FaultScenario {
   diagnosticSteps: string[];
   solution: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
-  category: 'door' | 'motor' | 'safety' | 'electrical' | 'mechanical' | 'sensor';
+  category: 'door' | 'motor' | 'safety' | 'electrical' | 'mechanical' | 'sensor' | 'hydraulic' | 'communication' | 'controller';
+  elevatorType?: 'mrl' | 'geared' | 'hydraulic' | 'freight' | 'all';
+  controllerBrand?: 'arkel' | 'kone' | 'otis' | 'schindler' | 'thyssen' | 'yilmaz' | 'generic';
 }
 
 export interface SafetyChainLink {
