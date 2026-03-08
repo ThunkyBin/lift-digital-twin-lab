@@ -378,6 +378,63 @@ const ArcodeParameterScreen = () => {
                 </div>
               </motion.div>
             )}
+            {menuState === 'faultLog' && (
+              <motion.div
+                key="faultLog"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.15 }}
+                className="p-2"
+              >
+                <div className="text-[10px] font-mono text-[#ff6b6b] mb-2 border-b border-[#3a1a1a]/50 pb-1 flex items-center gap-2">
+                  <span className="text-xs">⚠️</span>
+                  ARIZA GEÇMİŞİ — {filteredFaults.length} kayıt
+                </div>
+                {/* Severity filter */}
+                <div className="flex gap-1 mb-2">
+                  {(['all', 'critical', 'warning', 'info'] as const).map(f => (
+                    <button
+                      key={f}
+                      onClick={() => setFaultFilter(f)}
+                      className={`px-1.5 py-0.5 rounded text-[8px] font-mono transition-colors ${
+                        faultFilter === f
+                          ? f === 'critical' ? 'bg-[#ff4444]/20 text-[#ff4444]'
+                            : f === 'warning' ? 'bg-[#ffa94a]/20 text-[#ffa94a]'
+                            : f === 'info' ? 'bg-[#4a9eff]/20 text-[#4a9eff]'
+                            : 'bg-[#1a3a6a] text-[#7ab8ff]'
+                          : 'text-[#7ab8ff]/40 hover:text-[#7ab8ff]/70'
+                      }`}
+                    >
+                      {f === 'all' ? 'TÜMÜ' : f === 'critical' ? 'KRİTİK' : f === 'warning' ? 'UYARI' : 'BİLGİ'}
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-0.5 max-h-[200px] overflow-y-auto scrollbar-thin">
+                  {filteredFaults.map((fault) => (
+                    <div
+                      key={fault.code}
+                      className={`px-2 py-1.5 rounded text-[9px] font-mono border-l-2 ${
+                        fault.severity === 'critical' ? 'border-l-[#ff4444] bg-[#ff4444]/5' :
+                        fault.severity === 'warning' ? 'border-l-[#ffa94a] bg-[#ffa94a]/5' :
+                        'border-l-[#4a9eff] bg-[#4a9eff]/5'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={`font-bold ${
+                          fault.severity === 'critical' ? 'text-[#ff4444]' :
+                          fault.severity === 'warning' ? 'text-[#ffa94a]' : 'text-[#4a9eff]'
+                        }`}>{fault.code}</span>
+                        <span className="text-[#7ab8ff] flex-1 truncate">{fault.name}</span>
+                        <span className="text-[#7ab8ff]/30">×{fault.count}</span>
+                      </div>
+                      <div className="text-[8px] text-[#4a9eff]/40 mt-0.5">{fault.timestamp}</div>
+                      <div className="text-[8px] text-[#7ab8ff]/50 mt-0.5 leading-tight">{fault.description}</div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       </div>
