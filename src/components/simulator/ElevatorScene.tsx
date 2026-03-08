@@ -9,6 +9,10 @@ import {
   PBR_Encoder, PBR_CircuitBreaker, PBR_CableBundle,
   PBR_SpeedGovernor, PBR_RescueDevice
 } from './PBRComponents';
+import { GearedPBRAssembly } from './PBRGearedComponents';
+import { HydraulicPBRAssembly } from './PBRHydraulicComponents';
+import { FreightPBRAssembly } from './PBRFreightComponents';
+import { FaultEffectsController } from './FaultEffects';
 
 // ─── Reusable clickable part ───
 const ElevatorPart = ({ component }: { component: typeof elevatorComponents[0] }) => {
