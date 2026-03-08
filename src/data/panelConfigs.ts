@@ -330,6 +330,8 @@ const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Koruma
   { id: 'd1', label: 'Fren Diyot 1', labelEn: 'D1 - Brake Diode 1', type: 'diode-block', x: 505, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Fren Diyot 2', labelEn: 'D2 - Brake Diode 2', type: 'diode-block', x: 540, y: 440, w: 28, h: 30 },
+  // Motor thermistor protection
+  { id: 'ptc1', label: 'Termistör Koruma', labelEn: 'PTC1 - Thermistor Relay', type: 'thermistor-relay', x: 580, y: 440, w: 45, h: 80, rating: 'LT3SA00M' },
   // Control — dynamic board
   makeControllerItem(boardId),
   // KBK expansion
@@ -343,6 +345,10 @@ const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety', type: 'relay', x: 525, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
   { id: 'k7', label: 'Yük Hücresi Rölesi', labelEn: 'K7 - Load Cell', type: 'relay', x: 580, y: 515, w: 45, h: 75, rating: 'Aşırı Yük' },
   { id: 'k8', label: 'Işık Perdesi Rölesi', labelEn: 'K8 - Light Curtain', type: 'relay', x: 635, y: 515, w: 45, h: 75, rating: '24VDC' },
+  // Auxiliary relays
+  { id: 'kr1', label: 'Ara Röle 1 (Fren)', labelEn: 'KR1 - Aux Brake', type: 'relay', x: 525, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr2', label: 'Ara Röle 2 (Kapı)', labelEn: 'KR2 - Aux Door', type: 'relay', x: 570, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr3', label: 'Ara Röle 3 (Yük)', labelEn: 'KR3 - Aux Load', type: 'relay', x: 615, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
   // Terminal bars
   { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 330, h: 45,
     terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1', '2001', '2000', '810', '840', 'LC'],
@@ -356,7 +362,10 @@ const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'speed-ctrl', label: 'Hız Kontrol', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 740, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz' },
   { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top', type: 'car-top', x: 230, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
   { id: 'door-card', label: 'Kapı Motor Kontrol', labelEn: 'Door Motor Ctrl', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Dikey Kayar' },
-  { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '32DI/16DO' },
+  // Encoder card
+  { id: 'enc1', label: 'Encoder Kartı', labelEn: 'ENC1 - Encoder Interface', type: 'encoder-card', x: 560, y: 740, w: 100, h: 80, rating: 'HTL 24V' },
+  // UPS
+  { id: 'ups1', label: 'Kesintisiz Güç', labelEn: 'UPS - Backup Power', type: 'ups', x: 560, y: 830, w: 100, h: 85, rating: '24V DC / 12Ah' },
   // Infrastructure
   ...makeInfrastructure(),
 ];
