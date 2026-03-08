@@ -1,10 +1,10 @@
 import Header from '@/components/layout/Header';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
 import { useState } from 'react';
-import { Wrench, Zap, Search, LayoutGrid, Monitor } from 'lucide-react';
+import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
-import PanelInterior, { panelItems } from '@/components/panel-lab/PanelInterior';
+import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
@@ -12,10 +12,19 @@ const panelComponents = elevatorComponents.filter(c =>
 
 type ViewMode = 'panel' | 'grid';
 
+const wireTypeLabels: Record<string, { name: string; color: string }> = {
+  power: { name: 'Güç Hattı', color: 'hsl(var(--safety-red))' },
+  control: { name: 'Kumanda Hattı', color: 'hsl(var(--copper))' },
+  signal: { name: 'Sinyal Hattı', color: 'hsl(var(--accent))' },
+  safety: { name: 'Güvenlik Hattı', color: 'hsl(var(--safety-green))' },
+};
+
 const PanelLab = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('panel');
+  const [showWires, setShowWires] = useState(false);
+  const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
 
   const filtered = panelComponents.filter(c => {
     if (!search) return true;
@@ -36,6 +45,19 @@ const PanelLab = () => {
     ? linkedComponent || (panelItem ? { name: panelItem.label, nameEn: panelItem.labelEn, description: `Tip: ${panelItem.type}`, rating: panelItem.rating } : null)
     : gridSelected;
 
+  // Selected wire info
+  const selectedWire = wireRoutes.find(w => w.id === selectedWireId);
+  const wireFrom = selectedWire ? panelItems.find(p => p.id === selectedWire.from) : null;
+  const wireTo = selectedWire ? panelItems.find(p => p.id === selectedWire.to) : null;
+
+  // Wires related to selected component
+  const relatedWires = selectedId
+    ? wireRoutes.filter(w => w.from === selectedId || w.to === selectedId)
+    : [];
+
+  // Show wire detail or component detail
+  const showWireDetail = selectedWire && !detail;
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -50,17 +72,27 @@ const PanelLab = () => {
               <h1 className="text-lg font-bold text-foreground">Kumanda Panosu Laboratuvarı</h1>
               <p className="text-xs text-muted-foreground">Pano içi bileşenleri keşfedin — tıklayarak detay görün</p>
             </div>
+            {/* Wire toggle */}
+            {viewMode === 'panel' && (
+              <button
+                onClick={() => { setShowWires(!showWires); if (!showWires) setSelectedWireId(null); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors ${showWires ? 'bg-accent text-accent-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+              >
+                <Cable className="w-3.5 h-3.5" />
+                KABLO
+              </button>
+            )}
             {/* View toggle */}
             <div className="flex gap-1 bg-secondary rounded-lg p-1">
               <button
-                onClick={() => { setViewMode('panel'); setSelectedId(null); }}
+                onClick={() => { setViewMode('panel'); setSelectedId(null); setSelectedWireId(null); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors ${viewMode === 'panel' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 <Monitor className="w-3.5 h-3.5" />
                 PANO
               </button>
               <button
-                onClick={() => { setViewMode('grid'); setSelectedId(null); }}
+                onClick={() => { setViewMode('grid'); setSelectedId(null); setSelectedWireId(null); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors ${viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -87,7 +119,13 @@ const PanelLab = () => {
             {viewMode === 'panel' ? (
               <div className="industrial-panel p-4 h-full flex items-center justify-center">
                 <div className="w-full max-w-[640px]">
-                  <PanelInterior selectedId={selectedId} onSelect={setSelectedId} />
+                  <PanelInterior
+                    selectedId={selectedId}
+                    onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
+                    showWires={showWires}
+                    selectedWireId={selectedWireId}
+                    onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
+                  />
                 </div>
               </div>
             ) : (
@@ -122,7 +160,7 @@ const PanelLab = () => {
 
         {/* Detail panel */}
         <AnimatePresence>
-          {detail && (
+          {(detail || selectedWire) && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 340, opacity: 1 }}
@@ -131,8 +169,58 @@ const PanelLab = () => {
               className="border-l border-border bg-card overflow-y-auto flex-shrink-0"
             >
               <div className="p-4">
-                {/* Full component detail */}
-                {'function' in detail ? (
+                {/* Wire detail */}
+                {selectedWire && !detail ? (
+                  <>
+                    <div className="flex items-center gap-2 mb-3">
+                      <Cable className="w-4 h-4" style={{ color: selectedWire.color }} />
+                      <div
+                        className="px-2 py-0.5 rounded text-[10px] font-mono font-medium"
+                        style={{ backgroundColor: selectedWire.color + '20', color: selectedWire.color, border: `1px solid ${selectedWire.color}40` }}
+                      >
+                        {wireTypeLabels[selectedWire.type]?.name || selectedWire.type}
+                      </div>
+                    </div>
+                    <h3 className="text-sm font-bold text-foreground mb-1">{selectedWire.signal}</h3>
+                    <p className="text-[10px] font-mono text-muted-foreground mb-3">{selectedWire.signalEn}</p>
+                    <p className="text-xs text-muted-foreground mb-4 leading-relaxed">{selectedWire.description}</p>
+
+                    {selectedWire.voltage && (
+                      <div className="p-2 rounded bg-secondary/50 text-xs mb-3">
+                        <div className="font-medium text-foreground mb-1">Gerilim / Tip:</div>
+                        <div className="text-muted-foreground font-mono">{selectedWire.voltage}</div>
+                      </div>
+                    )}
+
+                    <div className="p-2 rounded bg-secondary/50 text-xs mb-3">
+                      <div className="font-medium text-foreground mb-1">Bağlantı:</div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <button
+                          onClick={() => { setSelectedId(selectedWire.from); setSelectedWireId(null); }}
+                          className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-mono hover:bg-primary/20 transition-colors"
+                        >
+                          {wireFrom?.labelEn?.split(' - ')[0] || selectedWire.from}
+                        </button>
+                        <span className="text-muted-foreground">→</span>
+                        <button
+                          onClick={() => { setSelectedId(selectedWire.to); setSelectedWireId(null); }}
+                          className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-mono hover:bg-primary/20 transition-colors"
+                        >
+                          {wireTo?.labelEn?.split(' - ')[0] || selectedWire.to}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Wire color indicator */}
+                    <div className="p-2 rounded bg-secondary/50 text-xs">
+                      <div className="font-medium text-foreground mb-1">Kablo Rengi:</div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-3 rounded" style={{ backgroundColor: selectedWire.color }} />
+                        <span className="text-muted-foreground font-mono">{selectedWire.type === 'power' ? 'Kırmızı / Siyah / Kahverengi' : selectedWire.type === 'safety' ? 'Yeşil / Sarı' : selectedWire.type === 'control' ? 'Mavi / Gri' : 'Beyaz / Mor'}</span>
+                      </div>
+                    </div>
+                  </>
+                ) : detail && 'function' in detail ? (
                   <>
                     <h3 className="text-sm font-bold text-foreground mb-1">{(detail as any).name}</h3>
                     <p className="text-[10px] font-mono text-muted-foreground mb-3">{(detail as any).nameEn}</p>
@@ -163,10 +251,28 @@ const PanelLab = () => {
                           ))}
                         </div>
                       )}
+                      {/* Related wires for this component */}
+                      {showWires && relatedWires.length > 0 && (
+                        <div className="p-2 rounded bg-secondary/50">
+                          <div className="font-medium text-foreground mb-2">Bağlı Kablolar:</div>
+                          <div className="space-y-1.5">
+                            {relatedWires.map(w => (
+                              <button
+                                key={w.id}
+                                onClick={() => { setSelectedWireId(w.id); setSelectedId(null); }}
+                                className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-primary/10 transition-colors"
+                              >
+                                <div className="w-3 h-1.5 rounded" style={{ backgroundColor: w.color }} />
+                                <span className="text-[10px] font-mono text-muted-foreground">{w.signal}</span>
+                                <span className="text-[9px] text-muted-foreground/50 ml-auto">{w.voltage}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </>
-                ) : (
-                  /* Panel-only item (no linked component) */
+                ) : detail ? (
                   <>
                     <h3 className="text-sm font-bold text-foreground mb-1">{(detail as any).name}</h3>
                     <p className="text-[10px] font-mono text-muted-foreground mb-3">{(detail as any).nameEn}</p>
@@ -177,8 +283,27 @@ const PanelLab = () => {
                         <div className="text-muted-foreground font-mono">{(detail as any).rating}</div>
                       </div>
                     )}
+                    {/* Related wires for panel-only items */}
+                    {showWires && relatedWires.length > 0 && (
+                      <div className="p-2 rounded bg-secondary/50 text-xs mt-3">
+                        <div className="font-medium text-foreground mb-2">Bağlı Kablolar:</div>
+                        <div className="space-y-1.5">
+                          {relatedWires.map(w => (
+                            <button
+                              key={w.id}
+                              onClick={() => { setSelectedWireId(w.id); setSelectedId(null); }}
+                              className="flex items-center gap-2 w-full text-left px-2 py-1 rounded hover:bg-primary/10 transition-colors"
+                            >
+                              <div className="w-3 h-1.5 rounded" style={{ backgroundColor: w.color }} />
+                              <span className="text-[10px] font-mono text-muted-foreground">{w.signal}</span>
+                              <span className="text-[9px] text-muted-foreground/50 ml-auto">{w.voltage}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </>
-                )}
+                ) : null}
               </div>
             </motion.div>
           )}
