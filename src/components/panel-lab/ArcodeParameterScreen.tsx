@@ -195,6 +195,7 @@ const ArcodeParameterScreen = () => {
   const handleBack = () => {
     if (menuState === 'edit') setMenuState('params');
     else if (menuState === 'params') setMenuState('groups');
+    else if (menuState === 'faultLog') setMenuState('groups');
   };
 
   const handleReset = () => {
