@@ -289,7 +289,7 @@ const PanelLab = () => {
                   <div className="w-full max-w-[640px]">
                     <PanelInterior
                       selectedId={selectedId}
-                      onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
+                      onSelect={(id) => { if (dragDistance.current < 5) { setSelectedId(id); setSelectedWireId(null); } }}
                       showWires={showWires}
                       selectedWireId={selectedWireId}
                       onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
