@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { elevatorComponents, safetyChainLinks, faultScenarios, type ElevatorComponent, type SafetyChainLink, type FaultScenario, type ComponentCategory } from '@/data/elevatorComponents';
 import { soundEngine } from '@/lib/soundEngine';
 import { type ElevatorTypeId } from '@/data/elevatorTypes';
-import { soundEngine } from '@/lib/soundEngine';
 
 export interface IOSignal {
   id: string;
