@@ -21,16 +21,52 @@ const makeInfrastructure = (): PanelItem[] => [
 // Build controller board item from spec
 const makeControllerItem = (boardId: ControllerBoardId, x = 70, y = 500, w = 160, h = 130): PanelItem => {
   const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
+  const isArcode = boardId === 'arcode';
   return {
     id: 'plc1',
-    label: `${board.brand} ${board.name}`,
-    labelEn: `${board.name} Main Board`,
+    label: isArcode ? `${board.brand} ${board.name} (Entegre Sürücü)` : `${board.brand} ${board.name}`,
+    labelEn: isArcode ? `${board.name} Integrated Drive` : `${board.name} Main Board`,
     type: boardId === 'generic-plc' ? 'plc' : 'arkel-board',
-    x, y, w, h,
+    x, y,
+    w: isArcode ? 200 : w,
+    h: isArcode ? 160 : h,
     componentId: 'control-board',
     status: 'on',
     boardModel: boardId,
+    rating: isArcode ? 'Entegre VVVF Sürücü' : undefined,
   } as PanelItem;
+};
+
+// Filter out separate VFD when ARCODE is selected (it has integrated drive)
+const isArcode = (boardId: ControllerBoardId) => boardId === 'arcode';
+
+const filterArcodeVfd = (items: PanelItem[], boardId: ControllerBoardId): PanelItem[] => {
+  if (!isArcode(boardId)) return items;
+  // Remove separate VFD, speed-ctrl references to VFD
+  return items.map(item => {
+    if (item.id === 'vfd') return null; // Remove separate VFD
+    if (item.id === 'speed-ctrl') {
+      return { ...item, label: 'Hız Kontrol (ARCODE)', labelEn: 'Speed Ctrl (Integrated)', rating: 'ARCODE Entegre' };
+    }
+    return item;
+  }).filter(Boolean) as PanelItem[];
+};
+
+const filterArcodeWires = (wires: WireRoute[], boardId: ControllerBoardId): WireRoute[] => {
+  if (!isArcode(boardId)) return wires;
+  return wires.map(w => {
+    // Redirect VFD wires to plc1 (ARCODE board)
+    if (w.from === 'vfd' || w.to === 'vfd') {
+      if (w.id === 'w-ol1-vfd') {
+        return { ...w, to: 'plc1', signal: 'Motor Besleme (Entegre)', signalEn: 'Motor Feed (Integrated)', description: 'Termik röleden ARCODE entegre sürücüye.', points: [[480, 380], [480, 460], [80, 460], [80, 500]] };
+      }
+      if (w.id === 'w-plc-vfd') {
+        return null; // No need — PLC IS the VFD
+      }
+      return { ...w, from: w.from === 'vfd' ? 'plc1' : w.from, to: w.to === 'vfd' ? 'plc1' : w.to };
+    }
+    return w;
+  }).filter(Boolean) as WireRoute[];
 };
 
 // ═══════════════════════════════════════
