@@ -148,6 +148,9 @@ const PanelLab = () => {
             {viewMode === 'panel' && (
               <DiagnosticGuide activeFaultId={activePanelFaultId} onActivateFault={setActivePanelFaultId} />
             )}
+            {viewMode === 'panel' && (
+              <SoundSettings />
+            )}
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button

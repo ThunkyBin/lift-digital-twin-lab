@@ -58,10 +58,42 @@ const ControllerComparisonTable = ({ onClose }: Props) => {
     >
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-bold text-foreground font-mono">KUMANDA KARTI KARŞILAŞTIRMA</h2>
-        <button onClick={onClose} className="w-7 h-7 rounded bg-secondary flex items-center justify-center hover:bg-destructive/20 transition-colors">
-          <X className="w-4 h-4 text-muted-foreground" />
-        </button>
+        <div className="flex items-center gap-1">
+          {/* Filter toggle */}
+          <button
+            onClick={() => setFilterActive(!filterActive)}
+            className={`flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono transition-colors ${
+              filterActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground bg-secondary'
+            }`}
+          >
+            <Filter className="w-3 h-3" />
+            FİLTRE {filterActive && selectedIds.size >= 2 ? `(${selectedIds.size})` : ''}
+          </button>
+          <button onClick={onClose} className="w-7 h-7 rounded bg-secondary flex items-center justify-center hover:bg-destructive/20 transition-colors">
+            <X className="w-4 h-4 text-muted-foreground" />
+          </button>
+        </div>
       </div>
+
+      {/* Filter chips */}
+      {filterActive && (
+        <div className="flex flex-wrap gap-1 mb-3">
+          <span className="text-[8px] font-mono text-muted-foreground py-1">2-3 kart seçin:</span>
+          {allBoards.map(b => (
+            <button
+              key={b.id}
+              onClick={() => toggleBoardFilter(b.id)}
+              className={`px-2 py-0.5 rounded text-[9px] font-mono transition-colors ${
+                selectedIds.has(b.id)
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-secondary text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="min-w-[700px]">
         <table className="w-full text-[10px] font-mono border-collapse">
