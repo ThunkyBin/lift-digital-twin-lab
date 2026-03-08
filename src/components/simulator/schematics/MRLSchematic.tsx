@@ -2,7 +2,7 @@ import { useElevatorStore } from '@/store/elevatorStore';
 import { faultScenarios } from '@/data/elevatorComponents';
 import { motion } from 'framer-motion';
 import AnimatedWire from './AnimatedWire';
-import { handleSchematicClick } from './SchematicMultimeter';
+import { handleSchematicClick, getTerminalForComponent } from './SchematicMultimeter';
 
 const MRLSchematic = () => {
   const { safetyChain, elevatorStatus, selectComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
