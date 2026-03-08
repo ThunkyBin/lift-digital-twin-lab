@@ -97,6 +97,7 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ProgressBadge />
           <span className="hidden lg:block text-[10px] font-mono text-muted-foreground">v1.0</span>
           <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden w-8 h-8 flex items-center justify-center">
             {mobileOpen ? <X className="w-5 h-5 text-foreground" /> : <Menu className="w-5 h-5 text-foreground" />}

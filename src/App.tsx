@@ -41,6 +41,7 @@ const App = () => (
           <Route path="/troubleshoot" element={<Troubleshooting />} />
           <Route path="/electrical" element={<ElectricalBasics />} />
           <Route path="/schematics" element={<SchematicReading />} />
+          <Route path="/progress" element={<Progress />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
