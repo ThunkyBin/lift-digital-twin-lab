@@ -389,32 +389,105 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       return;
     }
     let reading = 0;
+    const faultId = activeFaultId || '';
     const hasFault = activeFaultId !== null;
-    
-    switch (multimeter.mode) {
-      case 'ac-voltage':
-        if (multimeter.probeA === 'L1-N' || multimeter.probeB === 'L1-N') reading = hasFault ? 185 : 230;
-        else if (multimeter.probeA === 'L1-L2' || multimeter.probeB === 'L1-L2') reading = hasFault ? 320 : 400;
-        else if (multimeter.probeA === 'motor-U-V' || multimeter.probeB === 'motor-U-V') reading = hasFault ? 0 : 380;
-        else reading = Math.random() * 5;
-        break;
-      case 'dc-voltage':
-        if (multimeter.probeA === 'brake-coil' || multimeter.probeB === 'brake-coil') reading = hasFault ? 0 : 110;
-        else if (multimeter.probeA === 'control-24v' || multimeter.probeB === 'control-24v') reading = 24.1;
-        else if (multimeter.probeA === 'battery' || multimeter.probeB === 'battery') reading = hasFault ? 18 : 24;
-        else reading = Math.random() * 2;
-        break;
-      case 'resistance':
-        if (multimeter.probeA === 'brake-coil' || multimeter.probeB === 'brake-coil') reading = hasFault ? 99999 : 45;
-        else if (multimeter.probeA === 'motor-winding' || multimeter.probeB === 'motor-winding') reading = 2.3;
-        else if (multimeter.probeA === 'thermistor' || multimeter.probeB === 'thermistor') reading = hasFault ? 5000 : 120;
-        else reading = Math.random() * 10;
-        break;
-      case 'continuity':
-        reading = (multimeter.probeA === multimeter.probeB || 
-                   (multimeter.probeA === 'safety-chain-start' && multimeter.probeB === 'safety-chain-end' && !hasFault)) ? 1 : 0;
-        break;
+
+    // Fault-specific multimeter readings
+    const faultReadings: Record<string, Record<string, Record<string, number>>> = {
+      'fault-door-lock-open': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 0 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-photocell-active': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 0 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-contactor-not-pulling': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 0 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-contactor-stuck': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 385 },
+        'dc-voltage': { 'brake-coil': 110, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-fuse-blown': {
+        'ac-voltage': { 'L1-N': 0, 'L1-L2': 230, 'motor-U-V': 0 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 0, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-phase-error': {
+        'ac-voltage': { 'L1-N': 185, 'L1-L2': 320, 'motor-U-V': 0 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 20.5, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-leveling-error': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 380 },
+        'dc-voltage': { 'brake-coil': 110, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-brake-not-opening': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 380 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 99999, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+      'fault-encoder-error': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 0 },
+        'dc-voltage': { 'brake-coil': 0, 'control-24v': 24.1, 'battery': 24 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120, 'encoder-signal': 99999 },
+      },
+      'fault-ard-not-working': {
+        'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 380 },
+        'dc-voltage': { 'brake-coil': 110, 'control-24v': 24.1, 'battery': 18.2 },
+        'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120 },
+      },
+    };
+
+    // Normal readings
+    const normalReadings: Record<string, Record<string, number>> = {
+      'ac-voltage': { 'L1-N': 230, 'L1-L2': 400, 'motor-U-V': 380 },
+      'dc-voltage': { 'brake-coil': 110, 'control-24v': 24.1, 'battery': 24 },
+      'resistance': { 'brake-coil': 45, 'motor-winding': 2.3, 'thermistor': 120, 'encoder-signal': 0.5 },
+    };
+
+    const probeTerminal = multimeter.probeA || multimeter.probeB || '';
+
+    if (multimeter.mode === 'continuity') {
+      if (multimeter.probeA === multimeter.probeB) reading = 1;
+      else if (
+        (multimeter.probeA === 'safety-chain-start' && multimeter.probeB === 'safety-chain-end') ||
+        (multimeter.probeA === 'safety-chain-end' && multimeter.probeB === 'safety-chain-start')
+      ) {
+        reading = hasFault ? 0 : 1;
+      } else if (probeTerminal === 'door-lock-contact') {
+        reading = (faultId === 'fault-door-lock-open') ? 0 : 1;
+      } else {
+        reading = Math.random() > 0.5 ? 1 : 0;
+      }
+    } else {
+      // Look up fault-specific or normal readings
+      const faultTable = hasFault ? faultReadings[faultId]?.[multimeter.mode] : null;
+      const normalTable = normalReadings[multimeter.mode];
+      
+      // Try both probes as terminal keys
+      const terminalA = multimeter.probeA || '';
+      const terminalB = multimeter.probeB || '';
+      
+      if (faultTable) {
+        reading = faultTable[terminalA] ?? faultTable[terminalB] ?? (Math.random() * 3);
+      } else if (normalTable) {
+        reading = normalTable[terminalA] ?? normalTable[terminalB] ?? (Math.random() * 3);
+      } else {
+        reading = Math.random() * 5;
+      }
+
+      // Add small realistic noise
+      reading += (Math.random() - 0.5) * reading * 0.01;
     }
+    
     set(s => ({ multimeter: { ...s.multimeter, reading } }));
   },
 }));
