@@ -177,6 +177,11 @@ const MRLSchematic = ({ onWireClick }: SchematicProps) => {
         <ProbeMarker x={50} y={415} componentId="brake" />
       </g>
 
+      {/* Brake wire clickable */}
+      {onWireClick && (
+        <rect x={110} y={400} width={20} height={18} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-brake')} />
+      )}
+
       {/* Safety Chain */}
       <text x={550} y={65} textAnchor="middle" fill="hsl(var(--destructive))" fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">EMNİYET ZİNCİRİ</text>
       <AnimatedWire
