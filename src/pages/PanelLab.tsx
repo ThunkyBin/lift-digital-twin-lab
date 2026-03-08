@@ -14,6 +14,7 @@ import ControllerComparisonTable from '@/components/panel-lab/ControllerComparis
 import PanelFaultSimulator, { panelFaults } from '@/components/panel-lab/PanelFaultSimulator';
 import PanelMultimeter from '@/components/panel-lab/PanelMultimeter';
 import DiagnosticGuide from '@/components/panel-lab/DiagnosticGuide';
+import SoundSettings from '@/components/panel-lab/SoundSettings';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
