@@ -650,6 +650,42 @@ const PanelLab = () => {
                       </div>
                     )}
 
+                    {/* Brand-specific Parameter Screens */}
+                    {(['otis-gecb', 'kone-lcecpu', 'schindler-miconic', 'tk-mc2'] as BrandId[]).includes(controllerBoard as BrandId) && panelItem?.id === 'plc1' && (
+                      <div className="mt-3">
+                        <button
+                          onClick={() => setShowParamScreen(!showParamScreen)}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-primary/10 border border-primary/20 text-primary text-[11px] font-mono font-bold hover:bg-primary/20 transition-colors"
+                        >
+                          <Settings className="w-3.5 h-3.5" />
+                          {showParamScreen ? 'SERVİS MENÜSÜNÜ KAPAT' : 'SERVİS MENÜSÜNÜ AÇ'}
+                        </button>
+                        {showParamScreen && (
+                          <div className="mt-2">
+                            <BrandParameterScreen brandId={controllerBoard as BrandId} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Relay Control Screen */}
+                    {controllerBoard === 'relay-classic' && panelItem?.id === 'plc1' && (
+                      <div className="mt-3">
+                        <button
+                          onClick={() => setShowParamScreen(!showParamScreen)}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-amber-500/10 border border-amber-500/20 text-amber-500 text-[11px] font-mono font-bold hover:bg-amber-500/20 transition-colors"
+                        >
+                          <Settings className="w-3.5 h-3.5" />
+                          {showParamScreen ? 'RÖLE PANELINI KAPAT' : 'RÖLE PANELİNİ AÇ'}
+                        </button>
+                        {showParamScreen && (
+                          <div className="mt-2">
+                            <RelayControlScreen />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {showWires && relatedWires.length > 0 && (
                       <div className="p-2 rounded bg-secondary/50 text-xs mt-3">
                         <div className="font-medium text-foreground mb-2">Bağlı Kablolar:</div>
