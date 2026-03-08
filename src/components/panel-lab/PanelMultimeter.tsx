@@ -238,6 +238,7 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
   const handleModeChange = (m: MeterMode) => {
     setMode(m);
     setReading(null);
+    soundEngine.multimeterClick();
   };
 
   const getPointLabel = (pointId: string) => {
