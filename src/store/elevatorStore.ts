@@ -18,6 +18,21 @@ export interface ControllerBoardSpec {
   flatCables: string[];
   potCount: number;
   sideRelays: string[];
+  // Technical specs for detail panel
+  techSpecs?: {
+    firmware: string;
+    digitalInputs: number;
+    digitalOutputs: number;
+    analogInputs: number;
+    analogOutputs: number;
+    maxFloors: number;
+    communication: string[];
+    memory: string;
+    powerSupply: string;
+    dimensions: string;
+    certifications: string[];
+    specialFeatures: string[];
+  };
   // Drive specs (for integrated drive boards like ARCODE)
   driveSpecs?: {
     integratedDrive: boolean;
