@@ -1236,7 +1236,7 @@ const renderItem = (item: PanelItem, live: LiveState) => {
   }
 };
 
-const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect, customItems, customWires }: Props) => {
+const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect, customItems, customWires, panelFaultIds = [], panelFaultType = '' }: Props) => {
   const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
   const prevContactorStates = useRef<Record<string, boolean>>({});
 
@@ -1248,18 +1248,24 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
     return Number(sig?.value || 0);
   };
 
+  // Panel fault overrides contactor states
+  const hasPanelFault = panelFaultIds.length > 0;
+  const isPanelFaulted = (itemId: string) => panelFaultIds.includes(itemId);
+
   const live: LiveState = {
-    contactorPulled: animationState.contactorPulled,
+    contactorPulled: hasPanelFault && panelFaultType === 'stuck-on' && isPanelFaulted('km1') ? true : animationState.contactorPulled,
     isMoving: animationState.isMoving,
-    brakeOpen: animationState.brakeOpen,
+    brakeOpen: hasPanelFault && panelFaultType === 'stuck-off' && isPanelFaulted('km4') ? false : animationState.brakeOpen,
     direction: elevatorStatus.direction,
-    driveFreq: getSignalValue('ao-drive-freq'),
+    driveFreq: hasPanelFault && (panelFaultType === 'overheat' || panelFaultType === 'short-circuit') && isPanelFaulted('vfd') ? 0 : getSignalValue('ao-drive-freq'),
     driveVoltage: getSignalValue('ao-drive-voltage'),
     motorCurrent: getSignalValue('ai-motor-current'),
-    safetyChainOk: elevatorStatus.safetyChainOk,
-    hasFault: activeFaultId !== null,
-    affectedComponents: affected,
-    faultName: activeFault?.name || '',
+    safetyChainOk: hasPanelFault && isPanelFaulted('k1') ? false : elevatorStatus.safetyChainOk,
+    hasFault: activeFaultId !== null || hasPanelFault,
+    affectedComponents: [...affected, ...panelFaultIds],
+    faultName: activeFault?.name || (hasPanelFault ? panelFaultType : ''),
+    panelFaultIds,
+    panelFaultType,
   };
 
   const activeItems = customItems || panelItems;
