@@ -9,6 +9,10 @@ import {
   PBR_Encoder, PBR_CircuitBreaker, PBR_CableBundle,
   PBR_SpeedGovernor, PBR_RescueDevice
 } from './PBRComponents';
+import { GearedPBRAssembly } from './PBRGearedComponents';
+import { HydraulicPBRAssembly } from './PBRHydraulicComponents';
+import { FreightPBRAssembly } from './PBRFreightComponents';
+import { FaultEffectsController } from './FaultEffects';
 
 // ─── Reusable clickable part ───
 const ElevatorPart = ({ component }: { component: typeof elevatorComponents[0] }) => {
@@ -257,183 +261,56 @@ const MRLAssembly = () => {
   );
 };
 
-// ─── Machine Room Geared: Separate machine room + gear reducer ───
+// ─── Machine Room Geared: PBR Assembly ───
 const GearedAssembly = () => {
-  const staticIds = ['ropes', 'counterweight', 'traction-machine', 'brake', 'motor',
-    'vvvf-drive', 'speed-governor', 'guide-rails', 'main-contactor', 'brake-contactor',
-    'control-board', 'buffers', 'main-switch', 'rescue-device'];
-  const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
+  const structuralIds = ['ropes', 'counterweight', 'guide-rails', 'buffers'];
+  const structuralComps = elevatorComponents.filter(c => structuralIds.includes(c.id));
 
   return (
     <>
-      {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
+      {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-
-      {/* Machine room floor */}
-      <mesh position={[0, 9.5, 0]}>
-        <boxGeometry args={[5, 0.15, 5]} />
-        <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.5} />
-      </mesh>
-      {/* Machine room walls */}
-      <mesh position={[0, 11, 2.5]}>
-        <boxGeometry args={[5, 3, 0.1]} />
-        <meshStandardMaterial color="#1f2937" transparent opacity={0.12} metalness={0.6} roughness={0.4} />
-      </mesh>
-      <mesh position={[2.5, 11, 0]}>
-        <boxGeometry args={[0.1, 3, 5]} />
-        <meshStandardMaterial color="#1f2937" transparent opacity={0.1} metalness={0.6} roughness={0.4} />
-      </mesh>
-
-      {/* Gear Reducer (worm gear housing) */}
-      <CustomPart position={[-0.8, 7.2, 0]} scale={[0.9, 0.6, 0.7]} color="#4b5563" label="Dişli Redüktör (Solucan Dişli)" metalness={0.75} roughness={0.25} />
-      {/* Oil sight glass on reducer */}
-      <mesh position={[-0.8, 7.0, 0.36]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.02, 16]} />
-        <meshStandardMaterial color="#fbbf24" transparent opacity={0.7} metalness={0.3} roughness={0.1} />
-      </mesh>
-      {/* Larger motor for geared system */}
-      <CustomPart position={[-1.6, 7.2, 0]} scale={[0.8, 0.7, 0.8]} color="#1e40af" label="Asenkron Motor" meshType="cylinder" metalness={0.65} roughness={0.35} />
-      {/* Motor fan shroud */}
-      <mesh position={[-2.1, 7.2, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.35, 0.4, 0.15, 8]} />
-        <meshStandardMaterial color="#374151" metalness={0.6} roughness={0.4} />
-      </mesh>
-
+      <GearedPBRAssembly />
       <Html position={[0, 12, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          ⚙️ MAKİNE DAİRELİ – DİŞLİLİ
+          ⚙️ MAKİNE DAİRELİ – DİŞLİLİ (PBR)
         </div>
       </Html>
     </>
   );
 };
 
-// ─── Hydraulic: Piston, pump unit, tank ───
+// ─── Hydraulic: PBR Assembly ───
 const HydraulicAssembly = () => {
-  const pistonRef = useRef<THREE.Group>(null);
-
-  // Animate piston with cabin
-  useFrame(() => {
-    const cabinY = useElevatorStore.getState().animationState.cabinY;
-    if (pistonRef.current) pistonRef.current.scale.y = 1 + cabinY * 0.15;
-  });
-
-  const staticIds = ['speed-governor', 'guide-rails', 'buffers', 'main-switch', 'control-board',
-    'main-contactor', 'brake-contactor'];
+  const staticIds = ['speed-governor', 'guide-rails', 'buffers', 'control-board'];
   const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
 
   return (
     <>
       {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
-
-      {/* ── Hydraulic Cylinder (fixed) ── */}
-      <CustomPart position={[-1.3, 1, 0]} scale={[0.35, 8, 0.35]} color="#6b7280" label="Hidrolik Silindir" meshType="cylinder" metalness={0.8} roughness={0.2} />
-      
-      {/* ── Piston rod (extends with cabin) ── */}
-      <group ref={pistonRef} position={[-1.3, -1.5, 0]}>
-        <mesh>
-          <cylinderGeometry args={[0.08, 0.08, 5, 12]} />
-          <meshStandardMaterial color="#d1d5db" metalness={0.9} roughness={0.1} />
-        </mesh>
-      </group>
-
-      {/* ── Piston head (chrome) ── */}
-      <mesh position={[-1.3, 4.8, 0]}>
-        <cylinderGeometry args={[0.16, 0.16, 0.12, 16]} />
-        <meshStandardMaterial color="#e5e7eb" metalness={0.95} roughness={0.05} />
-      </mesh>
-
-      {/* ── Hydraulic Pump Unit (at ground level) ── */}
-      <group position={[-2.5, -4.2, 1]}>
-        {/* Tank */}
-        <CustomPart position={[0, 0, 0]} scale={[1.0, 0.8, 0.6]} color="#1f2937" label="Hidrolik Tank" metalness={0.7} roughness={0.3} />
-        {/* Pump motor */}
-        <CustomPart position={[0.7, 0.2, 0]} scale={[0.5, 0.5, 0.5]} color="#1e40af" label="Pompa Motoru" meshType="cylinder" metalness={0.65} roughness={0.35} />
-        {/* Pump body */}
-        <CustomPart position={[0.35, -0.1, 0]} scale={[0.3, 0.3, 0.3]} color="#4b5563" label="Hidrolik Pompa" meshType="cylinder" metalness={0.75} roughness={0.25} />
-        {/* Oil level sight glass */}
-        <mesh position={[-0.51, 0.1, 0]}>
-          <boxGeometry args={[0.02, 0.4, 0.08]} />
-          <meshStandardMaterial color="#fbbf24" transparent opacity={0.6} metalness={0.3} roughness={0.1} />
-        </mesh>
-        {/* Pressure gauge */}
-        <mesh position={[0.2, 0.45, 0.31]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.03, 16]} />
-          <meshStandardMaterial color="#f8fafc" metalness={0.4} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* ── Valve block ── */}
-      <CustomPart position={[-1.8, -3.5, 0]} scale={[0.4, 0.5, 0.3]} color="#374151" label="Valf Bloğu" metalness={0.7} roughness={0.3} />
-
-      {/* ── Hydraulic hoses ── */}
-      {[0, 0.15].map((z, i) => (
-        <mesh key={`hose-${i}`} position={[-1.8, -1.5, z]}>
-          <cylinderGeometry args={[0.03, 0.03, 4, 8]} />
-          <meshStandardMaterial color="#111827" metalness={0.3} roughness={0.8} />
-        </mesh>
-      ))}
-
-      {/* ── Manual lowering valve ── */}
-      <CustomPart position={[-2.2, -3.8, 0.5]} scale={[0.15, 0.25, 0.15]} color="#dc2626" label="Manuel İniş Valfi" meshType="cylinder" metalness={0.5} roughness={0.5} />
-
+      <HydraulicPBRAssembly />
       <Html position={[0, 6, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          🛢️ HİDROLİK ASANSÖR
+          🛢️ HİDROLİK ASANSÖR (PBR)
         </div>
       </Html>
     </>
   );
 };
 
-// ─── Freight / Monşarj: Heavy duty, geared, big cabin ───
+// ─── Freight / Monşarj: PBR Assembly ───
 const FreightAssembly = () => {
-  const staticIds = ['ropes', 'counterweight', 'traction-machine', 'brake', 'motor',
-    'vvvf-drive', 'speed-governor', 'guide-rails', 'main-contactor', 'brake-contactor',
-    'control-board', 'buffers', 'main-switch', 'rescue-device'];
-  const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
+  const structuralIds = ['ropes', 'counterweight'];
+  const structuralComps = elevatorComponents.filter(c => structuralIds.includes(c.id));
 
   return (
     <>
-      {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
+      {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-
-      {/* Machine room floor */}
-      <mesh position={[0, 9.5, 0]}>
-        <boxGeometry args={[6, 0.15, 6]} />
-        <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.5} />
-      </mesh>
-
-      {/* Heavy duty gear reducer */}
-      <CustomPart position={[-0.8, 7.2, 0]} scale={[1.1, 0.7, 0.9]} color="#4b5563" label="Ağır Hizmet Redüktör" metalness={0.75} roughness={0.25} />
-      {/* Large motor */}
-      <CustomPart position={[-1.8, 7.2, 0]} scale={[0.9, 0.8, 0.9]} color="#1e3a5f" label="Ağır Hizmet Motor" meshType="cylinder" metalness={0.65} roughness={0.35} />
-
-      {/* Heavy duty guide rails (thicker) */}
-      <mesh position={[-1.5, 3, 0]}>
-        <boxGeometry args={[0.12, 10, 0.12]} />
-        <meshStandardMaterial color="#6b7280" metalness={0.7} roughness={0.3} />
-      </mesh>
-      <mesh position={[1.8, 3, 0]}>
-        <boxGeometry args={[0.12, 10, 0.12]} />
-        <meshStandardMaterial color="#6b7280" metalness={0.7} roughness={0.3} />
-      </mesh>
-
-      {/* Load cell platform indicator */}
-      <CustomPart position={[0, -4.6, 0]} scale={[2, 0.08, 2]} color="#92400e" label="Yük Hücresi Platformu" metalness={0.5} roughness={0.5} />
-
-      {/* Light curtain sensors */}
-      {[-1, 1].map((x, i) => (
-        <mesh key={`lc-${i}`} position={[x * 1.0, 0, -1.25]}>
-          <boxGeometry args={[0.04, 2.2, 0.04]} />
-          <meshStandardMaterial color="#eab308" metalness={0.5} roughness={0.3}
-            emissive="#eab308" emissiveIntensity={0.2} />
-        </mesh>
-      ))}
-
+      <FreightPBRAssembly />
       <Html position={[0, 12, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          📦 MONŞARJ – YÜK ASANSÖRÜ
+          📦 MONŞARJ – YÜK ASANSÖRÜ (PBR)
         </div>
       </Html>
     </>
@@ -543,6 +420,9 @@ const ElevatorScene = () => {
           {elevatorType === 'machine-room-geared' && <GearedAssembly />}
           {elevatorType === 'hydraulic' && <HydraulicAssembly />}
           {elevatorType === 'freight' && <FreightAssembly />}
+
+          {/* Fault visual effects */}
+          <FaultEffectsController />
 
           <ContactShadows position={[0, -5.1, 0]} opacity={0.4} scale={20} blur={2} />
         </Suspense>
