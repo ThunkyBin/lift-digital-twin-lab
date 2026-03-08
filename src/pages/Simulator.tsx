@@ -82,21 +82,39 @@ const Simulator = () => {
                 {v.label}
               </button>
             ))}
+            <div className="w-px h-5 bg-border mx-1" />
+            <button
+              onClick={() => setShowOscilloscope(!showOscilloscope)}
+              className={`px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-colors ${
+                showOscilloscope
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+              }`}
+            >
+              📊 OSİLOSKOP
+            </button>
           </div>
 
-          <div className="flex-1 relative">
-            {viewMode === 'physical' && (
-              <>
-                <ElevatorScene />
-                <AnimationControls />
-                <MultimeterPanel />
-                <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
-                  Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
-                </div>
-              </>
+          <div className="flex-1 flex flex-col relative overflow-hidden">
+            <div className={`${showOscilloscope ? 'flex-1 min-h-0' : 'flex-1'} relative`}>
+              {viewMode === 'physical' && (
+                <>
+                  <ElevatorScene />
+                  <AnimationControls />
+                  <MultimeterPanel />
+                  <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
+                    Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
+                  </div>
+                </>
+              )}
+              {viewMode === 'schematic' && <CircuitSchematicView />}
+              {viewMode === 'logical' && <LogicalFlowView />}
+            </div>
+            {showOscilloscope && (
+              <div className="h-[250px] border-t border-border flex-shrink-0">
+                <OscilloscopePanel />
+              </div>
             )}
-            {viewMode === 'schematic' && <CircuitSchematicView />}
-            {viewMode === 'logical' && <LogicalFlowView />}
           </div>
           <StatusBar />
         </div>
