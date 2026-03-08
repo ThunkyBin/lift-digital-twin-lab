@@ -1,9 +1,11 @@
 import Header from '@/components/layout/Header';
 import { faultScenarios } from '@/data/elevatorComponents';
-import { AlertTriangle, ChevronRight, Search } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useElevatorStore } from '@/store/elevatorStore';
+import { useNavigate } from 'react-router-dom';
 
 const severityColors = {
   beginner: 'bg-safety-green/10 text-safety-green border-safety-green/20',
