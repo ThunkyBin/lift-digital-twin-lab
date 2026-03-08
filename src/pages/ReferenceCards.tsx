@@ -17,8 +17,8 @@ const ReferenceCards = () => {
               <FileText className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground">Saha Referans Kartları</h1>
-              <p className="text-xs text-muted-foreground">Yazdır veya telefonda hızlıca bak</p>
+              <h1 className="text-lg font-bold text-foreground">{t('page.cards.title')}</h1>
+              <p className="text-xs text-muted-foreground">{t('page.cards.subtitle')}</p>
             </div>
           </div>
           <button
@@ -26,7 +26,7 @@ const ReferenceCards = () => {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
           >
             <Printer className="w-4 h-4" />
-            Yazdır / PDF
+            {t('common.print')}
           </button>
         </div>
 
