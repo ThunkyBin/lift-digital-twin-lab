@@ -641,12 +641,40 @@ const SpeedCtrlSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
   const x = item.x, y = item.y, w = item.w, h = item.h;
   const isFaulted = live.affectedComponents.includes(item.componentId || '');
-  const inspectionMode = false; // could be driven by store
+  const { inspectionMode, toggleInspectionMode, inspectionMove, inspectionStop } = useElevatorStore();
+
+  const handleUp = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (inspectionMode) {
+      soundEngine.contactorPull();
+      inspectionMove('up');
+    }
+  };
+
+  const handleDown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (inspectionMode) {
+      soundEngine.contactorPull();
+      inspectionMove('down');
+    }
+  };
+
+  const handleStop = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (inspectionMode) {
+      inspectionStop();
+    }
+  };
+
+  const handleModeToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleInspectionMode();
+  };
 
   return (
     <g>
       {/* Yellow industrial enclosure */}
-      <rect x={x} y={y} width={w} height={h} rx={4} fill="hsl(48 85% 22%)" stroke={isFaulted ? 'hsl(var(--safety-red))' : 'hsl(48 70% 35%)'} strokeWidth={1.5} />
+      <rect x={x} y={y} width={w} height={h} rx={4} fill="hsl(48 85% 22%)" stroke={isFaulted ? 'hsl(var(--safety-red))' : inspectionMode ? 'hsl(48 90% 50%)' : 'hsl(48 70% 35%)'} strokeWidth={inspectionMode ? 2 : 1.5} />
       <rect x={x + 2} y={y + 2} width={w - 4} height={h - 4} rx={3} fill="hsl(48 80% 18%)" />
       {/* Warning stripe */}
       <rect x={x + 4} y={y + 5} width={w - 8} height={14} rx={2} fill="hsl(48 90% 50%)" />
@@ -657,31 +685,39 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {/* Key switch */}
       <circle cx={x + 30} cy={y + 36} r={8} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 40%)" strokeWidth={1} />
       <circle cx={x + 30} cy={y + 36} r={5} fill="url(#screw-grad)" />
-      <rect x={x + 29} y={y + 28} width={2} height={8} rx={0.5} fill="hsl(200 5% 25%)" />
+      <rect x={x + 29} y={y + 28} width={2} height={8} rx={0.5} fill="hsl(200 5% 25%)" transform={inspectionMode ? `rotate(90, ${x + 30}, ${y + 36})` : ''} />
       <text x={x + 30} y={y + 50} textAnchor="middle" fill="hsl(48 80% 50%)" fontSize="4" fontFamily="JetBrains Mono">ANAHTAR</text>
-      {/* UP button - green */}
-      <circle cx={x + 70} cy={y + 36} r={10} fill="hsl(142 50% 20%)" stroke="hsl(142 50% 40%)" strokeWidth={1} />
-      <circle cx={x + 70} cy={y + 36} r={7} fill="hsl(142 60% 35%)" />
-      <text x={x + 70} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="8" fontWeight="bold">▲</text>
+      {/* UP button - green, interactive */}
+      <g onClick={handleUp} style={{ cursor: inspectionMode ? 'pointer' : 'not-allowed' }} opacity={inspectionMode ? 1 : 0.5}>
+        <circle cx={x + 70} cy={y + 36} r={10} fill="hsl(142 50% 20%)" stroke={inspectionMode ? 'hsl(142 60% 50%)' : 'hsl(142 50% 40%)'} strokeWidth={1} />
+        <circle cx={x + 70} cy={y + 36} r={7} fill={inspectionMode ? 'hsl(142 70% 45%)' : 'hsl(142 60% 35%)'} />
+        <text x={x + 70} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="8" fontWeight="bold">▲</text>
+      </g>
       <text x={x + 70} y={y + 52} textAnchor="middle" fill="hsl(48 80% 50%)" fontSize="4" fontFamily="JetBrains Mono">YUKARI</text>
-      {/* DOWN button - green */}
-      <circle cx={x + 100} cy={y + 36} r={10} fill="hsl(142 50% 20%)" stroke="hsl(142 50% 40%)" strokeWidth={1} />
-      <circle cx={x + 100} cy={y + 36} r={7} fill="hsl(142 60% 35%)" />
-      <text x={x + 100} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="8" fontWeight="bold">▼</text>
+      {/* DOWN button - green, interactive */}
+      <g onClick={handleDown} style={{ cursor: inspectionMode ? 'pointer' : 'not-allowed' }} opacity={inspectionMode ? 1 : 0.5}>
+        <circle cx={x + 100} cy={y + 36} r={10} fill="hsl(142 50% 20%)" stroke={inspectionMode ? 'hsl(142 60% 50%)' : 'hsl(142 50% 40%)'} strokeWidth={1} />
+        <circle cx={x + 100} cy={y + 36} r={7} fill={inspectionMode ? 'hsl(142 70% 45%)' : 'hsl(142 60% 35%)'} />
+        <text x={x + 100} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="8" fontWeight="bold">▼</text>
+      </g>
       <text x={x + 100} y={y + 52} textAnchor="middle" fill="hsl(48 80% 50%)" fontSize="4" fontFamily="JetBrains Mono">AŞAĞI</text>
-      {/* STOP button - red mushroom */}
-      <circle cx={x + 135} cy={y + 36} r={12} fill="hsl(0 60% 25%)" stroke="hsl(0 50% 40%)" strokeWidth={1.5} />
-      <circle cx={x + 135} cy={y + 36} r={9} fill="hsl(0 70% 45%)" />
-      <motion.circle cx={x + 135} cy={y + 36} r={9} fill="hsl(0 70% 45%)"
-        animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} />
-      <text x={x + 135} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="5" fontWeight="bold">STOP</text>
+      {/* STOP button - red mushroom, interactive */}
+      <g onClick={handleStop} style={{ cursor: 'pointer' }}>
+        <circle cx={x + 135} cy={y + 36} r={12} fill="hsl(0 60% 25%)" stroke="hsl(0 50% 40%)" strokeWidth={1.5} />
+        <circle cx={x + 135} cy={y + 36} r={9} fill="hsl(0 70% 45%)" />
+        <motion.circle cx={x + 135} cy={y + 36} r={9} fill="hsl(0 70% 45%)"
+          animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} />
+        <text x={x + 135} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="5" fontWeight="bold">STOP</text>
+      </g>
       <text x={x + 135} y={y + 52} textAnchor="middle" fill="hsl(0 70% 55%)" fontSize="3.5" fontFamily="JetBrains Mono">ACİL</text>
-      {/* Inspection/Normal switch indicator */}
-      <rect x={x + 8} y={y + 60} width={w - 16} height={18} rx={2} fill="hsl(200 5% 8%)" stroke="hsl(200 5% 25%)" strokeWidth={0.5} />
-      <rect x={x + 10} y={y + 62} width={(w - 20) / 2} height={14} rx={2} fill={inspectionMode ? 'hsl(200 5% 12%)' : 'hsl(142 50% 30%)'} />
-      <rect x={x + 10 + (w - 20) / 2} y={y + 62} width={(w - 20) / 2} height={14} rx={2} fill={inspectionMode ? 'hsl(48 80% 40%)' : 'hsl(200 5% 12%)'} />
-      <text x={x + 10 + (w - 20) / 4} y={y + 72} textAnchor="middle" fill="hsl(0 0% 80%)" fontSize="4.5" fontFamily="JetBrains Mono">NORMAL</text>
-      <text x={x + 10 + 3 * (w - 20) / 4} y={y + 72} textAnchor="middle" fill="hsl(0 0% 80%)" fontSize="4.5" fontFamily="JetBrains Mono">REVİZYON</text>
+      {/* Inspection/Normal switch — clickable toggle */}
+      <g onClick={handleModeToggle} style={{ cursor: 'pointer' }}>
+        <rect x={x + 8} y={y + 60} width={w - 16} height={18} rx={2} fill="hsl(200 5% 8%)" stroke="hsl(200 5% 25%)" strokeWidth={0.5} />
+        <rect x={x + 10} y={y + 62} width={(w - 20) / 2} height={14} rx={2} fill={inspectionMode ? 'hsl(200 5% 12%)' : 'hsl(142 50% 30%)'} />
+        <rect x={x + 10 + (w - 20) / 2} y={y + 62} width={(w - 20) / 2} height={14} rx={2} fill={inspectionMode ? 'hsl(48 80% 40%)' : 'hsl(200 5% 12%)'} />
+        <text x={x + 10 + (w - 20) / 4} y={y + 72} textAnchor="middle" fill="hsl(0 0% 80%)" fontSize="4.5" fontFamily="JetBrains Mono">NORMAL</text>
+        <text x={x + 10 + 3 * (w - 20) / 4} y={y + 72} textAnchor="middle" fill="hsl(0 0% 80%)" fontSize="4.5" fontFamily="JetBrains Mono">REVİZYON</text>
+      </g>
       {/* Cable gland at bottom */}
       {[0, 1, 2].map(i => (
         <g key={i}>
@@ -689,7 +725,10 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
           <circle cx={x + 30 + i * 45} cy={y + h - 10} r={3.5} fill="hsl(200 5% 10%)" />
         </g>
       ))}
-      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(48 80% 55%)" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">KABİN ÜSTÜ</text>
+      {/* Mode indicator label */}
+      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill={inspectionMode ? 'hsl(48 90% 60%)' : 'hsl(48 80% 55%)'} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
+        {inspectionMode ? '🔧 REVİZYON MODU' : 'KABİN ÜSTÜ'}
+      </text>
       <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>
     </g>
   );
