@@ -550,31 +550,44 @@ const SurgeSVG = ({ item }: { item: PanelItem }) => {
   );
 };
 
-// === TERMINAL BLOCK ===
+// === TERMINAL BLOCK — Detailed numbered klemens (WAGO/Phoenix style) ===
 const TerminalSVG = ({ item }: { item: PanelItem }) => {
   const x = item.x, y = item.y, w = item.w, h = item.h;
-  const count = 10;
-  const tw = (w - 6) / count;
-  const colors = ['hsl(var(--safety-red))', 'hsl(var(--safety-red))', 'hsl(var(--safety-red))',
-    'hsl(var(--safety-blue))', 'hsl(var(--safety-blue))', 'hsl(var(--safety-yellow))',
-    'hsl(200 5% 40%)', 'hsl(200 5% 40%)', 'hsl(200 5% 40%)', 'hsl(142 50% 35%)'];
+  // Real ARKEL terminal numbering from photos
+  const numbers = item.terminalNumbers || ['100', '1000', '110', '111', '112', '113', '115', '118', '119', '120', '130', '135', '140', 'MP', '1F', '2', '1', 'T2', 'T1', '2001', '2000', '810', '840'];
+  const defaultColors = ['#cc3333', '#cc3333', '#cc3333', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#888', '#888', '#888', '#888', '#6ba5d4', '#6ba5d4', '#c4956a', '#c4956a', '#888', '#888', '#888', '#6ba5d4', '#888', '#888', '#22aa44'];
+  const colors = item.terminalColors || defaultColors;
+  const count = numbers.length;
+  const tw = Math.max(8, (w - 4) / count);
+  const actualW = tw * count + 4;
 
   return (
     <g>
       {/* DIN rail mount base */}
-      <rect x={x} y={y} width={w} height={h} rx={1} fill="hsl(200 5% 14%)" stroke="hsl(200 5% 25%)" strokeWidth={0.6} />
-      {/* Individual terminal blocks */}
-      {Array.from({ length: count }).map((_, i) => (
-        <g key={i}>
-          <rect x={x + 3 + i * tw} y={y + 4} width={tw - 2} height={h - 8} rx={1}
-            fill={colors[i]} opacity={0.3} stroke={colors[i]} strokeWidth={0.5} />
-          <Screw cx={x + 3 + i * tw + (tw - 2) / 2} cy={y + 14} r={2} />
-          <Screw cx={x + 3 + i * tw + (tw - 2) / 2} cy={y + h - 14} r={2} />
-          <text x={x + 3 + i * tw + (tw - 2) / 2} y={y + h / 2 + 2} textAnchor="middle" fill="hsl(0 0% 70%)" fontSize="4" fontFamily="JetBrains Mono">{i + 1}</text>
-        </g>
-      ))}
-      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">TB1</text>
-      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 35%)" fontSize="4" fontFamily="Arial, sans-serif" fontWeight="bold">WAGO 280</text>
+      <rect x={x} y={y} width={actualW} height={h} rx={1} fill="hsl(200 5% 14%)" stroke="hsl(200 5% 25%)" strokeWidth={0.6} />
+      {/* Individual terminal blocks with numbers */}
+      {numbers.map((num, i) => {
+        const tx = x + 2 + i * tw;
+        const color = colors[i % colors.length];
+        return (
+          <g key={`${num}-${i}`}>
+            {/* Terminal body */}
+            <rect x={tx} y={y + 2} width={tw - 1} height={h - 4} rx={0.5}
+              fill={color} opacity={0.35} stroke={color} strokeWidth={0.6} />
+            {/* Top screw hole */}
+            <rect x={tx + 1} y={y + 4} width={tw - 3} height={6} rx={0.5} fill="hsl(200 5% 8%)" />
+            <Screw cx={tx + (tw - 1) / 2} cy={y + 7} r={1.8} />
+            {/* Bottom screw hole */}
+            <rect x={tx + 1} y={y + h - 10} width={tw - 3} height={6} rx={0.5} fill="hsl(200 5% 8%)" />
+            <Screw cx={tx + (tw - 1) / 2} cy={y + h - 7} r={1.8} />
+            {/* Number label (white strip) */}
+            <rect x={tx + 0.5} y={y + h / 2 - 5} width={tw - 2} height={10} rx={0.3} fill="hsl(0 0% 92%)" stroke="hsl(0 0% 70%)" strokeWidth={0.2} />
+            <text x={tx + (tw - 1) / 2} y={y + h / 2 + 2} textAnchor="middle" fill="hsl(0 0% 10%)" fontSize={num.length > 3 ? 3 : 3.5} fontFamily="JetBrains Mono" fontWeight="600">{num}</text>
+          </g>
+        );
+      })}
+      <text x={x + actualW / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">{item.labelEn?.split(' - ')[0] || 'TB1'}</text>
+      <text x={x + actualW / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 35%)" fontSize="4" fontFamily="Arial, sans-serif" fontWeight="bold">WAGO 280</text>
     </g>
   );
 };
