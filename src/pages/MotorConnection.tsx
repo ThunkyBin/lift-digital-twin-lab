@@ -357,30 +357,54 @@ const ColorCodeExercise = () => {
 };
 
 // ═══════════════════════════════════════
-// STAR-DELTA EXERCISE
+// STAR-DELTA EXERCISE (with animated current flow)
 // ═══════════════════════════════════════
 const StarDeltaExercise = () => {
   const [mode, setMode] = useState<'star' | 'delta'>('star');
   const [bridges, setBridges] = useState<string[]>([]);
   const [showResult, setShowResult] = useState(false);
+  const [showCurrentFlow, setShowCurrentFlow] = useState(false);
 
-  // Star: bridge U2-V2-W2 together (short all bottom terminals)
-  // Delta: bridge U1-W2, V1-U2, W1-V2
   const starBridges = ['u2-v2', 'v2-w2'];
   const deltaBridges = ['u1-w2', 'v1-u2', 'w1-v2'];
   const correctBridges = mode === 'star' ? starBridges : deltaBridges;
 
+  // Terminal positions (centered in a wider SVG)
+  const terminals = {
+    u1: { x: 100, y: 60, label: 'U1', color: 'hsl(0 70% 50%)' },
+    v1: { x: 220, y: 60, label: 'V1', color: 'hsl(48 80% 50%)' },
+    w1: { x: 340, y: 60, label: 'W1', color: 'hsl(220 70% 55%)' },
+    u2: { x: 100, y: 180, label: 'U2', color: 'hsl(0 70% 50%)' },
+    v2: { x: 220, y: 180, label: 'V2', color: 'hsl(48 80% 50%)' },
+    w2: { x: 340, y: 180, label: 'W2', color: 'hsl(220 70% 55%)' },
+  };
+
+  // Motor windings (internal coils connecting U1-U2, V1-V2, W1-W2)
+  const windings = [
+    { from: 'u1', to: 'u2', label: 'Sargı U', color: 'hsl(0 70% 50%)' },
+    { from: 'v1', to: 'v2', label: 'Sargı V', color: 'hsl(48 80% 50%)' },
+    { from: 'w1', to: 'w2', label: 'Sargı W', color: 'hsl(220 70% 55%)' },
+  ];
+
+  // Supply lines (L1→U1, L2→V1, L3→W1)
+  const supplyLines = [
+    { to: 'u1', label: 'L1', color: 'hsl(0 70% 50%)', x: 100, y: 10 },
+    { to: 'v1', label: 'L2', color: 'hsl(48 80% 50%)', x: 220, y: 10 },
+    { to: 'w1', label: 'L3', color: 'hsl(220 70% 55%)', x: 340, y: 10 },
+  ];
+
   const possibleBridges = [
-    { id: 'u2-v2', from: 'U2', to: 'V2', x1: 80, y1: 140, x2: 180, y2: 140 },
-    { id: 'v2-w2', from: 'V2', to: 'W2', x1: 180, y1: 140, x2: 280, y2: 140 },
-    { id: 'u1-w2', from: 'U1', to: 'W2', x1: 80, y1: 60, x2: 280, y2: 140 },
-    { id: 'v1-u2', from: 'V1', to: 'U2', x1: 180, y1: 60, x2: 80, y2: 140 },
-    { id: 'w1-v2', from: 'W1', to: 'V2', x1: 280, y1: 60, x2: 180, y2: 140 },
+    { id: 'u2-v2', from: 'u2', to: 'v2' },
+    { id: 'v2-w2', from: 'v2', to: 'w2' },
+    { id: 'u1-w2', from: 'u1', to: 'w2' },
+    { id: 'v1-u2', from: 'v1', to: 'u2' },
+    { id: 'w1-v2', from: 'w1', to: 'v2' },
   ];
 
   const toggleBridge = (bridgeId: string) => {
     if (showResult) return;
     setBridges(prev => prev.includes(bridgeId) ? prev.filter(b => b !== bridgeId) : [...prev, bridgeId]);
+    setShowCurrentFlow(false);
   };
 
   const checkCorrect = () => {
@@ -388,8 +412,55 @@ const StarDeltaExercise = () => {
     return correctBridges.every(b => bridges.includes(b));
   };
 
-  const handleCheck = () => setShowResult(true);
-  const handleReset = () => { setBridges([]); setShowResult(false); };
+  const handleCheck = () => {
+    setShowResult(true);
+    if (checkCorrect()) {
+      setTimeout(() => setShowCurrentFlow(true), 600);
+    }
+  };
+
+  const handleReset = () => {
+    setBridges([]);
+    setShowResult(false);
+    setShowCurrentFlow(false);
+  };
+
+  // Current flow paths for animation
+  const starCurrentPaths = [
+    // L1 → U1 → (sargı) → U2 → (köprü) → V2 → (sargı) → V1 (nötr noktası)
+    { d: `M 100,10 L 100,60 L 100,180 L 220,180 L 220,60`, color: 'hsl(0 70% 60%)', label: 'L1 akım yolu' },
+    // L2 → V1 → (sargı) → V2 → (köprü) → W2 → (sargı) → W1
+    { d: `M 220,10 L 220,60 L 220,180 L 340,180 L 340,60`, color: 'hsl(48 80% 60%)', label: 'L2 akım yolu' },
+    // L3 → W1 → (sargı) → W2 → (köprü) → U2 (nötr)
+    { d: `M 340,10 L 340,60 L 340,180 L 100,180`, color: 'hsl(220 70% 65%)', label: 'L3 akım yolu' },
+  ];
+
+  const deltaCurrentPaths = [
+    // L1 → U1 → sargı U → U2 → (köprü v1-u2) → V1 → sargı V → V2
+    { d: `M 100,10 L 100,60 L 100,180 L 220,60 L 220,180`, color: 'hsl(0 70% 60%)', label: 'L1 akım yolu' },
+    // L2 → V1 → sargı V → V2 → (köprü w1-v2) → W1 → sargı W → W2
+    { d: `M 220,10 L 220,60 L 220,180 L 340,60 L 340,180`, color: 'hsl(48 80% 60%)', label: 'L2 akım yolu' },
+    // L3 → W1 → sargı W → W2 → (köprü u1-w2) → U1
+    { d: `M 340,10 L 340,60 L 340,180 L 100,60`, color: 'hsl(220 70% 65%)', label: 'L3 akım yolu' },
+  ];
+
+  const currentPaths = mode === 'star' ? starCurrentPaths : deltaCurrentPaths;
+
+  // Winding path (coil shape)
+  const coilPath = (x1: number, y1: number, x2: number, y2: number) => {
+    const mx = (x1 + x2) / 2;
+    const amplitude = 12;
+    const segments = 4;
+    const dy = (y2 - y1) / (segments * 2);
+    let d = `M ${x1},${y1 + 8}`;
+    for (let i = 0; i < segments; i++) {
+      const cy1 = y1 + 8 + dy * (i * 2 + 1);
+      const cy2 = y1 + 8 + dy * (i * 2 + 2);
+      d += ` Q ${mx + amplitude},${cy1} ${mx},${cy2}`;
+      d += ` Q ${mx - amplitude},${cy2 + dy} ${mx},${cy2 + dy * 2}`;
+    }
+    return d;
+  };
 
   return (
     <div className="industrial-panel p-6">
@@ -397,7 +468,7 @@ const StarDeltaExercise = () => {
       <p className="text-[10px] text-muted-foreground mb-4">Motor plaketi: 230V/400V — Şebeke: 400V</p>
 
       {/* Mode selector */}
-      <div className="flex items-center gap-2 mb-6">
+      <div className="flex items-center gap-2 mb-4">
         <span className="text-xs text-muted-foreground">Bağlantı tipi:</span>
         <button
           onClick={() => { setMode('star'); handleReset(); }}
@@ -417,58 +488,200 @@ const StarDeltaExercise = () => {
         </button>
       </div>
 
-      {/* Motor terminal diagram */}
-      <div className="bg-muted/30 rounded-lg border-2 border-dashed border-border p-6">
+      {/* Explanation card */}
+      <div className="bg-primary/5 rounded-lg p-3 mb-4 border border-primary/10">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          {mode === 'star'
+            ? '⭐ Yıldız bağlantıda alt terminaller (U2-V2-W2) birbirine bağlanarak ortak nötr noktası oluşturulur. Her sargı üzerinden faz-nötr gerilimi (230V) düşer.'
+            : '△ Üçgen bağlantıda her sargı iki faz arasına doğrudan bağlanır. Sargı başlangıçları bitişe çapraz köprülenir. Her sargı üzerinden faz-faz gerilimi (400V) düşer.'
+          }
+        </p>
+      </div>
+
+      {/* Interactive diagram */}
+      <div className="bg-muted/30 rounded-lg border-2 border-dashed border-border p-4">
         <div className="text-[10px] font-mono text-muted-foreground mb-2 text-center">MOTOR KLEMENS KUTUSU</div>
-        <div className="text-[9px] font-mono text-center text-muted-foreground/60 mb-4">
-          {mode === 'star' ? 'Alt terminalleri (U2-V2-W2) birleştir' : 'Çapraz köprü bağla: U1↔W2, V1↔U2, W1↔V2'}
+        <div className="text-[9px] font-mono text-center text-muted-foreground/60 mb-2">
+          {mode === 'star' ? 'Köprülere tıkla: U2-V2 ve V2-W2 birleştir' : 'Çapraz köprülere tıkla: U1↔W2, V1↔U2, W1↔V2'}
         </div>
 
-        <div className="relative h-[200px] max-w-[360px] mx-auto">
-          {/* Terminals */}
-          {starDeltaTerminals.map(t => (
-            <div
-              key={t.id}
-              className="absolute w-12 h-12 rounded-lg border-2 border-border bg-card flex items-center justify-center"
-              style={{ left: t.x, top: t.y }}
-            >
-              <span className="text-xs font-mono font-bold" style={{ color: t.color }}>{t.label}</span>
-            </div>
+        <svg viewBox="0 0 440 240" className="w-full max-w-[500px] mx-auto" style={{ height: 'auto' }}>
+          <defs>
+            {/* Animated dash pattern for current flow */}
+            <pattern id="current-flow" width="12" height="1" patternUnits="userSpaceOnUse">
+              <rect width="6" height="1" fill="currentColor">
+                <animate attributeName="x" from="0" to="12" dur="0.4s" repeatCount="indefinite" />
+              </rect>
+            </pattern>
+          </defs>
+
+          {/* Supply lines from top */}
+          {supplyLines.map(line => (
+            <g key={line.label}>
+              <line x1={line.x} y1={line.y} x2={line.x} y2={terminals[line.to as keyof typeof terminals].y}
+                stroke={line.color} strokeWidth={2} strokeLinecap="round" />
+              <rect x={line.x - 14} y={line.y - 8} width={28} height={16} rx={4}
+                fill={line.color} fillOpacity={0.15} stroke={line.color} strokeWidth={1} />
+              <text x={line.x} y={line.y + 4} textAnchor="middle" fill={line.color}
+                fontSize="9" fontFamily="monospace" fontWeight="bold">{line.label}</text>
+            </g>
           ))}
 
-          {/* Clickable bridges */}
-          <svg className="absolute inset-0 w-full h-full">
-            {possibleBridges.map(bridge => {
-              const isActive = bridges.includes(bridge.id);
-              const isCorrectBridge = showResult && correctBridges.includes(bridge.id);
-              const isWrongBridge = showResult && isActive && !correctBridges.includes(bridge.id);
+          {/* Motor windings (coil symbols) */}
+          {windings.map(w => {
+            const f = terminals[w.from as keyof typeof terminals];
+            const t = terminals[w.to as keyof typeof terminals];
+            return (
+              <g key={w.label}>
+                {/* Coil zigzag */}
+                <path
+                  d={coilPath(f.x, f.y, t.x, t.y)}
+                  fill="none" stroke={w.color} strokeWidth={2} strokeLinecap="round"
+                />
+                {/* Coil label */}
+                <text x={f.x + 20} y={(f.y + t.y) / 2 + 4}
+                  fill={w.color} fontSize="8" fontFamily="monospace" fontWeight="bold" fillOpacity={0.7}>
+                  {w.label}
+                </text>
+              </g>
+            );
+          })}
 
-              return (
-                <g key={bridge.id} onClick={() => toggleBridge(bridge.id)} className="cursor-pointer">
-                  <line
-                    x1={bridge.x1} y1={bridge.y1} x2={bridge.x2} y2={bridge.y2}
-                    stroke={isWrongBridge ? 'hsl(0 70% 50%)' : isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground) / 0.2)'}
-                    strokeWidth={isActive ? 4 : 2}
-                    strokeDasharray={isActive ? undefined : '4 4'}
-                    strokeLinecap="round"
-                  />
-                  {/* Label */}
+          {/* Bridge connections (clickable) */}
+          {possibleBridges.map(bridge => {
+            const f = terminals[bridge.from as keyof typeof terminals];
+            const t = terminals[bridge.to as keyof typeof terminals];
+            const isActive = bridges.includes(bridge.id);
+            const isCorrectB = showResult && correctBridges.includes(bridge.id);
+            const isWrongB = showResult && isActive && !correctBridges.includes(bridge.id);
+            const isMissing = showResult && !isActive && correctBridges.includes(bridge.id);
+
+            return (
+              <g key={bridge.id} onClick={() => toggleBridge(bridge.id)} className="cursor-pointer">
+                {/* Hit area */}
+                <line x1={f.x} y1={f.y + 24} x2={t.x} y2={t.y + 24}
+                  stroke="transparent" strokeWidth={16} />
+                {/* Visual line */}
+                <line x1={f.x} y1={f.y + 24} x2={t.x} y2={t.y + 24}
+                  stroke={
+                    isWrongB ? 'hsl(0 70% 50%)' :
+                    isCorrectB ? 'hsl(142 60% 50%)' :
+                    isMissing ? 'hsl(48 80% 50%)' :
+                    isActive ? 'hsl(var(--primary))' :
+                    'hsl(var(--muted-foreground) / 0.15)'
+                  }
+                  strokeWidth={isActive ? 5 : 2}
+                  strokeDasharray={isActive ? undefined : '4 4'}
+                  strokeLinecap="round"
+                />
+                {/* Bridge label */}
+                <text
+                  x={(f.x + t.x) / 2}
+                  y={(f.y + t.y) / 2 + 24 - 8}
+                  textAnchor="middle"
+                  fill={isActive ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground) / 0.4)'}
+                  fontSize="7" fontFamily="monospace" fontWeight="bold"
+                >
+                  {f.label}↔{t.label}
+                </text>
+                {/* Status icon */}
+                {showResult && (isCorrectB || isWrongB || isMissing) && (
                   <text
-                    x={(bridge.x1 + bridge.x2) / 2}
-                    y={(bridge.y1 + bridge.y2) / 2 - 8}
-                    textAnchor="middle"
-                    fill={isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground) / 0.4)'}
-                    fontSize="8"
-                    fontFamily="monospace"
+                    x={(f.x + t.x) / 2 + 20}
+                    y={(f.y + t.y) / 2 + 28}
+                    fontSize="10" textAnchor="middle"
                   >
-                    {bridge.from}↔{bridge.to}
+                    {isCorrectB && isActive ? '✅' : isWrongB ? '❌' : isMissing ? '⚠️' : ''}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          {/* Terminals */}
+          {Object.entries(terminals).map(([id, t]) => (
+            <g key={id}>
+              <rect x={t.x - 18} y={t.y} width={36} height={24} rx={6}
+                fill="hsl(var(--card))" stroke={t.color} strokeWidth={2} />
+              <text x={t.x} y={t.y + 16} textAnchor="middle"
+                fill={t.color} fontSize="10" fontFamily="monospace" fontWeight="bold">
+                {t.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Animated current flow overlay */}
+          <AnimatePresence>
+            {showCurrentFlow && checkCorrect() && currentPaths.map((path, i) => (
+              <motion.path
+                key={`flow-${i}`}
+                d={path.d}
+                fill="none"
+                stroke={path.color}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeDasharray="8 6"
+                initial={{ opacity: 0, strokeDashoffset: 0 }}
+                animate={{
+                  opacity: [0, 0.8, 0.8],
+                  strokeDashoffset: [0, -28],
+                }}
+                transition={{
+                  opacity: { duration: 0.5, delay: i * 0.3 },
+                  strokeDashoffset: { duration: 0.6, repeat: Infinity, ease: 'linear', delay: i * 0.3 },
+                }}
+              />
+            ))}
+          </AnimatePresence>
+
+          {/* Current flow legend */}
+          {showCurrentFlow && checkCorrect() && (
+            <g>
+              <rect x={10} y={215} width={420} height={20} rx={4}
+                fill="hsl(var(--card))" fillOpacity={0.9} stroke="hsl(var(--border))" strokeWidth={1} />
+              {currentPaths.map((path, i) => (
+                <g key={`legend-${i}`}>
+                  <line x1={20 + i * 145} y1={225} x2={40 + i * 145} y2={225}
+                    stroke={path.color} strokeWidth={3} strokeDasharray="4 3">
+                    <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="0.6s" repeatCount="indefinite" />
+                  </line>
+                  <text x={45 + i * 145} y={228} fill={path.color} fontSize="7" fontFamily="monospace" fontWeight="bold">
+                    {path.label}
                   </text>
                 </g>
-              );
-            })}
-          </svg>
-        </div>
+              ))}
+            </g>
+          )}
+        </svg>
       </div>
+
+      {/* Voltage info */}
+      {showCurrentFlow && checkCorrect() && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-4 grid grid-cols-2 gap-3"
+        >
+          <div className="bg-primary/5 rounded-lg p-3 border border-primary/10">
+            <div className="text-[9px] font-mono font-bold text-primary mb-1">📐 SARGI GERİLİMİ</div>
+            <div className="text-lg font-bold text-foreground font-mono">
+              {mode === 'star' ? '230V' : '400V'}
+            </div>
+            <div className="text-[9px] text-muted-foreground">
+              {mode === 'star' ? 'Faz-Nötr: 400V / √3 = 230V' : 'Faz-Faz: doğrudan 400V'}
+            </div>
+          </div>
+          <div className="bg-primary/5 rounded-lg p-3 border border-primary/10">
+            <div className="text-[9px] font-mono font-bold text-primary mb-1">⚡ HAT AKIMI</div>
+            <div className="text-lg font-bold text-foreground font-mono">
+              {mode === 'star' ? 'Iₛ = Iₕ' : 'Iₕ = √3 × Iₛ'}
+            </div>
+            <div className="text-[9px] text-muted-foreground">
+              {mode === 'star' ? 'Sargı akımı = hat akımı' : 'Hat akımı sargı akımının √3 katı'}
+            </div>
+          </div>
+        </motion.div>
+      )}
 
       {/* Actions */}
       <div className="flex items-center justify-between mt-4">
@@ -482,7 +695,9 @@ const StarDeltaExercise = () => {
         )}
         {showResult && (
           <span className={`text-xs font-bold ${checkCorrect() ? 'text-primary' : 'text-destructive'}`}>
-            {checkCorrect() ? `✅ Doğru! ${mode === 'star' ? 'Yıldız' : 'Üçgen'} bağlantısı tamam!` : '❌ Köprüler yanlış — tekrar dene!'}
+            {checkCorrect()
+              ? `✅ Doğru! ${mode === 'star' ? 'Yıldız' : 'Üçgen'} bağlantısı tamam — akım yollarını incele!`
+              : '❌ Köprüler yanlış — tekrar dene!'}
           </span>
         )}
       </div>
