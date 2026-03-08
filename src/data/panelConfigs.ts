@@ -1,11 +1,43 @@
 import { type PanelItem, type WireRoute } from '@/components/panel-lab/PanelInterior';
 import { type ElevatorTypeId } from '@/data/elevatorTypes';
+import { type ControllerBoardId, controllerBoards } from '@/store/elevatorStore';
 
 // ═══════════════════════════════════════
-// MRL - DİŞLİSİZ (varsayılan, mevcut pano)
+// SHARED: Infrastructure items generator
 // ═══════════════════════════════════════
-const mrlPanelItems: PanelItem[] = [
-  // === TOP ROW - Main power ===
+const makeInfrastructure = (): PanelItem[] => [
+  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
+  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
+  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 700, w: 630, h: 28 },
+  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 860, w: 630, h: 28 },
+  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
+  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
+  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
+  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
+  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 496, w: 620, h: 8 },
+  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 732, w: 620, h: 8 },
+];
+
+// Build controller board item from spec
+const makeControllerItem = (boardId: ControllerBoardId, x = 70, y = 500, w = 160, h = 130): PanelItem => {
+  const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
+  return {
+    id: 'plc1',
+    label: `${board.brand} ${board.name}`,
+    labelEn: `${board.name} Main Board`,
+    type: boardId === 'generic-plc' ? 'plc' : 'arkel-board',
+    x, y, w, h,
+    componentId: 'control-board',
+    status: 'on',
+    boardModel: boardId,
+  } as PanelItem;
+};
+
+// ═══════════════════════════════════════
+// MRL - DİŞLİSİZ
+// ═══════════════════════════════════════
+const mrlPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
+  // Power row
   { id: 'q1', label: 'Ana Şalter', labelEn: 'Q1 - Main Switch', type: 'breaker', x: 70, y: 90, w: 70, h: 120, componentId: 'main-switch', status: 'on', rating: '3×63A' },
   { id: 'f1', label: 'Ana Sigorta L1', labelEn: 'F1', type: 'fuse', x: 160, y: 100, w: 30, h: 110, rating: '25A gG' },
   { id: 'f2', label: 'Ana Sigorta L2', labelEn: 'F2', type: 'fuse', x: 198, y: 100, w: 30, h: 110, rating: '25A gG' },
@@ -15,36 +47,47 @@ const mrlPanelItems: PanelItem[] = [
   { id: 'f5', label: 'Aydınlatma Sigortası', labelEn: 'F5 - Lighting Fuse', type: 'fuse', x: 413, y: 100, w: 30, h: 110, rating: '10A gG' },
   { id: 'tr1', label: 'Trafo', labelEn: 'TR1 - Transformer', type: 'transformer', x: 470, y: 90, w: 80, h: 120, rating: '400/24V 100VA' },
   { id: 'f6', label: 'Fren Sigortası', labelEn: 'F6 - Brake Fuse', type: 'fuse', x: 575, y: 100, w: 30, h: 110, rating: '10A gG' },
-  // === MIDDLE ROW - Motor control ===
+  // Motor control row
   { id: 'km1', label: 'Ana Kontaktör', labelEn: 'KM1 - Main Contactor', type: 'contactor', x: 70, y: 310, w: 75, h: 120, componentId: 'main-contactor', status: 'off', rating: 'LC1-D25' },
   { id: 'km2', label: 'Yukarı Kontaktör', labelEn: 'KM2 - Up Contactor', type: 'contactor', x: 160, y: 310, w: 75, h: 120, componentId: 'main-contactor', status: 'off', rating: 'LC1-D18' },
   { id: 'km3', label: 'Aşağı Kontaktör', labelEn: 'KM3 - Down Contactor', type: 'contactor', x: 250, y: 310, w: 75, h: 120, componentId: 'main-contactor', status: 'off', rating: 'LC1-D18' },
   { id: 'km4', label: 'Fren Kontaktörü', labelEn: 'KM4 - Brake Contactor', type: 'contactor', x: 340, y: 310, w: 75, h: 120, componentId: 'brake', status: 'off', rating: 'LC1-D09' },
   { id: 'ol1', label: 'Termik Röle', labelEn: 'OL1 - Thermal Overload', type: 'relay', x: 430, y: 310, w: 65, h: 120, rating: '12-18A' },
   { id: 'vfd', label: 'VVVF Sürücü', labelEn: 'VFD - Variable Freq Drive', type: 'drive', x: 520, y: 285, w: 140, h: 175, componentId: 'vvvf-drive', status: 'on', rating: '7.5kW' },
-  // === BOTTOM ROW - Control & I/O ===
-  { id: 'plc1', label: 'Kumanda Kartı', labelEn: 'PLC - Main Controller', type: 'plc', x: 70, y: 520, w: 130, h: 110, componentId: 'control-board', status: 'on' },
-  { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 220, y: 525, w: 55, h: 95, rating: 'PNOZ X3' },
-  { id: 'k2', label: 'Yangın Rölesi', labelEn: 'K2 - Fire Relay', type: 'relay', x: 290, y: 525, w: 55, h: 95, rating: '24VDC' },
-  { id: 'k3', label: 'Deprem Rölesi', labelEn: 'K3 - Seismic Relay', type: 'relay', x: 360, y: 525, w: 55, h: 95, rating: '24VDC' },
-  { id: 'ard', label: 'Kurtarıcı (ARD)', labelEn: 'ARD - Rescue Device', type: 'plc', x: 435, y: 520, w: 90, h: 110, componentId: 'rescue-device', status: 'on', rating: '24V/7Ah' },
-  { id: 'tb1', label: 'Klemens Barası', labelEn: 'TB1 - Terminal Block', type: 'terminal', x: 545, y: 530, w: 110, h: 80 },
-  // === 4th ROW - Field devices ===
-  { id: 'speed-ctrl', label: 'Hız Kontrol Paneli', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 720, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz / 0-1.6m/s' },
-  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 230, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
-  { id: 'door-card', label: 'İç Kapı Kartı', labelEn: 'Door Controller Card', type: 'door-card', x: 400, y: 720, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
-  { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 720, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '16DI/8DO' },
-  // === Infrastructure ===
-  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
-  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
-  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 650, w: 630, h: 28 },
-  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 850, w: 630, h: 28 },
-  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
-  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
-  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
-  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
-  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 514, w: 620, h: 8 },
-  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 712, w: 620, h: 8 },
+  // Koruma elemanları
+  { id: 'd1', label: 'Fren Diyot', labelEn: 'D1 - Brake Diode', type: 'diode-block', x: 430, y: 440, w: 28, h: 30 },
+  { id: 'd2', label: 'Kontaktör Varistör', labelEn: 'D2 - Varistor', type: 'diode-block', x: 465, y: 440, w: 28, h: 30 },
+  // Control — dynamic board
+  makeControllerItem(boardId),
+  // KBK/XK Expansion cards
+  { id: 'kbk2', label: 'KBK2', labelEn: 'KBK2 - I/O Expansion', type: 'kbk-card', x: 245, y: 510, w: 100, h: 55, componentId: 'control-board',
+    terminalNumbers: ['190', 'BC', 'G2', 'G', 'F', 'D', 'C', 'B', 'A', 'O2', 'I3', 'I3', '32', '31', 'S1B', 'S1A'] },
+  { id: 'kbk3', label: 'KBK3', labelEn: 'KBK3 - I/O Expansion', type: 'kbk-card', x: 355, y: 510, w: 100, h: 55, componentId: 'control-board',
+    terminalNumbers: ['X16', 'X15', 'X14', 'X13', 'X12', 'X11', 'X10', 'X9', 'X8', 'X7', 'X6', 'X5', 'X4', 'X3', 'S2A', 'S2B'] },
+  { id: 'xk1', label: 'XK1', labelEn: 'XK1 - Signal Card', type: 'kbk-card', x: 245, y: 575, w: 70, h: 50, componentId: 'control-board',
+    terminalNumbers: ['869', '869', 'S00', 'S01', '804', 'YAN', 'DEP', '805', 'VAT'] },
+  // Zaman röleleri
+  { id: 'tmr1', label: 'Kapı Zaman Rölesi', labelEn: 'TMR1 - Door Timer', type: 'timer-relay', x: 470, y: 510, w: 45, h: 80, rating: '0-30s' },
+  { id: 'tmr2', label: 'Park Zaman Rölesi', labelEn: 'TMR2 - Park Timer', type: 'timer-relay', x: 525, y: 510, w: 45, h: 80, rating: '0-120s' },
+  // Safety & rescue
+  { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 580, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
+  { id: 'ard', label: 'Kurtarıcı (ARD)', labelEn: 'ARD - Rescue', type: 'plc', x: 635, y: 510, w: 50, h: 85, componentId: 'rescue-device', status: 'on', rating: '24V/7Ah' },
+  // Terminal bars with real numbering
+  { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 310, h: 45,
+    terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1', '2001', '2000', '810', '840'],
+    terminalColors: ['#cc3333', '#cc3333', '#cc3333', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#888', '#888', '#888', '#888', '#6ba5d4', '#6ba5d4', '#c4956a', '#c4956a', '#888', '#888', '#6ba5d4', '#888', '#888', '#22aa44']
+  },
+  { id: 'tb2', label: 'Klemens Barası (Sinyal)', labelEn: 'TB2 - Signal Terminals', type: 'terminal', x: 380, y: 660, w: 240, h: 45,
+    terminalNumbers: ['XKC', '81B', '61A', '80A', '80B', '60B', '400'],
+    terminalColors: ['#22aa44', '#6ba5d4', '#6ba5d4', '#888', '#888', '#c4956a', '#c4956a']
+  },
+  // Field devices
+  { id: 'speed-ctrl', label: 'Hız Kontrol Paneli', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 740, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz / 0-1.6m/s' },
+  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 230, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
+  { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
+  { id: 'io-exp', label: 'Seviye Kartı', labelEn: 'Leveling Card', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Seviye' },
+  // Infrastructure
+  ...makeInfrastructure(),
 ];
 
 const mrlWireRoutes: WireRoute[] = [
@@ -57,17 +100,17 @@ const mrlWireRoutes: WireRoute[] = [
   { id: 'w-km23-ol1', from: 'km2', to: 'ol1', signal: 'Motor Besleme', signalEn: 'Motor Feed', description: 'Yön kontaktörlerinden termik röleye.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[320, 380], [380, 380], [420, 380]] },
   { id: 'w-ol1-vfd', from: 'ol1', to: 'vfd', signal: 'Sürücü Besleme', signalEn: 'Drive Feed', description: 'Termik röleden VVVF sürücüye.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[480, 380], [510, 380], [530, 380]] },
   { id: 'w-f4-plc', from: 'f4', to: 'plc1', signal: 'Kumanda Beslemesi', signalEn: 'Control Power', description: 'PLC kumanda besleme.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[400, 220], [400, 260], [50, 260], [50, 530], [80, 530]] },
-  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V Kumanda', signalEn: '24V Control', description: '24V DC kumanda gerilimi.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[520, 220], [520, 260], [40, 260], [40, 560], [220, 560]] },
-  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Güvenlik zinciri durumu.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[240, 600], [200, 600], [190, 590]] },
+  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V Kumanda', signalEn: '24V Control', description: '24V DC kumanda gerilimi.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[520, 220], [520, 260], [40, 260], [40, 560], [580, 560]] },
+  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Güvenlik zinciri durumu.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[600, 580], [200, 580], [190, 570]] },
   { id: 'w-plc-vfd', from: 'plc1', to: 'vfd', signal: 'Hız Referansı', signalEn: 'Speed Reference', description: 'PLC\'den sürücüye hız referansı.', color: 'hsl(var(--accent))', type: 'signal', voltage: '0-10V Analog', points: [[190, 530], [680, 530], [680, 400], [650, 400]] },
-  { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha Sinyalleri', signalEn: 'Field I/O', description: 'Saha giriş/çıkış sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [550, 560]] },
-  { id: 'w-f6-km4', from: 'f6', to: 'km4', signal: 'Fren Besleme', signalEn: 'Brake Power', description: 'Fren kontaktörü besleme.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[590, 220], [590, 260], [690, 260], [690, 430], [690, 380], [400, 380]] },
+  { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha Sinyalleri', signalEn: 'Field I/O', description: 'Saha giriş/çıkış sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [60, 560], [60, 680]] },
+  { id: 'w-f6-km4', from: 'f6', to: 'km4', signal: 'Fren Besleme', signalEn: 'Brake Power', description: 'Fren kontaktörü besleme.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[590, 220], [590, 260], [690, 260], [690, 380], [400, 380]] },
 ];
 
 // ═══════════════════════════════════════
 // MAKİNE DAİRELİ - DİŞLİLİ
 // ═══════════════════════════════════════
-const gearedPanelItems: PanelItem[] = [
+const gearedPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Power section
   { id: 'q1', label: 'Ana Şalter', labelEn: 'Q1 - Main Switch', type: 'breaker', x: 70, y: 90, w: 70, h: 120, componentId: 'main-switch', status: 'on', rating: '3×80A' },
   { id: 'f1', label: 'Ana Sigorta L1', labelEn: 'F1', type: 'fuse', x: 160, y: 100, w: 30, h: 110, rating: '35A gG' },
@@ -89,8 +132,8 @@ const gearedPanelItems: PanelItem[] = [
   // Koruma elemanları
   { id: 'd1', label: 'Fren Diyot', labelEn: 'D1 - Brake Diode', type: 'diode-block', x: 430, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Kontaktör Varistör', labelEn: 'D2 - Varistor', type: 'diode-block', x: 465, y: 440, w: 28, h: 30 },
-  // Control — ARKEL ARL-200S
-  { id: 'plc1', label: 'ARKEL ARL-200S', labelEn: 'ARL-200S Main Board', type: 'arkel-board', x: 70, y: 500, w: 160, h: 130, componentId: 'control-board', status: 'on' },
+  // Control — dynamic board
+  makeControllerItem(boardId),
   // KBK/XK Expansion cards
   { id: 'kbk2', label: 'KBK2', labelEn: 'KBK2 - I/O Expansion', type: 'kbk-card', x: 245, y: 510, w: 100, h: 55, componentId: 'control-board',
     terminalNumbers: ['190', 'BC', 'G2', 'G', 'F', 'D', 'C', 'B', 'A', 'O2', 'I3', 'I3', '32', '31', 'S1B', 'S1A'] },
@@ -119,16 +162,7 @@ const gearedPanelItems: PanelItem[] = [
   { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
   { id: 'io-exp', label: 'Seviye Kartı', labelEn: 'Leveling Card', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Seviye' },
   // Infrastructure
-  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
-  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
-  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 700, w: 630, h: 28 },
-  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 860, w: 630, h: 28 },
-  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
-  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
-  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
-  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
-  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 496, w: 620, h: 8 },
-  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 732, w: 620, h: 8 },
+  ...makeInfrastructure(),
 ];
 
 const gearedWireRoutes: WireRoute[] = [
@@ -140,7 +174,7 @@ const gearedWireRoutes: WireRoute[] = [
 // ═══════════════════════════════════════
 // HİDROLİK ASANSÖR
 // ═══════════════════════════════════════
-const hydraulicPanelItems: PanelItem[] = [
+const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Power
   { id: 'q1', label: 'Ana Şalter', labelEn: 'Q1 - Main Switch', type: 'breaker', x: 70, y: 90, w: 70, h: 120, componentId: 'main-switch', status: 'on', rating: '3×50A' },
   { id: 'f1', label: 'Ana Sigorta L1', labelEn: 'F1', type: 'fuse', x: 160, y: 100, w: 30, h: 110, rating: '32A gG' },
@@ -158,29 +192,39 @@ const hydraulicPanelItems: PanelItem[] = [
   { id: 'pr1', label: 'Faz Koruma', labelEn: 'PR1 - Phase Prot.', type: 'relay', x: 375, y: 320, w: 55, h: 100, rating: '900CPR' },
   { id: 'km2', label: 'Yukarı Valf Kontaktörü', labelEn: 'KM2 - Up Valve', type: 'contactor', x: 445, y: 310, w: 75, h: 120, componentId: 'main-contactor', status: 'off', rating: 'LC1-D09 (Valf)' },
   { id: 'km3', label: 'Aşağı Valf Kontaktörü', labelEn: 'KM3 - Down Valve', type: 'contactor', x: 535, y: 310, w: 75, h: 120, componentId: 'main-contactor', status: 'off', rating: 'LC1-D09 (Valf)' },
-  // Control
-  { id: 'plc1', label: 'Kumanda Kartı', labelEn: 'PLC - Controller', type: 'plc', x: 70, y: 520, w: 130, h: 110, componentId: 'control-board', status: 'on' },
-  { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 220, y: 525, w: 55, h: 95, rating: 'PNOZ X3' },
-  { id: 'k4', label: 'Basınç Şalteri', labelEn: 'K4 - Pressure Switch', type: 'relay', x: 290, y: 525, w: 55, h: 95, rating: '0-250bar' },
-  { id: 'k5', label: 'Yağ Sıcaklık Rölesi', labelEn: 'K5 - Oil Temp.', type: 'relay', x: 360, y: 525, w: 55, h: 95, rating: '60°C maks' },
-  { id: 'k6', label: 'Yağ Seviye Rölesi', labelEn: 'K6 - Oil Level', type: 'relay', x: 430, y: 525, w: 55, h: 95, rating: 'Min seviye' },
-  { id: 'tb1', label: 'Klemens Barası', labelEn: 'TB1 - Terminal Block', type: 'terminal', x: 510, y: 530, w: 110, h: 80 },
+  // Koruma elemanları
+  { id: 'd1', label: 'Valf Diyot', labelEn: 'D1 - Valve Diode', type: 'diode-block', x: 445, y: 440, w: 28, h: 30 },
+  { id: 'd2', label: 'Pompa Varistör', labelEn: 'D2 - Pump Varistor', type: 'diode-block', x: 480, y: 440, w: 28, h: 30 },
+  // Control — dynamic board
+  makeControllerItem(boardId),
+  // KBK/XK expansion
+  { id: 'kbk2', label: 'KBK2', labelEn: 'KBK2 - I/O Expansion', type: 'kbk-card', x: 245, y: 510, w: 100, h: 55, componentId: 'control-board',
+    terminalNumbers: ['190', 'BC', 'G2', 'G', 'F', 'D', 'C', 'B', 'A', 'O2', 'I3', '32', '31', 'S1B', 'S1A'] },
+  { id: 'xk1', label: 'XK1', labelEn: 'XK1 - Signal Card', type: 'kbk-card', x: 355, y: 510, w: 70, h: 50, componentId: 'control-board',
+    terminalNumbers: ['869', 'S00', 'S01', '804', 'YAN', 'DEP', '805', 'VAT'] },
+  // Timer relays
+  { id: 'tmr1', label: 'Kapı Zaman Rölesi', labelEn: 'TMR1 - Door Timer', type: 'timer-relay', x: 440, y: 510, w: 45, h: 80, rating: '0-30s' },
+  { id: 'tmr2', label: 'Park Zaman Rölesi', labelEn: 'TMR2 - Park Timer', type: 'timer-relay', x: 495, y: 510, w: 45, h: 80, rating: '0-120s' },
+  // Safety
+  { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 550, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
+  { id: 'k4', label: 'Basınç Şalteri', labelEn: 'K4 - Pressure Switch', type: 'relay', x: 600, y: 515, w: 45, h: 75, rating: '0-250bar' },
+  { id: 'k5', label: 'Yağ Sıcaklık Rölesi', labelEn: 'K5 - Oil Temp.', type: 'relay', x: 650, y: 515, w: 40, h: 75, rating: '60°C maks' },
+  // Terminal bars with real numbering
+  { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 310, h: 45,
+    terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1'],
+    terminalColors: ['#cc3333', '#cc3333', '#cc3333', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#888', '#888', '#888', '#888', '#6ba5d4', '#6ba5d4', '#c4956a', '#c4956a', '#888', '#888']
+  },
+  { id: 'tb2', label: 'Klemens Barası (Hidrolik)', labelEn: 'TB2 - Hydraulic Terminals', type: 'terminal', x: 380, y: 660, w: 260, h: 45,
+    terminalNumbers: ['PMP', 'VLF', 'VLR', 'OIL', 'PSW', 'SOL1', 'SOL2', '810', '840', '400'],
+    terminalColors: ['#cc3333', '#eab308', '#eab308', '#c4956a', '#22aa44', '#6ba5d4', '#6ba5d4', '#888', '#22aa44', '#c4956a']
+  },
   // Field
-  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 70, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
-  { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 240, y: 720, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Kapı Motoru' },
-  { id: 'io-exp', label: 'Valf Kartı', labelEn: 'Valve Control Card', type: 'plc', x: 400, y: 720, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Oransal Valf' },
-  { id: 'mvlv', label: 'Manuel İniş Valfi', labelEn: 'Manual Lowering', type: 'plc', x: 520, y: 720, w: 100, h: 110, status: 'on', rating: 'Acil İniş' },
+  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 70, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
+  { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 240, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Kapı Motoru' },
+  { id: 'io-exp', label: 'Valf Kartı', labelEn: 'Valve Control Card', type: 'plc', x: 400, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Oransal Valf' },
+  { id: 'mvlv', label: 'Manuel İniş Valfi', labelEn: 'Manual Lowering', type: 'plc', x: 520, y: 740, w: 100, h: 110, status: 'on', rating: 'Acil İniş' },
   // Infrastructure
-  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
-  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
-  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 650, w: 630, h: 28 },
-  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 850, w: 630, h: 28 },
-  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
-  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
-  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
-  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
-  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 514, w: 620, h: 8 },
-  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 712, w: 620, h: 8 },
+  ...makeInfrastructure(),
 ];
 
 const hydraulicWireRoutes: WireRoute[] = [
@@ -191,16 +235,17 @@ const hydraulicWireRoutes: WireRoute[] = [
   { id: 'w-km1-ss1', from: 'km1', to: 'ss1', signal: 'Soft Starter', signalEn: 'Soft Starter Feed', description: 'Pompa kontaktöründen yumuşak yol vericiye.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[155, 370], [170, 370]] },
   { id: 'w-ss1-ol1', from: 'ss1', to: 'ol1', signal: 'Motor', signalEn: 'Motor', description: 'Yumuşak yol vericiden termik röleye.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[280, 370], [295, 370]] },
   { id: 'w-f4-plc', from: 'f4', to: 'plc1', signal: 'Kumanda', signalEn: 'Control', description: 'PLC kumanda beslemesi.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[305, 220], [305, 260], [50, 260], [50, 530], [80, 530]] },
-  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V DC', signalEn: '24V DC', description: '24V kumanda.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[390, 220], [390, 260], [40, 260], [40, 560], [220, 560]] },
-  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Güvenlik durumu.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[240, 600], [200, 600], [190, 590]] },
+  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V DC', signalEn: '24V DC', description: '24V kumanda.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[390, 220], [390, 260], [40, 260], [40, 560], [550, 560]] },
+  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Güvenlik durumu.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[570, 580], [200, 580], [190, 570]] },
   { id: 'w-plc-km2', from: 'plc1', to: 'km2', signal: 'Yukarı Valf', signalEn: 'Up Valve', description: 'PLC yukarı valf komutu.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 540], [445, 540], [445, 430]] },
   { id: 'w-plc-km3', from: 'plc1', to: 'km3', signal: 'Aşağı Valf', signalEn: 'Down Valve', description: 'PLC aşağı valf komutu.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 550], [535, 550], [535, 430]] },
+  { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha Sinyalleri', signalEn: 'Field I/O', description: 'Saha giriş/çıkış sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [60, 560], [60, 680]] },
 ];
 
 // ═══════════════════════════════════════
 // MONŞARJ (YÜK ASANSÖRÜ)
 // ═══════════════════════════════════════
-const freightPanelItems: PanelItem[] = [
+const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Power
   { id: 'q1', label: 'Ana Şalter', labelEn: 'Q1 - Main Switch', type: 'breaker', x: 70, y: 90, w: 70, h: 120, componentId: 'main-switch', status: 'on', rating: '3×100A' },
   { id: 'f1', label: 'Ana Sigorta L1', labelEn: 'F1', type: 'fuse', x: 160, y: 100, w: 30, h: 110, rating: '50A gG' },
@@ -219,38 +264,47 @@ const freightPanelItems: PanelItem[] = [
   { id: 'km5', label: 'Fren Kontaktörü 2', labelEn: 'KM5 - Brake 2', type: 'contactor', x: 425, y: 310, w: 65, h: 120, componentId: 'brake', status: 'off', rating: 'LC1-D12' },
   { id: 'ol1', label: 'Ağır Hiz. Termik', labelEn: 'OL1 - Heavy Thermal', type: 'relay', x: 505, y: 310, w: 65, h: 120, rating: '30-50A (LR9)' },
   { id: 'vfd', label: 'VVVF Sürücü', labelEn: 'VFD - Drive', type: 'drive', x: 585, y: 285, w: 100, h: 160, componentId: 'vvvf-drive', status: 'on', rating: '18.5kW' },
-  // Control
-  { id: 'plc1', label: 'PLC Kartı', labelEn: 'PLC', type: 'plc', x: 70, y: 520, w: 130, h: 110, componentId: 'control-board', status: 'on' },
-  { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety', type: 'relay', x: 220, y: 525, w: 55, h: 95, rating: 'PNOZ X3' },
-  { id: 'k7', label: 'Yük Hücresi Rölesi', labelEn: 'K7 - Load Cell', type: 'relay', x: 290, y: 525, w: 55, h: 95, rating: 'Aşırı Yük' },
-  { id: 'k8', label: 'Işık Perdesi Rölesi', labelEn: 'K8 - Light Curtain', type: 'relay', x: 360, y: 525, w: 55, h: 95, rating: '24VDC' },
-  { id: 'k9', label: 'Manuel Hareket', labelEn: 'K9 - Manual Drive', type: 'relay', x: 430, y: 525, w: 55, h: 95, rating: 'Bakım Modu' },
-  { id: 'tb1', label: 'Klemens Barası', labelEn: 'TB1', type: 'terminal', x: 510, y: 530, w: 110, h: 80 },
+  // Koruma
+  { id: 'd1', label: 'Fren Diyot 1', labelEn: 'D1 - Brake Diode 1', type: 'diode-block', x: 505, y: 440, w: 28, h: 30 },
+  { id: 'd2', label: 'Fren Diyot 2', labelEn: 'D2 - Brake Diode 2', type: 'diode-block', x: 540, y: 440, w: 28, h: 30 },
+  // Control — dynamic board
+  makeControllerItem(boardId),
+  // KBK expansion
+  { id: 'kbk2', label: 'KBK2', labelEn: 'KBK2 - I/O Expansion', type: 'kbk-card', x: 245, y: 510, w: 100, h: 55, componentId: 'control-board',
+    terminalNumbers: ['190', 'BC', 'G2', 'G', 'F', 'D', 'C', 'B', 'A', 'O2', 'I3', '32', '31', 'S1B', 'S1A'] },
+  { id: 'kbk3', label: 'KBK3', labelEn: 'KBK3 - I/O Expansion', type: 'kbk-card', x: 355, y: 510, w: 100, h: 55, componentId: 'control-board',
+    terminalNumbers: ['X16', 'X15', 'X14', 'X13', 'X12', 'X11', 'X10', 'X9', 'X8', 'X7', 'X6', 'X5', 'X4', 'X3', 'S2A', 'S2B'] },
+  // Timer relays
+  { id: 'tmr1', label: 'Kapı Zaman Rölesi', labelEn: 'TMR1 - Door Timer', type: 'timer-relay', x: 470, y: 510, w: 45, h: 80, rating: '0-60s' },
+  // Safety
+  { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety', type: 'relay', x: 525, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
+  { id: 'k7', label: 'Yük Hücresi Rölesi', labelEn: 'K7 - Load Cell', type: 'relay', x: 580, y: 515, w: 45, h: 75, rating: 'Aşırı Yük' },
+  { id: 'k8', label: 'Işık Perdesi Rölesi', labelEn: 'K8 - Light Curtain', type: 'relay', x: 635, y: 515, w: 45, h: 75, rating: '24VDC' },
+  // Terminal bars
+  { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 330, h: 45,
+    terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1', '2001', '2000', '810', '840', 'LC'],
+    terminalColors: ['#cc3333', '#cc3333', '#cc3333', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#888', '#888', '#888', '#888', '#6ba5d4', '#6ba5d4', '#c4956a', '#c4956a', '#888', '#888', '#6ba5d4', '#888', '#888', '#22aa44', '#eab308']
+  },
+  { id: 'tb2', label: 'Klemens Barası (Sinyal)', labelEn: 'TB2 - Signal Terminals', type: 'terminal', x: 400, y: 660, w: 240, h: 45,
+    terminalNumbers: ['XKC', '81B', '61A', '80A', '80B', '60B', 'LCR', '400'],
+    terminalColors: ['#22aa44', '#6ba5d4', '#6ba5d4', '#888', '#888', '#c4956a', '#eab308', '#c4956a']
+  },
   // Field
-  { id: 'speed-ctrl', label: 'Hız Kontrol', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 720, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz' },
-  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top', type: 'car-top', x: 230, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
-  { id: 'door-card', label: 'Kapı Motor Kontrol', labelEn: 'Door Motor Ctrl', type: 'door-card', x: 400, y: 720, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Dikey Kayar' },
-  { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 720, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '32DI/16DO' },
+  { id: 'speed-ctrl', label: 'Hız Kontrol', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 740, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz' },
+  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top', type: 'car-top', x: 230, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
+  { id: 'door-card', label: 'Kapı Motor Kontrol', labelEn: 'Door Motor Ctrl', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Dikey Kayar' },
+  { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '32DI/16DO' },
   // Infrastructure
-  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
-  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
-  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 650, w: 630, h: 28 },
-  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 850, w: 630, h: 28 },
-  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
-  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
-  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
-  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
-  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 514, w: 620, h: 8 },
-  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 712, w: 620, h: 8 },
+  ...makeInfrastructure(),
 ];
 
 const freightWireRoutes: WireRoute[] = [
   ...mrlWireRoutes.slice(0, 8),
   { id: 'w-f4-plc', from: 'f4', to: 'plc1', signal: 'Kumanda', signalEn: 'Control', description: 'PLC kumanda beslemesi.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[305, 220], [305, 260], [50, 260], [50, 530], [80, 530]] },
-  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V DC', signalEn: '24V DC', description: '24V kumanda.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[390, 220], [390, 260], [40, 260], [40, 560], [220, 560]] },
-  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Güvenlik durumu.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[240, 600], [200, 600], [190, 590]] },
+  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V DC', signalEn: '24V DC', description: '24V kumanda.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[390, 220], [390, 260], [40, 260], [40, 560], [525, 560]] },
+  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Güvenlik durumu.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[545, 580], [200, 580], [190, 570]] },
   { id: 'w-plc-vfd', from: 'plc1', to: 'vfd', signal: 'Hız Referansı', signalEn: 'Speed Ref', description: 'Sürücüye hız referansı.', color: 'hsl(var(--accent))', type: 'signal', voltage: '0-10V', points: [[190, 530], [680, 530], [680, 400], [650, 400]] },
-  { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha I/O', signalEn: 'Field I/O', description: 'Saha sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [510, 560]] },
+  { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha I/O', signalEn: 'Field I/O', description: 'Saha sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [60, 560], [60, 680]] },
 ];
 
 // ═══════════════════════════════════════
@@ -263,15 +317,18 @@ export interface PanelConfig {
   subtitle: string;
 }
 
-export const getPanelConfig = (type: ElevatorTypeId): PanelConfig => {
+export const getPanelConfig = (type: ElevatorTypeId, boardId: ControllerBoardId = 'arl-200s'): PanelConfig => {
+  const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
+  const boardLabel = `${board.brand} ${board.name}`;
+
   switch (type) {
     case 'mrl-gearless':
-      return { items: mrlPanelItems, wires: mrlWireRoutes, title: 'MRL Dişlisiz Kumanda Panosu', subtitle: 'PMSM Motor + VVVF Sürücü • Kompakt Tasarım' };
+      return { items: mrlPanelItems(boardId), wires: mrlWireRoutes, title: 'MRL Dişlisiz Kumanda Panosu', subtitle: `PMSM Motor + VVVF • ${boardLabel}` };
     case 'machine-room-geared':
-      return { items: gearedPanelItems, wires: gearedWireRoutes, title: 'Makine Daireli Dişlili Pano', subtitle: 'Asenkron Motor + Redüktör • Faz Koruma + Termik' };
+      return { items: gearedPanelItems(boardId), wires: gearedWireRoutes, title: 'Makine Daireli Dişlili Pano', subtitle: `Asenkron Motor + Redüktör • ${boardLabel}` };
     case 'hydraulic':
-      return { items: hydraulicPanelItems, wires: hydraulicWireRoutes, title: 'Hidrolik Asansör Kumanda Panosu', subtitle: 'Pompa Motoru + Yumuşak Yol Verici • Valf Kontrol' };
+      return { items: hydraulicPanelItems(boardId), wires: hydraulicWireRoutes, title: 'Hidrolik Asansör Kumanda Panosu', subtitle: `Pompa Motoru + Yumuşak Yol Verici • ${boardLabel}` };
     case 'freight':
-      return { items: freightPanelItems, wires: freightWireRoutes, title: 'Monşarj Yük Asansörü Panosu', subtitle: 'Ağır Hizmet Motor + Çift Fren • Yük Hücresi & Işık Perdesi' };
+      return { items: freightPanelItems(boardId), wires: freightWireRoutes, title: 'Monşarj Yük Asansörü Panosu', subtitle: `Ağır Hizmet Motor + Çift Fren • ${boardLabel}` };
   }
 };
