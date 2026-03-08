@@ -19,26 +19,39 @@ const makeInfrastructure = (): PanelItem[] => [
 ];
 
 // Build controller board item from spec
+const integratedDriveBoards: ControllerBoardId[] = ['arcode', 'otis-gecb', 'kone-lcecpu', 'schindler-miconic', 'tk-mc2'];
+
 const makeControllerItem = (boardId: ControllerBoardId, x = 70, y = 500, w = 160, h = 130): PanelItem => {
   const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
-  const isArcode = boardId === 'arcode';
+  const hasIntDrive = integratedDriveBoards.includes(boardId);
   return {
     id: 'plc1',
-    label: isArcode ? `${board.brand} ${board.name} (Entegre Sürücü)` : `${board.brand} ${board.name}`,
-    labelEn: isArcode ? `${board.name} Integrated Drive` : `${board.name} Main Board`,
-    type: boardId === 'generic-plc' ? 'plc' : 'arkel-board',
+    label: hasIntDrive ? `${board.brand} ${board.name} (Entegre Sürücü)` : `${board.brand} ${board.name}`,
+    labelEn: hasIntDrive ? `${board.name} Integrated Drive` : `${board.name} Main Board`,
+    type: boardId === 'generic-plc' ? 'plc' : boardId === 'relay-classic' ? 'plc' : 'arkel-board',
     x, y,
-    w: isArcode ? 200 : w,
-    h: isArcode ? 160 : h,
+    w: hasIntDrive ? 200 : w,
+    h: hasIntDrive ? 160 : h,
     componentId: 'control-board',
     status: 'on',
     boardModel: boardId,
-    rating: isArcode ? 'Entegre VVVF Sürücü' : undefined,
+    rating: hasIntDrive ? 'Entegre VVVF Sürücü' : boardId === 'relay-classic' ? 'Röle Mantığı' : undefined,
   } as PanelItem;
 };
 
-// Filter out separate VFD when ARCODE is selected (it has integrated drive)
-const isArcode = (boardId: ControllerBoardId) => boardId === 'arcode';
+const isIntegratedDrive = (boardId: ControllerBoardId) => integratedDriveBoards.includes(boardId);
+
+const filterArcodeVfd = (items: PanelItem[], boardId: ControllerBoardId): PanelItem[] => {
+  if (!isIntegratedDrive(boardId)) return items;
+  return items.map(item => {
+    if (item.id === 'vfd') return null;
+    if (item.id === 'speed-ctrl') {
+      const board = controllerBoards.find(b => b.id === boardId);
+      return { ...item, label: `Hız Kontrol (${board?.name || 'Entegre'})`, labelEn: 'Speed Ctrl (Integrated)', rating: 'Entegre Sürücü' };
+    }
+    return item;
+  }).filter(Boolean) as PanelItem[];
+};
 
 const filterArcodeVfd = (items: PanelItem[], boardId: ControllerBoardId): PanelItem[] => {
   if (!isArcode(boardId)) return items;
