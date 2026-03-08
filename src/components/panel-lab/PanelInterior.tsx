@@ -969,6 +969,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       <text x={360} y={78} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">GÜÇ BÖLÜMÜ</text>
       <text x={360} y={296} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">MOTOR KONTROL</text>
       <text x={360} y={508} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">KUMANDA & I/O</text>
+      <text x={360} y={706} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">SAHA CİHAZLARI</text>
 
       {/* Interactive items with shadow */}
       {interactiveItems.map(item => {
