@@ -295,6 +295,7 @@ const PanelBuilder = () => {
             <p className="text-sm text-muted-foreground">Elemanları sürükle, doğru yere monte et, sonra kabloları bağla</p>
           </div>
           <div className="flex items-center gap-2">
+            <ModuleCompleteButton moduleId="builder" />
             <button
               onClick={() => { setShowTutorial(true); setTutorialStep(0); }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-mono hover:bg-primary/20 transition-colors"
