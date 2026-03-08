@@ -151,8 +151,12 @@ const ArcodeParameterScreen = () => {
     return () => clearInterval(interval);
   });
 
+  const [faultFilter, setFaultFilter] = useState<'all' | 'critical' | 'warning' | 'info'>('all');
+
   const currentGroup = parameterGroups[selectedGroupIdx];
   const currentParam = currentGroup?.params[selectedParamIdx];
+
+  const filteredFaults = faultLog.filter(f => faultFilter === 'all' || f.severity === faultFilter);
 
   const getParamValue = useCallback((param: ParamValue) => {
     return paramValues[param.id] ?? param.value;
