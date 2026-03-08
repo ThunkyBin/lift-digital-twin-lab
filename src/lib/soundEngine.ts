@@ -580,7 +580,6 @@ export const soundEngine = {
     const cg = ctx.createGain();
     cg.gain.setValueAtTime(0.15, t);
     cg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-    const dist = ctx.createWaveShaperFunction ? undefined : undefined;
     crackle.connect(cg).connect(master);
     crackle.start(t);
     crackle.stop(t + 0.25);
