@@ -7,6 +7,8 @@ import Index from "./pages/Index";
 import Simulator from "./pages/Simulator";
 import Faults from "./pages/Faults";
 import PanelLab from "./pages/PanelLab";
+import PanelBuilder from "./pages/PanelBuilder";
+import Encyclopedia from "./pages/Encyclopedia";
 import Inspection from "./pages/Inspection";
 import Learn from "./pages/Learn";
 import NotFound from "./pages/NotFound";
