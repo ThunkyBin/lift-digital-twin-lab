@@ -30,6 +30,7 @@ const navGroups = [
       { path: '/troubleshoot', label: 'Sorun Gider', icon: HelpCircle },
       { path: '/encyclopedia', label: 'Ansiklopedi', icon: Library },
       { path: '/inspection', label: 'Denetim', icon: Shield },
+      { path: '/cards', label: 'Kartlar', icon: FileText },
     ],
   },
 ];
