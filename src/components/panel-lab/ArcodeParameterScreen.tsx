@@ -248,6 +248,17 @@ const ArcodeParameterScreen = () => {
                       <ChevronRight className="w-3 h-3 text-[#4a9eff]/40" />
                     </button>
                   ))}
+                  {/* Fault Log entry */}
+                  <button
+                    onClick={() => setMenuState('faultLog')}
+                    className="w-full text-left px-2 py-1.5 rounded text-[10px] font-mono flex items-center gap-2 transition-colors text-[#ff6b6b]/70 hover:bg-[#3a1a1a]/50 hover:text-[#ff6b6b]"
+                  >
+                    <span className="text-xs">⚠️</span>
+                    <span className="text-[#ff6b6b]/60 w-8">LOG</span>
+                    <span className="flex-1">Arıza Geçmişi</span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#ff6b6b]/20 text-[#ff6b6b] text-[8px] font-bold">{faultLog.length}</span>
+                    <ChevronRight className="w-3 h-3 text-[#ff6b6b]/40" />
+                  </button>
                 </div>
               </motion.div>
             )}
