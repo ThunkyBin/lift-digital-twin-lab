@@ -47,12 +47,12 @@ const Progress = () => {
               <Trophy className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground">İlerleme Takibi</h1>
-              <p className="text-xs text-muted-foreground">{completedModules.length}/{MODULES.length} modül tamamlandı</p>
+              <h1 className="text-lg font-bold text-foreground">{t('page.progress.title')}</h1>
+              <p className="text-xs text-muted-foreground">{completedModules.length}/{MODULES.length} {t('page.progress.subtitle')}</p>
             </div>
           </div>
           <button onClick={resetAll} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors">
-            <RotateCcw className="w-3 h-3" /> Sıfırla
+            <RotateCcw className="w-3 h-3" /> {t('common.reset')}
           </button>
         </div>
 
