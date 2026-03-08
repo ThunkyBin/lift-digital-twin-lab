@@ -117,6 +117,9 @@ const typeColors: Record<PanelItem['type'], { fill: string; stroke: string; acce
 interface Props {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  showWires?: boolean;
+  selectedWireId?: string | null;
+  onWireSelect?: (id: string | null) => void;
 }
 
 // === Live state helper type ===
