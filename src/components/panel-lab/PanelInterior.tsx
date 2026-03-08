@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { faultScenarios } from '@/data/elevatorComponents';
+import { soundEngine } from '@/lib/soundEngine';
+import { useRef, useCallback } from 'react';
 
 export interface WireRoute {
   id: string;
