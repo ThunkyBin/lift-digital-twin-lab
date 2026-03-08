@@ -505,7 +505,7 @@ const ElevatorScene = () => {
     <div className="w-full h-full canvas-container">
       <Canvas shadows onPointerMissed={() => selectComponent(null)}>
         <PerspectiveCamera makeDefault position={[8, 4, 8]} fov={45} />
-        <OrbitControls enableDamping dampingFactor={0.05} minDistance={4} maxDistance={25} maxPolarAngle={Math.PI * 0.85} />
+        <OrbitControls enableDamping dampingFactor={0.05} minDistance={1} maxDistance={25} maxPolarAngle={Math.PI * 0.85} zoomToCursor />
 
         <ambientLight intensity={0.3} />
         <directionalLight position={[5, 10, 5]} intensity={0.8} castShadow />
