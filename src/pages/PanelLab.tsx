@@ -1,7 +1,7 @@
 import Header from '@/components/layout/Header';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
-import { useState } from 'react';
-import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable } from 'lucide-react';
+import { useState, useRef, useCallback } from 'react';
+import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
@@ -25,6 +25,44 @@ const PanelLab = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('panel');
   const [showWires, setShowWires] = useState(false);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
+
+  // Zoom & Pan state
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    setZoom(z => Math.min(4, Math.max(0.5, z + delta)));
+  }, []);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    if (e.button === 1 || (e.button === 0 && e.altKey)) {
+      e.preventDefault();
+      setIsPanning(true);
+      panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+    }
+  }, [pan]);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!isPanning) return;
+    setPan({
+      x: panStart.current.panX + (e.clientX - panStart.current.x),
+      y: panStart.current.panY + (e.clientY - panStart.current.y),
+    });
+  }, [isPanning]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsPanning(false);
+  }, []);
+
+  const resetView = useCallback(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
 
   const filtered = panelComponents.filter(c => {
     if (!search) return true;
@@ -115,17 +153,59 @@ const PanelLab = () => {
             </div>
           )}
 
-          <div className="flex-1 overflow-auto px-6 pb-6">
+          <div className="flex-1 overflow-hidden px-6 pb-6">
             {viewMode === 'panel' ? (
-              <div className="industrial-panel p-4 h-full flex items-center justify-center">
-                <div className="w-full max-w-[640px]">
-                  <PanelInterior
-                    selectedId={selectedId}
-                    onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
-                    showWires={showWires}
-                    selectedWireId={selectedWireId}
-                    onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
-                  />
+              <div
+                ref={containerRef}
+                className="industrial-panel h-full relative overflow-hidden select-none"
+                onWheel={handleWheel}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                style={{ cursor: isPanning ? 'grabbing' : 'default' }}
+              >
+                {/* Zoom controls */}
+                <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
+                  <button onClick={() => setZoom(z => Math.min(4, z + 0.25))}
+                    className="w-8 h-8 rounded bg-card/90 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-secondary/80 transition-colors">
+                    <ZoomIn className="w-4 h-4 text-foreground" />
+                  </button>
+                  <button onClick={() => setZoom(z => Math.max(0.5, z - 0.25))}
+                    className="w-8 h-8 rounded bg-card/90 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-secondary/80 transition-colors">
+                    <ZoomOut className="w-4 h-4 text-foreground" />
+                  </button>
+                  <button onClick={resetView}
+                    className="w-8 h-8 rounded bg-card/90 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-secondary/80 transition-colors">
+                    <Maximize className="w-4 h-4 text-foreground" />
+                  </button>
+                  <div className="text-[9px] font-mono text-muted-foreground text-center mt-0.5">
+                    {Math.round(zoom * 100)}%
+                  </div>
+                </div>
+                {/* Zoom hint */}
+                {zoom === 1 && pan.x === 0 && pan.y === 0 && (
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[10px] font-mono text-muted-foreground/50 pointer-events-none">
+                    Fare tekerleği: Yakınlaştır · Alt+Sürükle: Kaydır
+                  </div>
+                )}
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{
+                    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                    transformOrigin: 'center center',
+                    transition: isPanning ? 'none' : 'transform 0.15s ease-out',
+                  }}
+                >
+                  <div className="w-full max-w-[640px]">
+                    <PanelInterior
+                      selectedId={selectedId}
+                      onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
+                      showWires={showWires}
+                      selectedWireId={selectedWireId}
+                      onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
+                    />
+                  </div>
                 </div>
               </div>
             ) : (

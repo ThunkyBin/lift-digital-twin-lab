@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { faultScenarios } from '@/data/elevatorComponents';
+import { soundEngine } from '@/lib/soundEngine';
+import { useRef, useCallback } from 'react';
 
 export interface WireRoute {
   id: string;
@@ -93,6 +95,7 @@ interface Props {
   showWires?: boolean;
   selectedWireId?: string | null;
   onWireSelect?: (id: string | null) => void;
+  onContactorClick?: (id: string) => void;
 }
 
 interface LiveState {
@@ -582,6 +585,7 @@ const renderItem = (item: PanelItem, live: LiveState) => {
 
 const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect }: Props) => {
   const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
+  const prevContactorStates = useRef<Record<string, boolean>>({});
 
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
   const affected = activeFault?.affectedComponents || [];
@@ -766,7 +770,21 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
         const isSelected = selectedId === item.id;
         return (
           <g key={item.id}
-            onClick={() => onSelect(isSelected ? null : item.id)}
+            onClick={() => {
+              // Play contactor sound when clicking contactors
+              if (item.type === 'contactor') {
+                const isPulled = item.id === 'km1' ? live.contactorPulled
+                  : item.id === 'km2' ? (live.isMoving && live.direction === 'up')
+                  : item.id === 'km3' ? (live.isMoving && live.direction === 'down')
+                  : item.id === 'km4' ? live.brakeOpen : false;
+                if (isPulled) {
+                  soundEngine.contactorRelease();
+                } else {
+                  soundEngine.contactorPull();
+                }
+              }
+              onSelect(isSelected ? null : item.id);
+            }}
             className="cursor-pointer"
             filter={isSelected ? 'url(#selected-glow)' : 'url(#comp-shadow)'}
           >
