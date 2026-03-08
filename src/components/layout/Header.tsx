@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye, Trophy } from 'lucide-react';
+import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye, Trophy, FileText } from 'lucide-react';
 import { useProgressStore } from '@/store/progressStore';
 
 const navGroups = [
@@ -30,6 +30,7 @@ const navGroups = [
       { path: '/troubleshoot', label: 'Sorun Gider', icon: HelpCircle },
       { path: '/encyclopedia', label: 'Ansiklopedi', icon: Library },
       { path: '/inspection', label: 'Denetim', icon: Shield },
+      { path: '/cards', label: 'Kartlar', icon: FileText },
     ],
   },
 ];
