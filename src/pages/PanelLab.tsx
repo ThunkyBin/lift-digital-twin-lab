@@ -1,7 +1,7 @@
 import Header from '@/components/layout/Header';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
-import { useState } from 'react';
-import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable } from 'lucide-react';
+import { useState, useRef, useCallback } from 'react';
+import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
