@@ -41,7 +41,7 @@ export interface PanelItem {
   id: string;
   label: string;
   labelEn: string;
-  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel';
+  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card';
   x: number;
   y: number;
   w: number;
@@ -77,16 +77,23 @@ export const panelItems: PanelItem[] = [
   { id: 'k3', label: 'Deprem Rölesi', labelEn: 'K3 - Seismic Relay', type: 'relay', x: 360, y: 525, w: 55, h: 95, rating: '24VDC' },
   { id: 'ard', label: 'Kurtarıcı (ARD)', labelEn: 'ARD - Rescue Device', type: 'plc', x: 435, y: 520, w: 90, h: 110, componentId: 'rescue-device', status: 'on', rating: '24V/7Ah' },
   { id: 'tb1', label: 'Klemens Barası', labelEn: 'TB1 - Terminal Block', type: 'terminal', x: 545, y: 530, w: 110, h: 80 },
+  // === 4th ROW - Field devices (DIN Rail 4) ===
+  { id: 'speed-ctrl', label: 'Hız Kontrol Paneli', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 720, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz / 0-1.6m/s' },
+  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 230, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
+  { id: 'door-card', label: 'İç Kapı Kartı', labelEn: 'Door Controller Card', type: 'door-card', x: 400, y: 720, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
+  { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 720, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '16DI/8DO' },
   // === Cable channels ===
   { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
   { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
   { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 650, w: 630, h: 28 },
-  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 615 },
-  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 615 },
+  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 850, w: 630, h: 28 },
+  { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
+  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
   // === DIN Rails ===
   { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
   { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
   { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 514, w: 620, h: 8 },
+  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 712, w: 620, h: 8 },
 ];
 
 interface Props {
@@ -568,6 +575,201 @@ const TerminalSVG = ({ item }: { item: PanelItem }) => {
   );
 };
 
+// === SPEED CONTROLLER — Danfoss/ABB style speed reference panel ===
+const SpeedCtrlSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const isRunning = live.isMoving;
+  const freq = live.driveFreq;
+  const speedPercent = (freq / 50) * 100;
+
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={4} fill="url(#drive-body)" stroke={isRunning ? 'hsl(142 60% 35%)' : 'hsl(200 5% 25%)'} strokeWidth={1.2} />
+      <rect x={x + 1} y={y + 1} width={w - 2} height={2} rx={1} fill="hsl(200 5% 30%)" opacity={0.4} />
+      {/* Brand */}
+      <rect x={x + 6} y={y + 6} width={w - 12} height={12} rx={2} fill="hsl(0 70% 42%)" />
+      <text x={x + w / 2} y={y + 15} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="6" fontFamily="Arial, sans-serif" fontWeight="bold">ABB ACS355</text>
+      {/* Speed bar display */}
+      <rect x={x + 10} y={y + 26} width={w - 20} height={30} rx={3} fill="hsl(220 30% 5%)" stroke="hsl(200 8% 28%)" strokeWidth={0.6} />
+      <text x={x + 18} y={y + 38} fill="hsl(200 30% 40%)" fontSize="5" fontFamily="JetBrains Mono">HIZ / SPEED</text>
+      {/* Bar graph */}
+      <rect x={x + 14} y={y + 42} width={w - 28} height={8} rx={2} fill="hsl(200 5% 10%)" />
+      <motion.rect x={x + 14} y={y + 42} height={8} rx={2}
+        animate={{ width: Math.max(0, (w - 28) * speedPercent / 100) }}
+        fill={isRunning ? 'hsl(142 70% 45%)' : 'hsl(200 30% 30%)'} />
+      <text x={x + w - 16} y={y + 49} textAnchor="end" fill="hsl(142 70% 55%)" fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold">{freq.toFixed(1)}Hz</text>
+      {/* Potentiometer knob */}
+      <circle cx={x + 40} cy={y + 74} r={14} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 35%)" strokeWidth={1} />
+      <circle cx={x + 40} cy={y + 74} r={10} fill="url(#screw-grad)" />
+      <motion.line x1={x + 40} y1={y + 65} x2={x + 40} y2={y + 74}
+        stroke="hsl(0 0% 20%)" strokeWidth={1.5}
+        animate={{ rotate: isRunning ? speedPercent * 2.7 : 0 }}
+        style={{ transformOrigin: `${x + 40}px ${y + 74}px` }} />
+      <text x={x + 40} y={y + 95} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="4.5" fontFamily="JetBrains Mono">REF</text>
+      {/* UP/DOWN buttons */}
+      {['▲', '▼'].map((label, i) => (
+        <g key={label}>
+          <rect x={x + 75 + i * 30} y={y + 64} width={24} height={14} rx={2} fill="hsl(200 5% 16%)" stroke="hsl(200 5% 30%)" strokeWidth={0.5} />
+          <text x={x + 87 + i * 30} y={y + 74} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="8">{label}</text>
+        </g>
+      ))}
+      {/* Status LEDs */}
+      {['RUN', 'REF', 'FLT'].map((l, i) => (
+        <g key={l}>
+          <motion.circle cx={x + 20 + i * 22} cy={y + h - 14} r={3}
+            fill={l === 'RUN' && isRunning ? 'hsl(142 80% 50%)' : l === 'FLT' && live.hasFault ? 'hsl(0 80% 55%)' : l === 'REF' && isRunning ? 'hsl(50 80% 50%)' : 'hsl(200 5% 15%)'}
+            animate={(l === 'RUN' && isRunning) || (l === 'FLT' && live.hasFault) ? { opacity: [1, 0.2, 1] } : {}}
+            transition={{ duration: 0.6, repeat: Infinity }}
+          />
+          <text x={x + 20 + i * 22} y={y + h - 6} textAnchor="middle" fill="hsl(0 0% 45%)" fontSize="4" fontFamily="JetBrains Mono">{l}</text>
+        </g>
+      ))}
+      {/* Terminals */}
+      {Array.from({ length: 6 }).map((_, i) => (
+        <g key={i}>
+          <rect x={x + 80 + i * 9} y={y + h - 16} width={7} height={8} rx={1} fill="url(#terminal-metal)" stroke="hsl(200 5% 35%)" strokeWidth={0.3} />
+          <Screw cx={x + 83.5 + i * 9} cy={y + h - 12} r={1.8} />
+        </g>
+      ))}
+      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">HIZ KONTROL</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>
+    </g>
+  );
+};
+
+// === CAR TOP INSPECTION STATION — Yellow industrial box ===
+const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const inspectionMode = false; // could be driven by store
+
+  return (
+    <g>
+      {/* Yellow industrial enclosure */}
+      <rect x={x} y={y} width={w} height={h} rx={4} fill="hsl(48 85% 22%)" stroke={isFaulted ? 'hsl(var(--safety-red))' : 'hsl(48 70% 35%)'} strokeWidth={1.5} />
+      <rect x={x + 2} y={y + 2} width={w - 4} height={h - 4} rx={3} fill="hsl(48 80% 18%)" />
+      {/* Warning stripe */}
+      <rect x={x + 4} y={y + 5} width={w - 8} height={14} rx={2} fill="hsl(48 90% 50%)" />
+      {[0, 1, 2, 3, 4, 5].map(i => (
+        <rect key={i} x={x + 6 + i * 24} y={y + 5} width={12} height={14} fill="hsl(0 0% 10%)" opacity={0.6} />
+      ))}
+      <text x={x + w / 2} y={y + 15} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5.5" fontFamily="Arial, sans-serif" fontWeight="bold">⚠ KABİN ÜSTÜ</text>
+      {/* Key switch */}
+      <circle cx={x + 30} cy={y + 36} r={8} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 40%)" strokeWidth={1} />
+      <circle cx={x + 30} cy={y + 36} r={5} fill="url(#screw-grad)" />
+      <rect x={x + 29} y={y + 28} width={2} height={8} rx={0.5} fill="hsl(200 5% 25%)" />
+      <text x={x + 30} y={y + 50} textAnchor="middle" fill="hsl(48 80% 50%)" fontSize="4" fontFamily="JetBrains Mono">ANAHTAR</text>
+      {/* UP button - green */}
+      <circle cx={x + 70} cy={y + 36} r={10} fill="hsl(142 50% 20%)" stroke="hsl(142 50% 40%)" strokeWidth={1} />
+      <circle cx={x + 70} cy={y + 36} r={7} fill="hsl(142 60% 35%)" />
+      <text x={x + 70} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="8" fontWeight="bold">▲</text>
+      <text x={x + 70} y={y + 52} textAnchor="middle" fill="hsl(48 80% 50%)" fontSize="4" fontFamily="JetBrains Mono">YUKARI</text>
+      {/* DOWN button - green */}
+      <circle cx={x + 100} cy={y + 36} r={10} fill="hsl(142 50% 20%)" stroke="hsl(142 50% 40%)" strokeWidth={1} />
+      <circle cx={x + 100} cy={y + 36} r={7} fill="hsl(142 60% 35%)" />
+      <text x={x + 100} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="8" fontWeight="bold">▼</text>
+      <text x={x + 100} y={y + 52} textAnchor="middle" fill="hsl(48 80% 50%)" fontSize="4" fontFamily="JetBrains Mono">AŞAĞI</text>
+      {/* STOP button - red mushroom */}
+      <circle cx={x + 135} cy={y + 36} r={12} fill="hsl(0 60% 25%)" stroke="hsl(0 50% 40%)" strokeWidth={1.5} />
+      <circle cx={x + 135} cy={y + 36} r={9} fill="hsl(0 70% 45%)" />
+      <motion.circle cx={x + 135} cy={y + 36} r={9} fill="hsl(0 70% 45%)"
+        animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} />
+      <text x={x + 135} y={y + 39} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="5" fontWeight="bold">STOP</text>
+      <text x={x + 135} y={y + 52} textAnchor="middle" fill="hsl(0 70% 55%)" fontSize="3.5" fontFamily="JetBrains Mono">ACİL</text>
+      {/* Inspection/Normal switch indicator */}
+      <rect x={x + 8} y={y + 60} width={w - 16} height={18} rx={2} fill="hsl(200 5% 8%)" stroke="hsl(200 5% 25%)" strokeWidth={0.5} />
+      <rect x={x + 10} y={y + 62} width={(w - 20) / 2} height={14} rx={2} fill={inspectionMode ? 'hsl(200 5% 12%)' : 'hsl(142 50% 30%)'} />
+      <rect x={x + 10 + (w - 20) / 2} y={y + 62} width={(w - 20) / 2} height={14} rx={2} fill={inspectionMode ? 'hsl(48 80% 40%)' : 'hsl(200 5% 12%)'} />
+      <text x={x + 10 + (w - 20) / 4} y={y + 72} textAnchor="middle" fill="hsl(0 0% 80%)" fontSize="4.5" fontFamily="JetBrains Mono">NORMAL</text>
+      <text x={x + 10 + 3 * (w - 20) / 4} y={y + 72} textAnchor="middle" fill="hsl(0 0% 80%)" fontSize="4.5" fontFamily="JetBrains Mono">REVİZYON</text>
+      {/* Cable gland at bottom */}
+      {[0, 1, 2].map(i => (
+        <g key={i}>
+          <circle cx={x + 30 + i * 45} cy={y + h - 10} r={6} fill="hsl(200 5% 18%)" stroke="hsl(200 5% 35%)" strokeWidth={0.8} />
+          <circle cx={x + 30 + i * 45} cy={y + h - 10} r={3.5} fill="hsl(200 5% 10%)" />
+        </g>
+      ))}
+      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(48 80% 55%)" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">KABİN ÜSTÜ</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>
+    </g>
+  );
+};
+
+// === DOOR CONTROLLER CARD — VVVF Door Controller ===
+const DoorCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const doorMoving = live.direction !== 'idle' ? false : true; // simplified
+
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={3} fill="url(#plc-body)" stroke={isFaulted ? 'hsl(var(--safety-red))' : 'hsl(var(--accent) / 0.3)'} strokeWidth={isFaulted ? 2 : 1} />
+      <rect x={x + 1} y={y + 1} width={w - 2} height={2} rx={1} fill="hsl(200 5% 28%)" opacity={0.3} />
+      {/* Brand */}
+      <rect x={x + 4} y={y + 5} width={w - 8} height={12} rx={2} fill="hsl(200 60% 30%)" />
+      <text x={x + w / 2} y={y + 14} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="5" fontFamily="Arial, sans-serif" fontWeight="bold">WITTUR SELCOM</text>
+      {/* PCB trace lines for realism */}
+      {[0, 1, 2, 3].map(i => (
+        <line key={i} x1={x + 8} y1={y + 24 + i * 6} x2={x + w - 8} y2={y + 24 + i * 6} stroke="hsl(142 40% 25%)" strokeWidth={0.3} opacity={0.5} />
+      ))}
+      {/* IC chips */}
+      <rect x={x + 12} y={y + 22} width={20} height={12} rx={1} fill="hsl(220 10% 8%)" stroke="hsl(200 5% 25%)" strokeWidth={0.4} />
+      <text x={x + 22} y={y + 30} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="3.5" fontFamily="JetBrains Mono">MCU</text>
+      <rect x={x + 40} y={y + 22} width={16} height={12} rx={1} fill="hsl(220 10% 8%)" stroke="hsl(200 5% 25%)" strokeWidth={0.4} />
+      <text x={x + 48} y={y + 30} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="3.5" fontFamily="JetBrains Mono">DRV</text>
+      {/* Capacitors */}
+      {[0, 1].map(i => (
+        <g key={i}>
+          <circle cx={x + w - 25 + i * 14} cy={y + 30} r={5} fill="hsl(220 15% 12%)" stroke="hsl(200 5% 35%)" strokeWidth={0.5} />
+          <text x={x + w - 25 + i * 14} y={y + 32} textAnchor="middle" fill="hsl(200 5% 40%)" fontSize="3" fontFamily="JetBrains Mono">C{i + 1}</text>
+        </g>
+      ))}
+      {/* LCD mini display */}
+      <rect x={x + 8} y={y + 42} width={w - 16} height={22} rx={2} fill="hsl(220 30% 5%)" stroke="hsl(200 8% 25%)" strokeWidth={0.5} />
+      <text x={x + w / 2} y={y + 53} textAnchor="middle" fill={isFaulted ? 'hsl(0 80% 55%)' : 'hsl(142 70% 50%)'} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
+        {isFaulted ? 'E-03' : 'READY'}
+      </text>
+      <text x={x + w / 2} y={y + 61} textAnchor="middle" fill="hsl(200 30% 40%)" fontSize="4" fontFamily="JetBrains Mono">
+        {isFaulted ? 'DOOR FAULT' : 'DOOR CTRL'}
+      </text>
+      {/* DIP switches */}
+      <rect x={x + 8} y={y + 70} width={40} height={10} rx={1} fill="hsl(0 60% 30%)" stroke="hsl(0 40% 40%)" strokeWidth={0.4} />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
+        <rect key={i} x={x + 10 + i * 4.5} y={y + 72} width={3} height={i % 3 === 0 ? 3 : 6} rx={0.5} fill="hsl(0 0% 90%)" />
+      ))}
+      <text x={x + 28} y={y + 86} textAnchor="middle" fill="hsl(0 0% 45%)" fontSize="3.5" fontFamily="JetBrains Mono">DIP SW</text>
+      {/* Status LEDs */}
+      {['PWR', 'OPN', 'CLS', 'ERR'].map((l, i) => {
+        const color = l === 'PWR' ? 'hsl(142 80% 50%)'
+          : l === 'ERR' && isFaulted ? 'hsl(0 80% 55%)'
+          : l === 'OPN' ? 'hsl(50 80% 50%)'
+          : l === 'CLS' ? 'hsl(200 70% 50%)'
+          : 'hsl(200 5% 15%)';
+        const isOn = l === 'PWR' || (l === 'ERR' && isFaulted);
+        return (
+          <g key={l}>
+            <motion.rect x={x + 58 + i * 18} y={y + 72} width={4} height={3} rx={0.5}
+              fill={isOn ? color : 'hsl(200 5% 12%)'}
+              animate={isOn && l === 'ERR' ? { opacity: [1, 0.2, 1] } : {}}
+              transition={{ duration: 0.4, repeat: Infinity }}
+            />
+            <text x={x + 60 + i * 18} y={y + 86} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="3" fontFamily="JetBrains Mono">{l}</text>
+          </g>
+        );
+      })}
+      {/* Connector strips */}
+      {Array.from({ length: 8 }).map((_, i) => (
+        <g key={i}>
+          <rect x={x + 6 + i * 16} y={y + h - 16} width={12} height={10} rx={1} fill="url(#terminal-metal)" stroke="hsl(200 5% 35%)" strokeWidth={0.3} />
+          <Screw cx={x + 12 + i * 16} cy={y + h - 11} r={2} />
+        </g>
+      ))}
+      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">KAPI KARTI</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>
+    </g>
+  );
+};
+
 const renderItem = (item: PanelItem, live: LiveState) => {
   switch (item.type) {
     case 'contactor': return <ContactorSVG item={item} live={live} />;
@@ -579,6 +781,9 @@ const renderItem = (item: PanelItem, live: LiveState) => {
     case 'transformer': return <TransformerSVG item={item} />;
     case 'surge': return <SurgeSVG item={item} />;
     case 'terminal': return <TerminalSVG item={item} />;
+    case 'speed-ctrl': return <SpeedCtrlSVG item={item} live={live} />;
+    case 'car-top': return <CarTopSVG item={item} live={live} />;
+    case 'door-card': return <DoorCardSVG item={item} live={live} />;
     default: return null;
   }
 };
@@ -614,7 +819,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
   const cableChannels = panelItems.filter(i => i.type === 'cable-channel');
 
   return (
-    <svg viewBox="0 0 720 710" className="w-full h-full" style={{ minHeight: 450 }}>
+    <svg viewBox="0 0 720 910" className="w-full h-full" style={{ minHeight: 550 }}>
       <defs>
         {/* Metallic screw gradient */}
         <radialGradient id="screw-grad">
@@ -704,12 +909,12 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       </defs>
 
       {/* Panel back plate with metallic finish */}
-      <rect x={5} y={5} width={710} height={700} rx={5} fill="url(#panel-texture)" stroke="hsl(var(--panel-border))" strokeWidth={2.5} />
+      <rect x={5} y={5} width={710} height={900} rx={5} fill="url(#panel-texture)" stroke="hsl(var(--panel-border))" strokeWidth={2.5} />
       {/* Panel border highlight */}
       <rect x={6} y={6} width={708} height={1.5} rx={1} fill="hsl(200 5% 25%)" opacity={0.4} />
 
       {/* Mounting holes with realistic depth */}
-      {[{ x: 18, y: 18 }, { x: 698, y: 18 }, { x: 18, y: 692 }, { x: 698, y: 692 }].map((p, i) => (
+      {[{ x: 18, y: 18 }, { x: 698, y: 18 }, { x: 18, y: 892 }, { x: 698, y: 892 }].map((p, i) => (
         <g key={i}>
           <circle cx={p.x} cy={p.y} r={6} fill="hsl(200 5% 8%)" />
           <circle cx={p.x} cy={p.y} r={5} fill="url(#screw-grad)" stroke="hsl(200 5% 35%)" strokeWidth={0.5} />
@@ -721,8 +926,8 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       {/* Fault banner */}
       {activeFault && (
         <g>
-          <rect x={50} y={682} width={620} height={20} rx={3} fill="hsl(var(--safety-red) / 0.12)" stroke="hsl(var(--safety-red) / 0.35)" strokeWidth={0.6} />
-          <motion.text x={360} y={696} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
+          <rect x={50} y={882} width={620} height={20} rx={3} fill="hsl(var(--safety-red) / 0.12)" stroke="hsl(var(--safety-red) / 0.35)" strokeWidth={0.6} />
+          <motion.text x={360} y={896} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
             animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 1, repeat: Infinity }}>
             ⚠ ARIZA: {activeFault.name} — Etkilenen: {affected.length} bileşen
           </motion.text>
@@ -764,6 +969,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       <text x={360} y={78} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">GÜÇ BÖLÜMÜ</text>
       <text x={360} y={296} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">MOTOR KONTROL</text>
       <text x={360} y={508} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">KUMANDA & I/O</text>
+      <text x={360} y={706} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono" opacity={0.5} letterSpacing="3">SAHA CİHAZLARI</text>
 
       {/* Interactive items with shadow */}
       {interactiveItems.map(item => {
