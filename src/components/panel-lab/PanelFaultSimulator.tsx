@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, X, Zap, RotateCcw } from 'lucide-react';
+import { soundEngine } from '@/lib/soundEngine';
 
 export interface PanelFault {
   id: string;
