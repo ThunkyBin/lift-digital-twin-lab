@@ -103,8 +103,8 @@ const Inspection = () => {
         {/* Summary */}
         <div className="grid grid-cols-4 gap-3 mb-6">
           <div className="industrial-panel p-3 text-center">
-            <div className="text-xl font-bold text-foreground">{total}</div>
-            <div className="text-[10px] text-muted-foreground">Toplam</div>
+            <div className="text-2xl font-bold text-foreground">{total}</div>
+            <div className="text-xs text-muted-foreground">Toplam</div>
           </div>
           <div className="industrial-panel p-3 text-center">
             <div className="text-xl font-bold text-primary">{checked}</div>
