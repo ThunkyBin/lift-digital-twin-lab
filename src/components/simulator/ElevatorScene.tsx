@@ -264,8 +264,8 @@ const GearedAssembly = () => {
       {/* Gear Reducer (worm gear housing) */}
       <CustomPart position={[-0.8, 7.2, 0]} scale={[0.9, 0.6, 0.7]} color="#4b5563" label="Dişli Redüktör (Solucan Dişli)" metalness={0.75} roughness={0.25} />
       {/* Oil sight glass on reducer */}
-      <mesh position={[-0.8, 7.0, 0.36]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.02, 16]} rotation={[Math.PI / 2, 0, 0]} />
+      <mesh position={[-0.8, 7.0, 0.36]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.06, 0.06, 0.02, 16]} />
         <meshStandardMaterial color="#fbbf24" transparent opacity={0.7} metalness={0.3} roughness={0.1} />
       </mesh>
       {/* Larger motor for geared system */}
