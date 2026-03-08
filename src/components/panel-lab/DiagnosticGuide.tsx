@@ -187,6 +187,13 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
     const result = getMeasurement(currentStep.mode, currentStep.probeA, currentStep.probeB, selectedExercise);
     setStepResult(result);
     setShowHint(true);
+    // Sound feedback
+    soundEngine.multimeterProbeTouch();
+    if (currentStep.mode === 'continuity') {
+      setTimeout(() => result.value === 1 ? soundEngine.multimeterBeep() : soundEngine.multimeterOpen(), 150);
+    } else {
+      setTimeout(() => soundEngine.measurementDone(), 150);
+    }
   };
 
   const completeStep = () => {
