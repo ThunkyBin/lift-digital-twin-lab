@@ -11,6 +11,7 @@ import PanelBuilder from "./pages/PanelBuilder";
 import Encyclopedia from "./pages/Encyclopedia";
 import Inspection from "./pages/Inspection";
 import Learn from "./pages/Learn";
+import MotorConnection from "./pages/MotorConnection";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
