@@ -1,6 +1,53 @@
 import { motion } from 'framer-motion';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { faultScenarios } from '@/data/elevatorComponents';
+import { useState } from 'react';
+
+export interface WireRoute {
+  id: string;
+  from: string;
+  to: string;
+  signal: string;
+  signalEn: string;
+  description: string;
+  color: string;
+  type: 'power' | 'control' | 'signal' | 'safety';
+  voltage?: string;
+  points: [number, number][];
+}
+
+export const wireRoutes: WireRoute[] = [
+  // === POWER LINES (3-phase from Q1 to fuses) ===
+  { id: 'w-q1-f1', from: 'q1', to: 'f1', signal: 'L1 Faz Hattı', signalEn: 'L1 Phase', description: '3 fazlı beslemenin L1 hattı. Ana şalterden (Q1) ana sigorta F1\'e güç taşır. 400V AC.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[85, 160], [85, 170], [142, 170], [142, 80]] },
+  { id: 'w-q1-f2', from: 'q1', to: 'f2', signal: 'L2 Faz Hattı', signalEn: 'L2 Phase', description: '3 fazlı beslemenin L2 hattı. Ana şalterden (Q1) ana sigorta F2\'ye güç taşır. 400V AC.', color: 'hsl(var(--safety-yellow))', type: 'power', voltage: '400V AC', points: [[92, 160], [92, 175], [172, 175], [172, 80]] },
+  { id: 'w-q1-f3', from: 'q1', to: 'f3', signal: 'L3 Faz Hattı', signalEn: 'L3 Phase', description: '3 fazlı beslemenin L3 hattı. Ana şalterden (Q1) ana sigorta F3\'e güç taşır. 400V AC.', color: 'hsl(var(--safety-blue))', type: 'power', voltage: '400V AC', points: [[99, 160], [99, 180], [202, 180], [202, 80]] },
+  // Fuses to main contactor
+  { id: 'w-f123-km1', from: 'f1', to: 'km1', signal: 'Güç Besleme', signalEn: 'Power Feed', description: 'Sigortalardan (F1-F3) ana kontaktöre (KM1) 3 fazlı güç hattı. Sigorta korumalı besleme.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[142, 160], [142, 190], [85, 190], [85, 230]] },
+  // KM1 to direction contactors
+  { id: 'w-km1-km2', from: 'km1', to: 'km2', signal: 'Yukarı Güç', signalEn: 'Up Power', description: 'Ana kontaktörden (KM1) yukarı kontaktörüne (KM2). KM1 çektiğinde KM2 veya KM3 enerjilenebilir.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[115, 280], [125, 280], [130, 280]] },
+  { id: 'w-km1-km3', from: 'km1', to: 'km3', signal: 'Aşağı Güç', signalEn: 'Down Power', description: 'Ana kontaktörden (KM1) aşağı kontaktörüne (KM3). KM2 ve KM3 aynı anda çekmez (interlock).', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[115, 290], [125, 290], [200, 290]] },
+  // Direction contactors to thermal overload
+  { id: 'w-km23-ol1', from: 'km2', to: 'ol1', signal: 'Motor Besleme', signalEn: 'Motor Feed', description: 'Yön kontaktörlerinden (KM2/KM3) termik röleye (OL1). Aşırı akım koruması sağlar.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[255, 280], [270, 280], [340, 280]] },
+  // Thermal to VFD
+  { id: 'w-ol1-vfd', from: 'ol1', to: 'vfd', signal: 'Sürücü Besleme', signalEn: 'Drive Feed', description: 'Termik röleden (OL1) VVVF sürücüye (VFD) motor güç hattı. Frekans dönüştürücü giriş beslemesi.', color: 'hsl(var(--safety-red))', type: 'power', voltage: '400V AC', points: [[390, 280], [400, 280], [410, 280]] },
+  // Control fuse to PLC
+  { id: 'w-f4-plc', from: 'f4', to: 'plc1', signal: 'Kumanda Beslemesi', signalEn: 'Control Power', description: 'Kumanda sigortasından (F4) ana kontrol kartına (PLC) 230V AC besleme. PLC güç kaynağı girişi.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[316, 160], [316, 190], [40, 190], [40, 345], [40, 450], [60, 450]] },
+  // Transformer to relays (24V)
+  { id: 'w-tr1-k1', from: 'tr1', to: 'k1', signal: '24V Kumanda', signalEn: '24V Control', description: 'Trafodan (TR1) emniyet rölelerine 24V DC kumanda gerilimi. Güvenlik devresi beslemesi.', color: 'hsl(var(--safety-green))', type: 'control', voltage: '24V DC', points: [[405, 160], [405, 190], [30, 190], [30, 345], [30, 440], [175, 440]] },
+  // Safety relay to PLC
+  { id: 'w-k1-plc', from: 'k1', to: 'plc1', signal: 'Emniyet Zinciri', signalEn: 'Safety Chain', description: 'Emniyet rölesinden (K1) PLC\'ye güvenlik zinciri durumu sinyali. Zincir kırıldığında asansör durur.', color: 'hsl(var(--safety-green))', type: 'safety', voltage: '24V DC', points: [[195, 480], [180, 480], [160, 480]] },
+  // PLC to VFD (control signal)
+  { id: 'w-plc-vfd', from: 'plc1', to: 'vfd', signal: 'Hız Referansı', signalEn: 'Speed Reference', description: 'PLC\'den VVVF sürücüye analog hız referans sinyali (0-10V). Motor hızını kontrol eder.', color: 'hsl(var(--accent))', type: 'signal', voltage: '0-10V Analog', points: [[160, 430], [520, 430], [520, 300], [500, 300]] },
+  // PLC to terminal block
+  { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha Sinyalleri', signalEn: 'Field I/O', description: 'PLC\'den klemens barasına (TB1) saha giriş/çıkış sinyalleri. Kat butonları, kapı kontakları, vs.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[160, 460], [425, 460]] },
+  // Brake fuse to brake contactor
+  { id: 'w-f6-km4', from: 'f6', to: 'km4', signal: 'Fren Besleme', signalEn: 'Brake Power', description: 'Fren sigortasından (F6) fren kontaktörüne (KM4) besleme. Fren bobinini enerjileyerek freni açar.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[465, 160], [465, 190], [530, 190], [530, 345], [530, 280], [325, 280]] },
+  // Fire/seismic relays to PLC
+  { id: 'w-k2-plc', from: 'k2', to: 'plc1', signal: 'Yangın Sinyali', signalEn: 'Fire Signal', description: 'Yangın rölesinden (K2) PLC\'ye alarm sinyali. Yangın algılandığında asansör zemin kata iner.', color: 'hsl(var(--safety-red))', type: 'safety', voltage: '24V DC', points: [[245, 480], [200, 480], [160, 475]] },
+  { id: 'w-k3-plc', from: 'k3', to: 'plc1', signal: 'Deprem Sinyali', signalEn: 'Seismic Signal', description: 'Deprem rölesinden (K3) PLC\'ye alarm sinyali. Deprem algılandığında asansör en yakın kata durur.', color: 'hsl(var(--safety-yellow))', type: 'safety', voltage: '24V DC', points: [[295, 480], [220, 480], [160, 470]] },
+  // ARD connections
+  { id: 'w-ard-km4', from: 'ard', to: 'km4', signal: 'Kurtarma Sinyali', signalEn: 'Rescue Signal', description: 'Kurtarıcıdan (ARD) fren kontaktörüne. Elektrik kesildiğinde batarya ile freni açıp kabini kata getirir.', color: 'hsl(var(--safety-yellow))', type: 'safety', voltage: '24V DC', points: [[370, 410], [370, 370], [297, 370], [297, 320]] },
+];
 
 export interface PanelItem {
   id: string;
