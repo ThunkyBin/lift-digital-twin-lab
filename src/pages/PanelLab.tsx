@@ -154,6 +154,8 @@ const PanelLab = () => {
             {viewMode === 'panel' && (
               <SoundSettings />
             )}
+            {viewMode === 'panel' && (
+              <WiringExercise />
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
