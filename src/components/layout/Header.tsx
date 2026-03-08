@@ -1,21 +1,39 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X } from 'lucide-react';
+import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye } from 'lucide-react';
 
-const navItems = [
-  { path: '/', label: 'Ana Sayfa', icon: Box },
-  { path: '/simulator', label: 'Simülatör', icon: Gauge },
-  { path: '/faults', label: 'Arıza Lab', icon: AlertTriangle },
-  { path: '/panel', label: 'Pano Lab', icon: Wrench },
-  { path: '/builder', label: 'Pano Kur', icon: Cable },
-  { path: '/motor', label: 'Motor', icon: Plug },
-  { path: '/tools', label: 'Aletler', icon: Wrench },
-  { path: '/troubleshoot', label: 'Sorun Gider', icon: HelpCircle },
-  { path: '/encyclopedia', label: 'Ansiklopedi', icon: Library },
-  { path: '/inspection', label: 'Denetim', icon: Shield },
-  { path: '/learn', label: 'Öğrenme', icon: BookOpen },
+const navGroups = [
+  {
+    label: 'Simülasyon',
+    items: [
+      { path: '/', label: 'Ana Sayfa', icon: Box },
+      { path: '/simulator', label: 'Simülatör', icon: Gauge },
+      { path: '/faults', label: 'Arıza Lab', icon: AlertTriangle },
+      { path: '/panel', label: 'Pano Lab', icon: Wrench },
+    ],
+  },
+  {
+    label: 'Eğitim',
+    items: [
+      { path: '/builder', label: 'Pano Kur', icon: Cable },
+      { path: '/motor', label: 'Motor', icon: Plug },
+      { path: '/electrical', label: 'Elektrik', icon: Zap },
+      { path: '/schematics', label: 'Şema Oku', icon: Eye },
+    ],
+  },
+  {
+    label: 'Referans',
+    items: [
+      { path: '/tools', label: 'Aletler', icon: Wrench },
+      { path: '/troubleshoot', label: 'Sorun Gider', icon: HelpCircle },
+      { path: '/encyclopedia', label: 'Ansiklopedi', icon: Library },
+      { path: '/inspection', label: 'Denetim', icon: Shield },
+    ],
+  },
 ];
+
+const allItems = navGroups.flatMap(g => g.items);
 
 const Header = () => {
   const location = useLocation();
@@ -34,61 +52,79 @@ const Header = () => {
           </div>
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-0.5">
-          {navItems.map(({ path, label, icon: Icon }) => {
+        {/* Desktop nav - grouped */}
+        <nav className="hidden xl:flex items-center gap-0.5">
+          {navGroups.map((group, gi) => (
+            <div key={group.label} className="flex items-center">
+              {gi > 0 && <div className="w-px h-5 bg-border mx-1.5" />}
+              {group.items.map(({ path, label, icon: Icon }) => {
+                const isActive = location.pathname === path;
+                return (
+                  <Link key={path} to={path} className="relative px-2 py-1.5 text-[11px] font-medium transition-colors">
+                    <span className={`flex items-center gap-1 ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
+                      <Icon className="w-3 h-3" />
+                      {label}
+                    </span>
+                    {isActive && (
+                      <motion.div layoutId="nav-indicator" className="absolute bottom-0 left-1 right-1 h-0.5 bg-primary rounded-full"
+                        transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Tablet nav - compact */}
+        <nav className="hidden lg:flex xl:hidden items-center gap-0.5">
+          {allItems.map(({ path, label, icon: Icon }) => {
             const isActive = location.pathname === path;
             return (
-              <Link
-                key={path}
-                to={path}
-                className="relative px-2.5 py-1.5 text-[11px] font-medium transition-colors"
-              >
-                <span className={`flex items-center gap-1 ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
+              <Link key={path} to={path} className="relative px-1.5 py-1.5 text-[10px] font-medium transition-colors">
+                <span className={`flex items-center gap-0.5 ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
                   <Icon className="w-3 h-3" />
                   {label}
                 </span>
                 {isActive && (
-                  <motion.div
-                    layoutId="nav-indicator"
-                    className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full"
-                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                  />
+                  <motion.div layoutId="nav-indicator-sm" className="absolute bottom-0 left-1 right-1 h-0.5 bg-primary rounded-full"
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
                 )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Mobile menu button */}
-        <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden w-8 h-8 flex items-center justify-center">
-          {mobileOpen ? <X className="w-5 h-5 text-foreground" /> : <Menu className="w-5 h-5 text-foreground" />}
-        </button>
-
-        <div className="hidden lg:flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted-foreground">v1.0 MVP</span>
+        <div className="flex items-center gap-2">
+          <span className="hidden lg:block text-[10px] font-mono text-muted-foreground">v1.0</span>
+          <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden w-8 h-8 flex items-center justify-center">
+            {mobileOpen ? <X className="w-5 h-5 text-foreground" /> : <Menu className="w-5 h-5 text-foreground" />}
+          </button>
         </div>
       </div>
 
       {/* Mobile dropdown */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-border bg-background px-4 py-3 grid grid-cols-3 gap-2">
-          {navItems.map(({ path, label, icon: Icon }) => {
-            const isActive = location.pathname === path;
-            return (
-              <Link
-                key={path}
-                to={path}
-                onClick={() => setMobileOpen(false)}
-                className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-center transition-colors ${
-                  isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span className="text-[10px] font-mono">{label}</span>
-              </Link>
-            );
-          })}
+        <div className="lg:hidden border-t border-border bg-background px-4 py-3 space-y-3">
+          {navGroups.map(group => (
+            <div key={group.label}>
+              <div className="text-[9px] font-mono font-bold text-muted-foreground mb-1.5 px-1">{group.label.toUpperCase()}</div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {group.items.map(({ path, label, icon: Icon }) => {
+                  const isActive = location.pathname === path;
+                  return (
+                    <Link key={path} to={path} onClick={() => setMobileOpen(false)}
+                      className={`flex flex-col items-center gap-1 px-2 py-2 rounded-lg text-center transition-colors ${
+                        isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'
+                      }`}>
+                      <Icon className="w-4 h-4" />
+                      <span className="text-[9px] font-mono leading-tight">{label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </header>
