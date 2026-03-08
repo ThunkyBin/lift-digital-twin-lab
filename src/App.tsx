@@ -7,6 +7,8 @@ import Index from "./pages/Index";
 import Simulator from "./pages/Simulator";
 import Faults from "./pages/Faults";
 import PanelLab from "./pages/PanelLab";
+import PanelBuilder from "./pages/PanelBuilder";
+import Encyclopedia from "./pages/Encyclopedia";
 import Inspection from "./pages/Inspection";
 import Learn from "./pages/Learn";
 import NotFound from "./pages/NotFound";
@@ -24,6 +26,8 @@ const App = () => (
           <Route path="/simulator" element={<Simulator />} />
           <Route path="/faults" element={<Faults />} />
           <Route path="/panel" element={<PanelLab />} />
+          <Route path="/builder" element={<PanelBuilder />} />
+          <Route path="/encyclopedia" element={<Encyclopedia />} />
           <Route path="/inspection" element={<Inspection />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="*" element={<NotFound />} />

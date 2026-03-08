@@ -49,6 +49,7 @@ const PanelLab = () => {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const dragDistance = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
@@ -58,18 +59,22 @@ const PanelLab = () => {
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button === 1 || (e.button === 0 && e.altKey)) {
+    if (e.button === 0 || e.button === 1) {
       e.preventDefault();
       setIsPanning(true);
+      dragDistance.current = 0;
       panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
     }
   }, [pan]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (!isPanning) return;
+    const dx = e.clientX - panStart.current.x;
+    const dy = e.clientY - panStart.current.y;
+    dragDistance.current = Math.sqrt(dx * dx + dy * dy);
     setPan({
-      x: panStart.current.panX + (e.clientX - panStart.current.x),
-      y: panStart.current.panY + (e.clientY - panStart.current.y),
+      x: panStart.current.panX + dx,
+      y: panStart.current.panY + dy,
     });
   }, [isPanning]);
 
@@ -215,7 +220,7 @@ const PanelLab = () => {
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
-                style={{ cursor: isPanning ? 'grabbing' : 'default' }}
+                style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
               >
                 {/* Zoom controls */}
                 <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
@@ -238,7 +243,7 @@ const PanelLab = () => {
                 {/* Zoom hint */}
                 {zoom === 1 && pan.x === 0 && pan.y === 0 && (
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[10px] font-mono text-muted-foreground/50 pointer-events-none">
-                    Fare tekerleği: Yakınlaştır · Alt+Sürükle: Kaydır
+                    Sol tık sürükle: Kaydır · Kısa tık: Seç · Tekerlek: Yakınlaştır
                   </div>
                 )}
                 {/* Mini-map */}
@@ -284,10 +289,10 @@ const PanelLab = () => {
                   <div className="w-full max-w-[640px]">
                     <PanelInterior
                       selectedId={selectedId}
-                      onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
+                      onSelect={(id) => { if (dragDistance.current < 5) { setSelectedId(id); setSelectedWireId(null); } }}
                       showWires={showWires}
                       selectedWireId={selectedWireId}
-                      onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
+                      onWireSelect={(id) => { if (dragDistance.current < 5) { setSelectedWireId(id); setSelectedId(null); } }}
                       customItems={currentItems}
                       customWires={currentWires}
                       panelFaultIds={activePanelFaultId ? (panelFaults.find(f => f.id === activePanelFaultId)?.affectedItemIds || []) : []}
