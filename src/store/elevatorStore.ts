@@ -3,7 +3,7 @@ import { elevatorComponents, safetyChainLinks, faultScenarios, type ElevatorComp
 import { soundEngine } from '@/lib/soundEngine';
 import { type ElevatorTypeId } from '@/data/elevatorTypes';
 
-export type ControllerBoardId = 'arl-200s' | 'arl-300' | 'arcode' | 'step-220' | 'dmg-frig' | 'generic-plc';
+export type ControllerBoardId = 'arl-200s' | 'arl-300' | 'arcode' | 'step-220' | 'dmg-frig' | 'generic-plc' | 'otis-gecb' | 'kone-lcecpu' | 'schindler-miconic' | 'tk-mc2' | 'relay-classic';
 
 export interface ControllerBoardSpec {
   id: ControllerBoardId;
