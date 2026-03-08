@@ -221,6 +221,7 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
       setStepStartTime(Date.now());
     } else {
       setExerciseComplete(true);
+      soundEngine.diagnosticComplete();
       if (timerRef.current) clearInterval(timerRef.current);
       const finalTime = Math.floor((Date.now() - exerciseStartTime) / 1000);
       setElapsedTime(finalTime);
