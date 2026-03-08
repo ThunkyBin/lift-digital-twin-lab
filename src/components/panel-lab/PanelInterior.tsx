@@ -926,8 +926,8 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       {/* Fault banner */}
       {activeFault && (
         <g>
-          <rect x={50} y={682} width={620} height={20} rx={3} fill="hsl(var(--safety-red) / 0.12)" stroke="hsl(var(--safety-red) / 0.35)" strokeWidth={0.6} />
-          <motion.text x={360} y={696} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
+          <rect x={50} y={882} width={620} height={20} rx={3} fill="hsl(var(--safety-red) / 0.12)" stroke="hsl(var(--safety-red) / 0.35)" strokeWidth={0.6} />
+          <motion.text x={360} y={896} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
             animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 1, repeat: Infinity }}>
             ⚠ ARIZA: {activeFault.name} — Etkilenen: {affected.length} bileşen
           </motion.text>
