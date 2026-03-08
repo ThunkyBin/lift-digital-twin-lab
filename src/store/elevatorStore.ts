@@ -282,6 +282,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     if (state.animationState.isMoving) return;
     const currentDoor = state.elevatorStatus.doorState;
     if (currentDoor === 'open' || currentDoor === 'opening') {
+      soundEngine.doorClose();
       set({
         elevatorStatus: { ...state.elevatorStatus, doorState: 'closing' },
         ioSignals: state.ioSignals.map(sig => {
@@ -291,6 +292,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
         }),
       });
     } else {
+      soundEngine.doorOpen();
       set({
         elevatorStatus: { ...state.elevatorStatus, doorState: 'opening' },
         ioSignals: state.ioSignals.map(sig => {
