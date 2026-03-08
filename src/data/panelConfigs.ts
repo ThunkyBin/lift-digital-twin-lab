@@ -16,6 +16,8 @@ const makeInfrastructure = (): PanelItem[] => [
   { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
   { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 496, w: 620, h: 8 },
   { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 732, w: 620, h: 8 },
+  // PE Ground Bar
+  { id: 'pe-bar', label: 'Topraklama Barası', labelEn: 'PE Ground Bar', type: 'pe-bar', x: 50, y: 895, w: 620, h: 22 },
 ];
 
 // Build controller board item from spec
