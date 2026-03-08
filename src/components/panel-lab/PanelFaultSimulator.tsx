@@ -238,7 +238,17 @@ const PanelFaultSimulator = ({ activeFaultId, onActivate }: Props) => {
                   <button
                     key={fault.id}
                     onClick={() => {
-                      onActivate(isActive ? null : fault.id);
+                      const newId = isActive ? null : fault.id;
+                      onActivate(newId);
+                      if (newId) {
+                        if (fault.faultType === 'blown') soundEngine.fuseBlown();
+                        else if (fault.faultType === 'overload') soundEngine.thermalTrip();
+                        else if (fault.faultType === 'short-circuit') soundEngine.arcFlash();
+                        else if (fault.faultType === 'overheat') soundEngine.vfdFanBurst();
+                        else if (fault.faultType === 'stuck-on' || fault.faultType === 'stuck-off') soundEngine.contactorPull();
+                        else soundEngine.breakerToggle();
+                        setTimeout(() => soundEngine.panelFaultAlarm(2000), 300);
+                      }
                     }}
                     className={`w-full text-left px-2.5 py-2 rounded transition-colors ${
                       isActive
