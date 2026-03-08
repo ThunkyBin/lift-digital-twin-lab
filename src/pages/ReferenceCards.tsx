@@ -1,5 +1,6 @@
 import Header from '@/components/layout/Header';
 import { Printer, FileText, Download } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 const ReferenceCards = () => {
   const handlePrint = () => window.print();
