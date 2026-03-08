@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye } from 'lucide-react';
+import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye, Trophy } from 'lucide-react';
+import { useProgressStore } from '@/store/progressStore';
 
 const navGroups = [
   {
