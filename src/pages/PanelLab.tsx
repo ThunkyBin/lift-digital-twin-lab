@@ -178,7 +178,11 @@ const PanelLab = () => {
           )}
 
           <div className="flex-1 overflow-hidden px-6 pb-6">
-            {viewMode === 'panel' ? (
+            {showComparison ? (
+              <div className="h-full overflow-y-auto">
+                <ControllerComparisonTable onClose={() => setShowComparison(false)} />
+              </div>
+            ) : viewMode === 'panel' ? (
               <div
                 ref={containerRef}
                 className="industrial-panel h-full relative overflow-hidden select-none"
