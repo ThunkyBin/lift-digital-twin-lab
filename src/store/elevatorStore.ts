@@ -52,6 +52,9 @@ interface ElevatorState {
   // Info panel
   infoPanelOpen: boolean;
 
+  // Inspection mode (car-top revision)
+  inspectionMode: boolean;
+
   // Animation state
   animationState: {
     cabinY: number;
@@ -86,6 +89,11 @@ interface ElevatorState {
   goToFloor: (floor: number) => void;
   toggleDoor: () => void;
   tickAnimation: () => void;
+
+  // Inspection mode actions
+  toggleInspectionMode: () => void;
+  inspectionMove: (direction: 'up' | 'down') => void;
+  inspectionStop: () => void;
 
   // Multimeter actions
   toggleMultimeter: () => void;
@@ -142,6 +150,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     errorCodes: [],
   },
   infoPanelOpen: false,
+  inspectionMode: false,
 
   animationState: {
     cabinY: 0,
@@ -233,6 +242,95 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
         return c.name.toLowerCase().includes(q) || c.nameEn.toLowerCase().includes(q);
       }
       return true;
+    });
+  },
+
+  // Inspection mode actions
+  toggleInspectionMode: () => {
+    const state = get();
+    const newMode = !state.inspectionMode;
+    if (newMode) {
+      // Entering inspection: stop movement, open brake
+      soundEngine.contactorRelease();
+      set({
+        inspectionMode: true,
+        animationState: { ...state.animationState, isMoving: false, brakeOpen: false, contactorPulled: false },
+        elevatorStatus: { ...state.elevatorStatus, direction: 'idle', speed: 0 },
+      });
+    } else {
+      set({ inspectionMode: false });
+    }
+  },
+
+  inspectionMove: (direction: 'up' | 'down') => {
+    const state = get();
+    if (!state.inspectionMode) return;
+    if (state.animationState.isMoving) return;
+
+    soundEngine.contactorPull();
+    setTimeout(() => soundEngine.brakeRelease(), 100);
+
+    const currentFloor = state.elevatorStatus.floor;
+    const targetFloor = direction === 'up' ? Math.min(currentFloor + 1, 7) : Math.max(currentFloor - 1, 0);
+    if (targetFloor === currentFloor) return;
+
+    set({
+      animationState: {
+        ...state.animationState,
+        targetFloor,
+        brakeOpen: true,
+        contactorPulled: true,
+        isMoving: true,
+      },
+      elevatorStatus: {
+        ...state.elevatorStatus,
+        direction,
+        doorState: 'closed',
+      },
+      ioSignals: state.ioSignals.map(sig => {
+        if (sig.id === 'do-main-contactor') return { ...sig, value: true };
+        if (sig.id === 'do-brake-contactor') return { ...sig, value: true };
+        if (sig.id === 'do-up-direction') return { ...sig, value: direction === 'up' };
+        if (sig.id === 'do-down-direction') return { ...sig, value: direction === 'down' };
+        if (sig.id === 'ai-speed') return { ...sig, value: 0.3 }; // slow inspection speed
+        if (sig.id === 'ai-motor-current') return { ...sig, value: 4.2 };
+        if (sig.id === 'ao-drive-freq') return { ...sig, value: 10 };
+        if (sig.id === 'ao-drive-voltage') return { ...sig, value: 80 };
+        return sig;
+      }),
+    });
+  },
+
+  inspectionStop: () => {
+    const state = get();
+    if (!state.inspectionMode) return;
+    soundEngine.stopMotor();
+    soundEngine.brakeEngage();
+    setTimeout(() => soundEngine.contactorRelease(), 100);
+
+    set({
+      animationState: {
+        ...state.animationState,
+        isMoving: false,
+        brakeOpen: false,
+        contactorPulled: false,
+      },
+      elevatorStatus: {
+        ...state.elevatorStatus,
+        direction: 'idle',
+        speed: 0,
+      },
+      ioSignals: state.ioSignals.map(sig => {
+        if (sig.id === 'do-main-contactor') return { ...sig, value: false };
+        if (sig.id === 'do-brake-contactor') return { ...sig, value: false };
+        if (sig.id === 'do-up-direction') return { ...sig, value: false };
+        if (sig.id === 'do-down-direction') return { ...sig, value: false };
+        if (sig.id === 'ai-speed') return { ...sig, value: 0 };
+        if (sig.id === 'ai-motor-current') return { ...sig, value: 0 };
+        if (sig.id === 'ao-drive-freq') return { ...sig, value: 0 };
+        if (sig.id === 'ao-drive-voltage') return { ...sig, value: 0 };
+        return sig;
+      }),
     });
   },
 
