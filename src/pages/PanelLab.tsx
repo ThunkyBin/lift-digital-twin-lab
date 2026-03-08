@@ -153,17 +153,59 @@ const PanelLab = () => {
             </div>
           )}
 
-          <div className="flex-1 overflow-auto px-6 pb-6">
+          <div className="flex-1 overflow-hidden px-6 pb-6">
             {viewMode === 'panel' ? (
-              <div className="industrial-panel p-4 h-full flex items-center justify-center">
-                <div className="w-full max-w-[640px]">
-                  <PanelInterior
-                    selectedId={selectedId}
-                    onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
-                    showWires={showWires}
-                    selectedWireId={selectedWireId}
-                    onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
-                  />
+              <div
+                ref={containerRef}
+                className="industrial-panel h-full relative overflow-hidden select-none"
+                onWheel={handleWheel}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                style={{ cursor: isPanning ? 'grabbing' : 'default' }}
+              >
+                {/* Zoom controls */}
+                <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
+                  <button onClick={() => setZoom(z => Math.min(4, z + 0.25))}
+                    className="w-8 h-8 rounded bg-card/90 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-secondary/80 transition-colors">
+                    <ZoomIn className="w-4 h-4 text-foreground" />
+                  </button>
+                  <button onClick={() => setZoom(z => Math.max(0.5, z - 0.25))}
+                    className="w-8 h-8 rounded bg-card/90 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-secondary/80 transition-colors">
+                    <ZoomOut className="w-4 h-4 text-foreground" />
+                  </button>
+                  <button onClick={resetView}
+                    className="w-8 h-8 rounded bg-card/90 backdrop-blur-sm border border-border flex items-center justify-center hover:bg-secondary/80 transition-colors">
+                    <Maximize className="w-4 h-4 text-foreground" />
+                  </button>
+                  <div className="text-[9px] font-mono text-muted-foreground text-center mt-0.5">
+                    {Math.round(zoom * 100)}%
+                  </div>
+                </div>
+                {/* Zoom hint */}
+                {zoom === 1 && pan.x === 0 && pan.y === 0 && (
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[10px] font-mono text-muted-foreground/50 pointer-events-none">
+                    Fare tekerleği: Yakınlaştır · Alt+Sürükle: Kaydır
+                  </div>
+                )}
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{
+                    transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                    transformOrigin: 'center center',
+                    transition: isPanning ? 'none' : 'transform 0.15s ease-out',
+                  }}
+                >
+                  <div className="w-full max-w-[640px]">
+                    <PanelInterior
+                      selectedId={selectedId}
+                      onSelect={(id) => { setSelectedId(id); setSelectedWireId(null); }}
+                      showWires={showWires}
+                      selectedWireId={selectedWireId}
+                      onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
+                    />
+                  </div>
                 </div>
               </div>
             ) : (
