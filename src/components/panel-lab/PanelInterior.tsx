@@ -51,6 +51,7 @@ export interface PanelItem {
   rating?: string;
   terminalNumbers?: string[];
   terminalColors?: string[];
+  boardModel?: string;
 }
 
 // Larger, more spaced layout for realism
