@@ -228,7 +228,8 @@ const ContactorSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === FUSE — Siemens 3NA / cylindrical type ===
 const FuseSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isBlown = live.hasFault && live.faultName.toLowerCase().includes('sigorta');
+  const isPanelBlown = live.panelFaultIds.includes(item.id) && (live.panelFaultType === 'blown' || live.panelFaultType === 'short-circuit');
+  const isBlown = isPanelBlown || (live.hasFault && live.faultName.toLowerCase().includes('sigorta'));
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
