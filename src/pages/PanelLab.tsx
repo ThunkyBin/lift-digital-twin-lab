@@ -1,7 +1,7 @@
 import Header from '@/components/layout/Header';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
 import { useState, useRef, useCallback, useMemo } from 'react';
-import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize, Settings } from 'lucide-react';
+import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize, Settings, BarChart3 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
@@ -10,6 +10,7 @@ import ControllerBoardSelector from '@/components/panel-lab/ControllerBoardSelec
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
 import ArcodeParameterScreen from '@/components/panel-lab/ArcodeParameterScreen';
+import ControllerComparisonTable from '@/components/panel-lab/ControllerComparisonTable';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
@@ -33,6 +34,7 @@ const PanelLab = () => {
   const [showWires, setShowWires] = useState(false);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [showParamScreen, setShowParamScreen] = useState(false);
+  const [showComparison, setShowComparison] = useState(false);
 
   // Zoom & Pan state
   const [zoom, setZoom] = useState(1);
@@ -125,6 +127,13 @@ const PanelLab = () => {
             </div>
             <ElevatorTypeSelector />
             <ControllerBoardSelector />
+            <button
+              onClick={() => setShowComparison(!showComparison)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors ${showComparison ? 'bg-accent text-accent-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              KARŞILAŞTIR
+            </button>
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
@@ -169,7 +178,11 @@ const PanelLab = () => {
           )}
 
           <div className="flex-1 overflow-hidden px-6 pb-6">
-            {viewMode === 'panel' ? (
+            {showComparison ? (
+              <div className="h-full overflow-y-auto">
+                <ControllerComparisonTable onClose={() => setShowComparison(false)} />
+              </div>
+            ) : viewMode === 'panel' ? (
               <div
                 ref={containerRef}
                 className="industrial-panel h-full relative overflow-hidden select-none"
