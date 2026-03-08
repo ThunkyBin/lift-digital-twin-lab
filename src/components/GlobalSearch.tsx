@@ -70,12 +70,12 @@ const buildIndex = (): SearchResult[] => {
   inspectionChecklist.forEach(item => {
     results.push({
       id: `insp-${item.id}`,
-      title: item.name,
-      subtitle: item.description.substring(0, 60),
+      title: item.item,
+      subtitle: `${item.category} — ${item.standard}`,
       category: 'Denetim',
       icon: <Shield className="w-4 h-4" />,
       path: '/inspection',
-      keywords: `${item.name} ${item.description} ${item.category}`.toLowerCase(),
+      keywords: `${item.item} ${item.category} ${item.standard}`.toLowerCase(),
     });
   });
 
