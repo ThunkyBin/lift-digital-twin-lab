@@ -1,5 +1,6 @@
 import Header from '@/components/layout/Header';
 import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
+import { useI18n } from '@/lib/i18n';
 import ElevatorScene from '@/components/simulator/ElevatorScene';
 import ComponentTree from '@/components/simulator/ComponentTree';
 import InfoPanel from '@/components/simulator/InfoPanel';
