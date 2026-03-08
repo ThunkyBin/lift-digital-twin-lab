@@ -5,7 +5,7 @@ import AnimatedWire from './AnimatedWire';
 import { handleSchematicClick, getTerminalForComponent } from './SchematicMultimeter';
 
 const MRLSchematic = () => {
-  const { safetyChain, elevatorStatus, selectComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
+  const { safetyChain, elevatorStatus, selectComponent, hoverComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
   const chainOk = elevatorStatus.safetyChainOk;
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
   const affected = activeFault?.affectedComponents || [];
@@ -14,6 +14,8 @@ const MRLSchematic = () => {
   const isFlowing = animationState.isMoving && chainOk;
 
   const onClick = (id: string) => handleSchematicClick(id, multimeter, setProbe, measureReading, selectComponent);
+  const onHover = (id: string | null) => hoverComponent(id);
+  const hp = (id: string) => ({ onMouseEnter: () => onHover(id), onMouseLeave: () => onHover(null) });
 
   const FaultPulse = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => (
     <motion.rect x={x} y={y} width={w} height={h} rx={3} fill="#e53e3e" opacity={0.12}
@@ -22,7 +24,6 @@ const MRLSchematic = () => {
 
   const blockStroke = (id: string, def: string) => isAffected(id) ? '#e53e3e' : def;
 
-  // Probe indicator
   const ProbeMarker = ({ x, y, componentId }: { x: number; y: number; componentId: string }) => {
     if (!multimeter.isActive) return null;
     const terminal = getTerminalForComponent(componentId);
@@ -53,7 +54,6 @@ const MRLSchematic = () => {
       </defs>
       <rect width="800" height="600" fill="url(#grid)" />
 
-      {/* Title */}
       <text x="400" y="25" textAnchor="middle" fill="hsl(var(--foreground))" fontSize="13" fontFamily="JetBrains Mono" fontWeight="bold">
         MRL DİŞLİSİZ — VVVF SÜRÜCÜ DEVRESİ
       </text>
@@ -62,80 +62,60 @@ const MRLSchematic = () => {
       </text>
 
       {/* === Animated Wires === */}
-      {/* 3-Phase supply to breaker */}
       <AnimatedWire points={[[80,72],[80,95]]} color="#e53e3e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
       <AnimatedWire points={[[100,72],[100,95]]} color="#e53e3e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
       <AnimatedWire points={[[120,72],[120,95]]} color="#e53e3e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
-      
-      {/* Breaker to VVVF */}
       <AnimatedWire points={[[97,125],[97,145]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1} />
-      
-      {/* VVVF to Motor (U/V/W) */}
       <AnimatedWire points={[[90,315],[90,345]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
       <AnimatedWire points={[[120,315],[120,345]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
       <AnimatedWire points={[[150,315],[150,345]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
-      
-      {/* Encoder feedback */}
       <AnimatedWire points={[[148,375],[195,375]]} color="#48bb78" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
       <AnimatedWire points={[[275,370],[275,300],[250,300]]} color="#48bb78" isActive={isFlowing} direction={-1} dotCount={3} duration={2} />
 
-      {/* === 3-Phase Supply === */}
+      {/* 3-Phase labels */}
       <text x="60" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['L1', 'L2', 'L3'].map((p, i) => (
-        <g key={p}>
-          <text x={80 + i * 20} y={69} textAnchor="middle" fill="#e53e3e" fontSize="8" fontFamily="JetBrains Mono">{p}</text>
-        </g>
+        <text key={p} x={80 + i * 20} y={69} textAnchor="middle" fill="#e53e3e" fontSize="8" fontFamily="JetBrains Mono">{p}</text>
       ))}
 
       {/* Main Breaker */}
-      <g onClick={() => onClick('main-switch')} className="cursor-pointer">
+      <g onClick={() => onClick('main-switch')} {...hp('main-switch')} className="cursor-pointer">
         <rect x={55} y={95} width={85} height={30} rx={3} fill="hsl(var(--card))"
           stroke={blockStroke('main-switch', 'hsl(var(--border))')} strokeWidth={1.5} />
         <text x={97} y={113} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="8" fontFamily="JetBrains Mono">ANA ŞALTER Q1</text>
         <ProbeMarker x={55} y={95} componentId="main-switch" />
       </g>
 
-      {/* === VVVF Drive Block === */}
-      <g onClick={() => onClick('vvvf-drive')} className="cursor-pointer"
+      {/* VVVF Drive Block */}
+      <g onClick={() => onClick('vvvf-drive')} {...hp('vvvf-drive')} className="cursor-pointer"
         filter={isAffected('vvvf-drive') ? 'url(#fault-glow)' : undefined}>
         <rect x={30} y={145} width={220} height={170} rx={4} fill="hsl(var(--card))"
           stroke={blockStroke('vvvf-drive', 'hsl(var(--primary))')} strokeWidth={2} />
         {isAffected('vvvf-drive') && <FaultPulse x={30} y={145} w={220} h={170} />}
-        
         <text x={140} y={165} textAnchor="middle" fill="hsl(var(--primary))" fontSize="11" fontFamily="JetBrains Mono" fontWeight="bold">VVVF SÜRÜCÜ</text>
         <text x={140} y={178} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="8" fontFamily="JetBrains Mono">Yaskawa L1000A / ABB ACS355</text>
-
-        {/* Rectifier */}
         <rect x={45} y={190} width={60} height={30} rx={2} fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth={1} />
         <text x={75} y={208} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono">DOĞRULTUCU</text>
-        
-        {/* DC Bus */}
         <AnimatedWire points={[[105,205],[125,205]]} color="#d69e2e" isActive={isFlowing} direction={1} dotCount={1} duration={0.8} />
         <rect x={125} y={190} width={50} height={30} rx={2} fill="hsl(var(--muted))" stroke="#d69e2e" strokeWidth={1} />
         <text x={150} y={203} textAnchor="middle" fill="#d69e2e" fontSize="7" fontFamily="JetBrains Mono">DC BUS</text>
         <text x={150} y={214} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">540V DC</text>
-        
-        {/* Inverter */}
         <AnimatedWire points={[[175,205],[195,205]]} color="#d69e2e" isActive={isFlowing} direction={1} dotCount={1} duration={0.8} />
         <rect x={125} y={230} width={110} height={30} rx={2} fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth={1} />
         <text x={180} y={248} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono">İNVERTER (IGBT)</text>
-
         <text x={140} y={280} textAnchor="middle" fill={isAffected('vvvf-drive') ? '#e53e3e' : 'hsl(var(--accent))'} fontSize="8" fontFamily="JetBrains Mono">
           {isAffected('vvvf-drive') ? '⚠ SÜRÜCÜ HATASI' : `f = ${Number(getVal('ao-drive-freq') || 0).toFixed(0)} Hz | U = ${Number(getVal('ao-drive-voltage') || 0).toFixed(0)} V`}
         </text>
-        <text x={140} y={295} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="7" fontFamily="JetBrains Mono">
-          U/V/W çıkış → PMSM Motor
-        </text>
+        <text x={140} y={295} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="7" fontFamily="JetBrains Mono">U/V/W çıkış → PMSM Motor</text>
         <ProbeMarker x={30} y={145} componentId="vvvf-drive" />
       </g>
 
-      {/* U/V/W labels */}
       {['U', 'V', 'W'].map((p, i) => (
         <text key={p} x={90 + i * 30} y={340} textAnchor="middle" fill="hsl(var(--primary))" fontSize="7" fontFamily="JetBrains Mono">{p}</text>
       ))}
 
       {/* PMSM Motor */}
-      <g onClick={() => onClick('motor')} className="cursor-pointer"
+      <g onClick={() => onClick('motor')} {...hp('motor')} className="cursor-pointer"
         filter={isAffected('motor') ? 'url(#fault-glow)' : undefined}>
         <circle cx={120} cy={375} r={28} fill="hsl(var(--card))"
           stroke={blockStroke('motor', 'hsl(var(--primary))')} strokeWidth={2} />
@@ -155,7 +135,7 @@ const MRLSchematic = () => {
       </g>
 
       {/* Encoder */}
-      <g onClick={() => onClick('encoder')} className="cursor-pointer">
+      <g onClick={() => onClick('encoder')} {...hp('encoder')} className="cursor-pointer">
         <rect x={195} y={360} width={80} height={30} rx={3} fill="hsl(var(--card))" stroke="#48bb78" strokeWidth={1} />
         <text x={235} y={375} textAnchor="middle" fill="#48bb78" fontSize="7" fontFamily="JetBrains Mono">ENKODER</text>
         <text x={235} y={385} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">
@@ -166,7 +146,7 @@ const MRLSchematic = () => {
       </g>
 
       {/* Brake */}
-      <g onClick={() => onClick('brake')} className="cursor-pointer">
+      <g onClick={() => onClick('brake')} {...hp('brake')} className="cursor-pointer">
         <rect x={50} y={415} width={140} height={30} rx={3} fill="hsl(var(--card))"
           stroke={isAffected('brake') ? '#e53e3e' : animationState.brakeOpen ? '#48bb78' : '#e53e3e'} strokeWidth={1.5} />
         {isAffected('brake') && <FaultPulse x={50} y={415} w={140} h={30} />}
@@ -177,24 +157,17 @@ const MRLSchematic = () => {
         <ProbeMarker x={50} y={415} componentId="brake" />
       </g>
 
-      {/* === Safety Chain === */}
+      {/* Safety Chain */}
       <text x={550} y={65} textAnchor="middle" fill="hsl(var(--destructive))" fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">EMNİYET ZİNCİRİ</text>
-      
-      {/* Safety chain wire */}
-      <AnimatedWire 
-        points={safetyChain.map((_, i) => [550, 80 + i * 38 + 14] as [number, number])} 
-        color={chainOk ? '#48bb78' : '#e53e3e'} 
-        isActive={chainOk} 
-        direction={1} 
-        dotCount={4} 
-        duration={3} 
+      <AnimatedWire
+        points={safetyChain.map((_, i) => [550, 80 + i * 38 + 14] as [number, number])}
+        color={chainOk ? '#48bb78' : '#e53e3e'} isActive={chainOk} direction={1} dotCount={4} duration={3}
       />
-      
       {safetyChain.map((link, i) => {
         const y = 80 + i * 38;
         const isFaulted = isAffected(link.componentId);
         return (
-          <g key={link.id} onClick={() => onClick(link.componentId)} className="cursor-pointer"
+          <g key={link.id} onClick={() => onClick(link.componentId)} {...hp(link.componentId)} className="cursor-pointer"
             filter={isFaulted ? 'url(#fault-glow)' : undefined}>
             <rect x={480} y={y} width={140} height={28} rx={2}
               fill={isFaulted ? 'rgba(229,62,62,0.15)' : link.isActive ? 'rgba(72,187,120,0.08)' : 'rgba(229,62,62,0.08)'}
@@ -210,7 +183,7 @@ const MRLSchematic = () => {
       })}
 
       {/* ARD */}
-      <g onClick={() => onClick('rescue-device')} className="cursor-pointer">
+      <g onClick={() => onClick('rescue-device')} {...hp('rescue-device')} className="cursor-pointer">
         <rect x={480} y={480} width={140} height={35} rx={3} fill="hsl(var(--card))" stroke="#d69e2e" strokeWidth={1} />
         <text x={550} y={495} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="8" fontFamily="JetBrains Mono">ARD (Kurtarıcı)</text>
         <text x={550} y={507} textAnchor="middle" fill="#d69e2e" fontSize="7" fontFamily="JetBrains Mono">OTOMATİK KURTARMA</text>
@@ -235,7 +208,6 @@ const MRLSchematic = () => {
         Sıcaklık: <tspan fill="hsl(var(--foreground))">{Number(getVal('ai-motor-temp') || 0).toFixed(0)}°C</tspan>
       </text>
 
-      {/* Multimeter active indicator */}
       {multimeter.isActive && (
         <text x={400} y={590} textAnchor="middle" fill="hsl(var(--primary))" fontSize="8" fontFamily="JetBrains Mono" fontWeight="bold">
           ⚡ MULTİMETRE AKTİF — Ölçüm yapmak için bileşenlere tıklayın
