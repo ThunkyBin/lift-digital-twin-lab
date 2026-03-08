@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows, PerspectiveCamera, Html } from '@react-three/drei';
-import { Suspense, useRef, useMemo } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { elevatorComponents } from '@/data/elevatorComponents';
 import * as THREE from 'three';
