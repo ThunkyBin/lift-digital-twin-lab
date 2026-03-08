@@ -357,7 +357,7 @@ export interface PanelConfig {
 export const getPanelConfig = (type: ElevatorTypeId, boardId: ControllerBoardId = 'arl-200s'): PanelConfig => {
   const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
   const boardLabel = `${board.brand} ${board.name}`;
-  const arcodeNote = isArcode(boardId) ? ' (Entegre Sürücü)' : '';
+  const arcodeNote = isIntegratedDrive(boardId) ? ' (Entegre Sürücü)' : '';
 
   switch (type) {
     case 'mrl-gearless':
