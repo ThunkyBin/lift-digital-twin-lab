@@ -87,7 +87,7 @@ const Inspection = () => {
               <button
                 key={cat.name}
                 onClick={() => setActiveCategory(isActive ? null : cat.name)}
-                className="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border"
+                className="px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border"
                 style={{
                   backgroundColor: isActive ? cat.color : cat.color + '15',
                   color: isActive ? '#fff' : cat.color,
