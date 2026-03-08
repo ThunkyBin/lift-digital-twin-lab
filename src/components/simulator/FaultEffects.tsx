@@ -58,7 +58,7 @@ export const SparkEffect = ({ position, intensity = 1 }: { position: [number, nu
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
         </bufferGeometry>
-        <pointsMaterial size={0.025} color="#ffaa00" emissive="#ff6600" transparent opacity={0.9} sizeAttenuation />
+        <pointsMaterial size={0.025} color="#ffaa00" transparent opacity={0.9} sizeAttenuation />
       </points>
       {/* Glow light */}
       <pointLight color="#ff8800" intensity={2 * intensity} distance={1.5} decay={2}>
