@@ -163,6 +163,9 @@ const CircuitSchematicView = () => {
       {/* Search */}
       <SchematicSearch onWireSelect={setSelectedWireId} />
 
+      {/* Tutorial */}
+      <SchematicTutorial />
+
       {/* Tooltip */}
       <SchematicTooltip />
 
