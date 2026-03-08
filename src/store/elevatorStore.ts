@@ -400,7 +400,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
         break;
       case 'dc-voltage':
         if (multimeter.probeA === 'brake-coil' || multimeter.probeB === 'brake-coil') reading = hasFault ? 0 : 110;
-        else if (multimeter.probeA === 'control-24v' || multината.probeB === 'control-24v') reading = 24.1;
+        else if (multimeter.probeA === 'control-24v' || multimeter.probeB === 'control-24v') reading = 24.1;
         else if (multimeter.probeA === 'battery' || multimeter.probeB === 'battery') reading = hasFault ? 18 : 24;
         else reading = Math.random() * 2;
         break;
