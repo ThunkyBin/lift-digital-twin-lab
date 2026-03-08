@@ -4,7 +4,11 @@ import { motion } from 'framer-motion';
 import AnimatedWire from './AnimatedWire';
 import { handleSchematicClick } from './SchematicMultimeter';
 
-const GearedSchematic = () => {
+interface SchematicProps {
+  onWireClick?: (wireId: string) => void;
+}
+
+const GearedSchematic = ({ onWireClick }: SchematicProps) => {
   const { safetyChain, elevatorStatus, selectComponent, hoverComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
   const chainOk = elevatorStatus.safetyChainOk;
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);

@@ -4,7 +4,11 @@ import { motion } from 'framer-motion';
 import AnimatedWire from './AnimatedWire';
 import { handleSchematicClick, getTerminalForComponent } from './SchematicMultimeter';
 
-const MRLSchematic = () => {
+interface SchematicProps {
+  onWireClick?: (wireId: string) => void;
+}
+
+const MRLSchematic = ({ onWireClick }: SchematicProps) => {
   const { safetyChain, elevatorStatus, selectComponent, hoverComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
   const chainOk = elevatorStatus.safetyChainOk;
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
@@ -72,7 +76,23 @@ const MRLSchematic = () => {
       <AnimatedWire points={[[148,375],[195,375]]} color="#48bb78" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
       <AnimatedWire points={[[275,370],[275,300],[250,300]]} color="#48bb78" isActive={isFlowing} direction={-1} dotCount={3} duration={2} />
 
-      {/* 3-Phase labels */}
+      {/* === Clickable Wire Hit Areas === */}
+      {onWireClick && (
+        <>
+          {/* Power main → breaker */}
+          <rect x={70} y={65} width={60} height={32} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-power-main')} />
+          {/* Breaker → drive */}
+          <rect x={85} y={128} width={25} height={20} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          {/* Drive → motor */}
+          <rect x={78} y={318} width={85} height={30} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-motor')} />
+          {/* Motor → encoder */}
+          <rect x={148} y={365} width={50} height={20} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-encoder')} />
+          {/* Encoder feedback */}
+          <rect x={268} y={295} width={20} height={80} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-encoder')} />
+        </>
+      )}
+
+
       <text x="60" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['L1', 'L2', 'L3'].map((p, i) => (
         <text key={p} x={80 + i * 20} y={69} textAnchor="middle" fill="#e53e3e" fontSize="8" fontFamily="JetBrains Mono">{p}</text>
@@ -157,12 +177,21 @@ const MRLSchematic = () => {
         <ProbeMarker x={50} y={415} componentId="brake" />
       </g>
 
+      {/* Brake wire clickable */}
+      {onWireClick && (
+        <rect x={110} y={400} width={20} height={18} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-brake')} />
+      )}
+
       {/* Safety Chain */}
       <text x={550} y={65} textAnchor="middle" fill="hsl(var(--destructive))" fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">EMNİYET ZİNCİRİ</text>
       <AnimatedWire
         points={safetyChain.map((_, i) => [550, 80 + i * 38 + 14] as [number, number])}
         color={chainOk ? '#48bb78' : '#e53e3e'} isActive={chainOk} direction={1} dotCount={4} duration={3}
       />
+      {/* Safety chain wire clickable */}
+      {onWireClick && (
+        <rect x={543} y={80} width={14} height={safetyChain.length * 38} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-safety-chain')} />
+      )}
       {safetyChain.map((link, i) => {
         const y = 80 + i * 38;
         const isFaulted = isAffected(link.componentId);
