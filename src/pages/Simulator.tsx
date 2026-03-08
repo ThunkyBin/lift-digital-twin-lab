@@ -18,14 +18,21 @@ import { soundEngine } from '@/lib/soundEngine';
 
 const Simulator = () => {
   const { infoPanelOpen, viewMode, setViewMode, tickAnimation } = useElevatorStore();
+  const [showOscilloscope, setShowOscilloscope] = useState(false);
 
   // Animation loop
   useEffect(() => {
     const interval = setInterval(() => {
       tickAnimation();
-    }, 1000 / 30); // 30fps
+    }, 1000 / 30);
     return () => clearInterval(interval);
   }, [tickAnimation]);
+
+  // Start ambient sound when entering simulator
+  useEffect(() => {
+    soundEngine.startAmbient();
+    return () => soundEngine.stopAmbient();
+  }, []);
 
   return (
     <div className="flex flex-col h-screen bg-background">
