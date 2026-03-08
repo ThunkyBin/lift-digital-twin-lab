@@ -96,6 +96,10 @@ const Learn = () => (
           </Link>
         ))}
       </div>
+
+      <div className="mt-6 flex justify-end">
+        <ModuleCompleteButton moduleId="learn" />
+      </div>
     </div>
   </div>
 );
