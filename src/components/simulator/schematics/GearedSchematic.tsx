@@ -60,6 +60,18 @@ const GearedSchematic = ({ onWireClick }: SchematicProps) => {
       <AnimatedWire points={[[150,400],[150,425]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
       <AnimatedWire points={[[130,445],[172,450]]} color="#d69e2e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
 
+      {/* Clickable Wire Hit Areas */}
+      {onWireClick && (
+        <>
+          <rect x={65} y={65} width={60} height={32} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-power-main')} />
+          <rect x={80} y={126} width={25} height={16} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          <rect x={80} y={168} width={25} height={14} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          <rect x={78} y={402} width={85} height={25} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-motor')} />
+          <rect x={120} y={440} width={55} height={18} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-encoder')} />
+          <rect x={573} y={80} width={14} height={safetyChain.length * 38} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-safety-chain')} />
+        </>
+      )}
+
       {/* 3-Phase */}
       <text x="55" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['R', 'S', 'T'].map((p, i) => (

@@ -55,6 +55,19 @@ const HydraulicSchematic = ({ onWireClick }: SchematicProps) => {
       <AnimatedWire points={[[120,260],[160,260],[160,180],[280,180]]} color="hsl(142 70% 45%)" isActive={isFlowing} direction={1} dotCount={4} duration={2.5} strokeWidth={3} />
       <AnimatedWire points={[[390,150],[430,150],[430,350]]} color="hsl(142 70% 45%)" isActive={isFlowing} direction={1} dotCount={3} duration={2} strokeWidth={3} />
 
+      {/* Clickable Wire Hit Areas */}
+      {onWireClick && (
+        <>
+          <rect x={65} y={65} width={60} height={32} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-power-main')} />
+          <rect x={80} y={126} width={25} height={16} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          <rect x={80} y={178} width={25} height={19} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          <rect x={80} y={230} width={25} height={17} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-motor')} />
+          <rect x={120} y={255} width={45} height={25} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-control-bus')} />
+          <rect x={155} y={270} width={12} height={165} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-control-bus')} />
+          <rect x={673} y={80} width={14} height={safetyChain.slice(0,8).length * 35} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-safety-chain')} />
+        </>
+      )}
+
       {/* Power Supply */}
       <text x="55" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['R', 'S', 'T'].map((p, i) => (
