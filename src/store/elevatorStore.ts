@@ -662,7 +662,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       } else {
         newAnim.cabinY += diff > 0 ? step : -step;
         newAnim.sheaveRotation += diff > 0 ? 2 : -2;
-        newStatus.speed = 1.6;
+        newStatus.speed = state.ratedSpeed;
       }
     }
 
