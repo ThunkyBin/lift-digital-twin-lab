@@ -70,14 +70,17 @@ const Faults = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-14 max-w-5xl mx-auto px-4 py-8">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-safety-red/10 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-safety-red" />
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-safety-red/10 flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5 text-safety-red" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-foreground">Arıza Laboratuvarı</h1>
+              <p className="text-sm text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">Arıza Laboratuvarı</h1>
-            <p className="text-sm text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
-          </div>
+          <ModuleCompleteButton moduleId="faults" />
         </div>
 
         <div className="relative mb-4">
