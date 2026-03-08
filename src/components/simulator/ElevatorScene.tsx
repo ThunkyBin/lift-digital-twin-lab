@@ -329,6 +329,7 @@ const ShaftStructure = () => {
   const elevatorType = useElevatorStore(s => s.elevatorType);
   const isHydraulic = elevatorType === 'hydraulic';
   const shaftHeight = isHydraulic ? 10 : 14;
+  const ratedSpeed = useElevatorStore(s => s.ratedSpeed);
 
   return (
     <group>
@@ -350,11 +351,85 @@ const ShaftStructure = () => {
         <meshStandardMaterial color="#1a1f2e" transparent opacity={0.1} metalness={0.8} roughness={0.3} />
       </mesh>
 
-      {/* Guide rail */}
+      {/* Guide rails (pair) */}
       <mesh position={[1.2, 3, 0]}>
         <boxGeometry args={[0.08, 10, 0.08]} />
         <meshStandardMaterial color="#718096" metalness={0.7} roughness={0.3} />
       </mesh>
+      <mesh position={[-1.2, 3, 0]}>
+        <boxGeometry args={[0.08, 10, 0.08]} />
+        <meshStandardMaterial color="#718096" metalness={0.7} roughness={0.3} />
+      </mesh>
+
+      {/* Rail brackets - every 2.5m */}
+      {[-2, 0.5, 3, 5.5, 8].map((y, i) => (
+        <group key={`bracket-${i}`}>
+          <PBR_RailBracket position={[1.2, y, 0.04]} />
+          <PBR_RailBracket position={[-1.2, y, 0.04]} />
+        </group>
+      ))}
+
+      {/* ═══ LIMIT SWITCHES ═══ */}
+      {/* Upper final limit switch */}
+      <PBR_LimitSwitch
+        position={[1.3, isHydraulic ? 6.5 : 8.5, 0.15]}
+        componentId="final-limit-up"
+        label="Üst Son Kat Kesici"
+      />
+      {/* Lower final limit switch */}
+      <PBR_LimitSwitch
+        position={[1.3, -3.5, 0.15]}
+        componentId="final-limit-down"
+        label="Alt Son Kat Kesici"
+      />
+      {/* Upper slowdown switch */}
+      <PBR_LimitSwitch
+        position={[-1.3, isHydraulic ? 5.8 : 7.8, 0.15]}
+        componentId="slowdown-up"
+        label="Üst Yavaşlama Kesicisi"
+      />
+      {/* Lower slowdown switch */}
+      <PBR_LimitSwitch
+        position={[-1.3, -2.8, 0.15]}
+        componentId="slowdown-down"
+        label="Alt Yavaşlama Kesicisi"
+      />
+
+      {/* ═══ BUFFERS ═══ */}
+      {ratedSpeed > 1.0 ? (
+        <>
+          {/* Oil buffers for high speed */}
+          <PBR_OilBuffer position={[-0.3, -4.5, 0]} componentId="buffer-cabin" label="Kabin Yağlı Tamponu" />
+          <PBR_OilBuffer position={[0.3, -4.5, 0]} componentId="buffer-cabin-2" label="Kabin Yağlı Tamponu 2" />
+          <PBR_OilBuffer position={[3, -4.5, 0]} componentId="buffer-cw" label="Karşı Ağırlık Tamponu" />
+        </>
+      ) : (
+        <>
+          {/* Spring buffers for low speed */}
+          <PBR_SpringBuffer position={[-0.3, -4.7, 0]} componentId="buffer-cabin" label="Kabin Yay Tamponu" />
+          <PBR_SpringBuffer position={[0.3, -4.7, 0]} componentId="buffer-cabin-2" label="Kabin Yay Tamponu 2" />
+          <PBR_SpringBuffer position={[3, -4.7, 0]} componentId="buffer-cw" label="Karşı Ağırlık Tamponu" />
+        </>
+      )}
+
+      {/* ═══ GOVERNOR ROPE & TENSION WEIGHT ═══ */}
+      {!isHydraulic && (
+        <>
+          <PBR_GovernorRope topY={7.5} bottomY={-4} xPos={1.6} />
+          <PBR_GovernorTensionWeight position={[1.64, -4, 0]} />
+        </>
+      )}
+
+      {/* ═══ PIT EQUIPMENT ═══ */}
+      <PBR_PitStopButton position={[-1.8, -4.2, -1.5]} />
+
+      {/* ═══ CAR TOP EQUIPMENT ═══ */}
+      <PBR_InspectionBox position={[0.5, 1.4, -0.5]} />
+
+      {/* ═══ COMPENSATING CHAIN (for tall buildings) ═══ */}
+      {!isHydraulic && shaftHeight > 10 && (
+        <PBR_CompensatingChain topY={-1} bottomY={-4.5} />
+      )}
 
       {/* Floor lines */}
       {(isHydraulic ? [0, 3, 6] : [-3, 0, 3, 6, 9]).map((y, i) => (
@@ -377,6 +452,24 @@ const ShaftStructure = () => {
         <meshStandardMaterial color="#2d3748" metalness={0.3} roughness={0.7} />
       </mesh>
 
+      {/* Pit ladder */}
+      <group position={[1.85, -4, 1.5]}>
+        {/* Side rails */}
+        {[-0.12, 0.12].map((x, i) => (
+          <mesh key={i} position={[x, 0.5, 0]}>
+            <boxGeometry args={[0.02, 2, 0.02]} />
+            <meshStandardMaterial color="#718096" metalness={0.7} roughness={0.3} />
+          </mesh>
+        ))}
+        {/* Rungs */}
+        {[0, 0.3, 0.6, 0.9, 1.2].map((y, i) => (
+          <mesh key={i} position={[0, y, 0]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.24, 6]} />
+            <meshStandardMaterial color="#718096" metalness={0.7} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
+
       {/* Rope lines (only for traction types) */}
       {!isHydraulic && (
         <>
@@ -394,6 +487,9 @@ const ShaftStructure = () => {
           ))}
         </>
       )}
+
+      {/* Pit lighting */}
+      <pointLight position={[0, -4, 0]} intensity={0.3} distance={4} color="#fbbf24" />
     </group>
   );
 };
