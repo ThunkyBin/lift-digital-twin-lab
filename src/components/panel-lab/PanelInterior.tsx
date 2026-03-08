@@ -273,8 +273,10 @@ const FuseSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === BREAKER — ABB Tmax style ===
 const BreakerSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isOn = live.safetyChainOk;
-  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isTripped = isPanelFaulted && live.panelFaultType === 'blown';
+  const isOn = isTripped ? false : live.safetyChainOk;
+  const isFaulted = isPanelFaulted || live.affectedComponents.includes(item.componentId || '');
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
