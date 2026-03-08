@@ -481,8 +481,10 @@ const PLCSvg = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === RELAY — Pilz / Schneider style ===
 const RelaySVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isActive = item.id === 'k1' ? live.safetyChainOk : true;
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isActive = isPanelFaulted ? (live.panelFaultType === 'stuck-on') : (item.id === 'k1' ? live.safetyChainOk : true);
   const isOL = item.id === 'ol1';
+  const isOverloaded = isPanelFaulted && live.panelFaultType === 'overload';
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
