@@ -49,6 +49,7 @@ const PanelLab = () => {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const dragDistance = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
@@ -58,18 +59,22 @@ const PanelLab = () => {
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button === 1 || (e.button === 0 && e.altKey)) {
+    if (e.button === 0 || e.button === 1) {
       e.preventDefault();
       setIsPanning(true);
+      dragDistance.current = 0;
       panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
     }
   }, [pan]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (!isPanning) return;
+    const dx = e.clientX - panStart.current.x;
+    const dy = e.clientY - panStart.current.y;
+    dragDistance.current = Math.sqrt(dx * dx + dy * dy);
     setPan({
-      x: panStart.current.panX + (e.clientX - panStart.current.x),
-      y: panStart.current.panY + (e.clientY - panStart.current.y),
+      x: panStart.current.panX + dx,
+      y: panStart.current.panY + dy,
     });
   }, [isPanning]);
 
