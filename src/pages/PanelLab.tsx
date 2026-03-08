@@ -189,6 +189,38 @@ const PanelLab = () => {
                     Fare tekerleği: Yakınlaştır · Alt+Sürükle: Kaydır
                   </div>
                 )}
+                {/* Mini-map */}
+                {zoom > 1.1 && (
+                  <div className="absolute bottom-3 left-3 z-10 w-[120px] h-[90px] rounded border border-border bg-card/90 backdrop-blur-sm overflow-hidden shadow-lg">
+                    <div className="w-full h-full relative">
+                      {/* Thumbnail of panel */}
+                      <div className="absolute inset-0 flex items-center justify-center" style={{ transform: 'scale(0.12)', transformOrigin: 'center center' }}>
+                        <div className="w-[640px]">
+                          <PanelInterior
+                            selectedId={selectedId}
+                            onSelect={() => {}}
+                            showWires={showWires}
+                            selectedWireId={null}
+                            onWireSelect={() => {}}
+                          />
+                        </div>
+                      </div>
+                      {/* Viewport indicator */}
+                      <div
+                        className="absolute border-2 border-primary/70 bg-primary/10 rounded-sm pointer-events-none"
+                        style={{
+                          width: `${Math.min(100, 100 / zoom)}%`,
+                          height: `${Math.min(100, 100 / zoom)}%`,
+                          left: `${50 - (pan.x / (6.4 * zoom)) - 50 / zoom}%`,
+                          top: `${50 - (pan.y / (4.8 * zoom)) - 50 / zoom}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="absolute bottom-0.5 right-1 text-[7px] font-mono text-muted-foreground/60">
+                      {Math.round(zoom * 100)}%
+                    </div>
+                  </div>
+                )}
                 <div
                   className="w-full h-full flex items-center justify-center"
                   style={{
