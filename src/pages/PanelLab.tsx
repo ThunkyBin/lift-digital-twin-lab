@@ -122,6 +122,7 @@ const PanelLab = () => {
               <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
             <ElevatorTypeSelector />
+            <ControllerBoardSelector />
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
