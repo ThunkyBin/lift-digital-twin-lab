@@ -81,8 +81,6 @@ const CustomPart = ({ position, scale, color, label, meshType = 'box', metalness
   );
 };
 
-// We need useState for CustomPart
-import { useState } from 'react';
 
 // ─── Animated Cabin ───
 const AnimatedCabin = () => {
