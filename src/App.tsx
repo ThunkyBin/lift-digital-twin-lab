@@ -12,6 +12,8 @@ import Encyclopedia from "./pages/Encyclopedia";
 import Inspection from "./pages/Inspection";
 import Learn from "./pages/Learn";
 import MotorConnection from "./pages/MotorConnection";
+import ToolGuide from "./pages/ToolGuide";
+import Troubleshooting from "./pages/Troubleshooting";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +34,8 @@ const App = () => (
           <Route path="/inspection" element={<Inspection />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/motor" element={<MotorConnection />} />
+          <Route path="/tools" element={<ToolGuide />} />
+          <Route path="/troubleshoot" element={<Troubleshooting />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
