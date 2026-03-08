@@ -10,20 +10,29 @@ import IOStatusPanel from '@/components/simulator/IOStatusPanel';
 import AnimationControls from '@/components/simulator/AnimationControls';
 import MultimeterPanel from '@/components/simulator/MultimeterPanel';
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
+import OscilloscopePanel from '@/components/simulator/OscilloscopePanel';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { soundEngine } from '@/lib/soundEngine';
 
 const Simulator = () => {
   const { infoPanelOpen, viewMode, setViewMode, tickAnimation } = useElevatorStore();
+  const [showOscilloscope, setShowOscilloscope] = useState(false);
 
   // Animation loop
   useEffect(() => {
     const interval = setInterval(() => {
       tickAnimation();
-    }, 1000 / 30); // 30fps
+    }, 1000 / 30);
     return () => clearInterval(interval);
   }, [tickAnimation]);
+
+  // Start ambient sound when entering simulator
+  useEffect(() => {
+    soundEngine.startAmbient();
+    return () => soundEngine.stopAmbient();
+  }, []);
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -73,21 +82,39 @@ const Simulator = () => {
                 {v.label}
               </button>
             ))}
+            <div className="w-px h-5 bg-border mx-1" />
+            <button
+              onClick={() => setShowOscilloscope(!showOscilloscope)}
+              className={`px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-colors ${
+                showOscilloscope
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+              }`}
+            >
+              📊 OSİLOSKOP
+            </button>
           </div>
 
-          <div className="flex-1 relative">
-            {viewMode === 'physical' && (
-              <>
-                <ElevatorScene />
-                <AnimationControls />
-                <MultimeterPanel />
-                <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
-                  Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
-                </div>
-              </>
+          <div className="flex-1 flex flex-col relative overflow-hidden">
+            <div className={`${showOscilloscope ? 'flex-1 min-h-0' : 'flex-1'} relative`}>
+              {viewMode === 'physical' && (
+                <>
+                  <ElevatorScene />
+                  <AnimationControls />
+                  <MultimeterPanel />
+                  <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
+                    Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
+                  </div>
+                </>
+              )}
+              {viewMode === 'schematic' && <CircuitSchematicView />}
+              {viewMode === 'logical' && <LogicalFlowView />}
+            </div>
+            {showOscilloscope && (
+              <div className="h-[250px] border-t border-border flex-shrink-0">
+                <OscilloscopePanel />
+              </div>
             )}
-            {viewMode === 'schematic' && <CircuitSchematicView />}
-            {viewMode === 'logical' && <LogicalFlowView />}
           </div>
           <StatusBar />
         </div>
