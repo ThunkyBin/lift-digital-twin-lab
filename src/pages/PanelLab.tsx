@@ -136,6 +136,9 @@ const PanelLab = () => {
               <BarChart3 className="w-3.5 h-3.5" />
               KARŞILAŞTIR
             </button>
+            {viewMode === 'panel' && (
+              <PanelFaultSimulator activeFaultId={activePanelFaultId} onActivate={setActivePanelFaultId} />
+            )}
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
