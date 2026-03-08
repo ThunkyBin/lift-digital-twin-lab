@@ -1,6 +1,5 @@
 import Header from '@/components/layout/Header';
-import { faultScenarios } from '@/data/faultScenarios';
-import { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
+import { faultScenarios } from '@/data/faultScenarioimport { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -56,7 +55,7 @@ const Faults = () => {
           </div>
           <div>
             <h1 className="text-lg font-bold text-foreground">Arıza Laboratuvarı</h1>
-            <p className="text-xs text-muted-foreground">10 temel arıza senaryosu — teşhis ve çözüm</p>
+            <p className="text-xs text-muted-foreground">10 t{faultScenarios.length}�za senaryosu — teşhis ve çözüm</p>
           </div>
         </div>
 
