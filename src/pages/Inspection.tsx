@@ -107,8 +107,8 @@ const Inspection = () => {
             <div className="text-xs text-muted-foreground">Toplam</div>
           </div>
           <div className="industrial-panel p-3 text-center">
-            <div className="text-xl font-bold text-primary">{checked}</div>
-            <div className="text-[10px] text-muted-foreground">Kontrol Edildi</div>
+            <div className="text-2xl font-bold text-primary">{checked}</div>
+            <div className="text-xs text-muted-foreground">Kontrol Edildi</div>
           </div>
           <div className="industrial-panel p-3 text-center">
             <div className="text-xl font-bold text-safety-green">{passed}</div>
