@@ -770,7 +770,21 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
         const isSelected = selectedId === item.id;
         return (
           <g key={item.id}
-            onClick={() => onSelect(isSelected ? null : item.id)}
+            onClick={() => {
+              // Play contactor sound when clicking contactors
+              if (item.type === 'contactor') {
+                const isPulled = item.id === 'km1' ? live.contactorPulled
+                  : item.id === 'km2' ? (live.isMoving && live.direction === 'up')
+                  : item.id === 'km3' ? (live.isMoving && live.direction === 'down')
+                  : item.id === 'km4' ? live.brakeOpen : false;
+                if (isPulled) {
+                  soundEngine.contactorRelease();
+                } else {
+                  soundEngine.contactorPull();
+                }
+              }
+              onSelect(isSelected ? null : item.id);
+            }}
             className="cursor-pointer"
             filter={isSelected ? 'url(#selected-glow)' : 'url(#comp-shadow)'}
           >
