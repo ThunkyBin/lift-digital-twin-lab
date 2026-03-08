@@ -110,7 +110,32 @@ const parameterGroups: ParamGroup[] = [
   },
 ];
 
-type MenuState = 'groups' | 'params' | 'edit';
+interface FaultLogEntry {
+  code: string;
+  name: string;
+  nameEn: string;
+  severity: 'critical' | 'warning' | 'info';
+  description: string;
+  timestamp: string;
+  count: number;
+}
+
+const faultLog: FaultLogEntry[] = [
+  { code: 'E001', name: 'Aşırı Akım (OC)', nameEn: 'Over Current', severity: 'critical', description: 'Motor fazında anlık aşırı akım tespit edildi. IGBT koruma devreye girdi.', timestamp: '2025-03-08 14:23:05', count: 3 },
+  { code: 'E002', name: 'DC Bus Aşırı Gerilim', nameEn: 'DC Bus OV', severity: 'critical', description: 'DC bus gerilimi 780V limitini aştı. Rejeneratif enerji boşaltılamıyor.', timestamp: '2025-03-08 14:22:48', count: 1 },
+  { code: 'E003', name: 'DC Bus Düşük Gerilim', nameEn: 'DC Bus UV', severity: 'warning', description: 'DC bus gerilimi 380V altına düştü. Şebeke dalgalanması olabilir.', timestamp: '2025-03-07 09:15:33', count: 2 },
+  { code: 'E004', name: 'Motor Faz Kaybı', nameEn: 'Motor Phase Loss', severity: 'critical', description: 'Motor çıkış fazlarından biri algılanamıyor. Kablo veya motor bağlantı kontrolü yapın.', timestamp: '2025-03-07 08:44:12', count: 1 },
+  { code: 'E005', name: 'Encoder Hatası', nameEn: 'Encoder Error', severity: 'critical', description: 'Encoder sinyali kayboldu veya tutarsız. Encoder bağlantısı ve kabloyu kontrol edin.', timestamp: '2025-03-06 16:30:00', count: 5 },
+  { code: 'E006', name: 'Heatsink Aşırı Sıcaklık', nameEn: 'Heatsink OT', severity: 'warning', description: 'Soğutucu sıcaklığı 85°C eşiğini aştı. Fan çalışmasını kontrol edin.', timestamp: '2025-03-06 15:12:45', count: 2 },
+  { code: 'E007', name: 'STO Aktif', nameEn: 'STO Active', severity: 'info', description: 'Safe Torque Off giriş sinyali algılandı. Emniyet zinciri kontrol edin.', timestamp: '2025-03-06 14:55:20', count: 8 },
+  { code: 'E008', name: 'Fren Hatası', nameEn: 'Brake Fault', severity: 'critical', description: 'Fren açma/kapama süresi beklenen değerin dışında. Fren mekanik kontrolü yapın.', timestamp: '2025-03-05 11:08:33', count: 1 },
+  { code: 'E009', name: 'İç Haberleşme Hatası', nameEn: 'Internal Comm Error', severity: 'warning', description: 'CPU-DSP arası SPI haberleşme zaman aşımı. Firmware güncellemesi gerekebilir.', timestamp: '2025-03-05 10:55:00', count: 3 },
+  { code: 'E010', name: 'Aşırı Yük', nameEn: 'Overload', severity: 'warning', description: 'Motor akımı nominal değerin %120 üzerinde uzun süre kaldı (I²t koruma).', timestamp: '2025-03-04 17:22:11', count: 4 },
+  { code: 'E011', name: 'CAN Bus Timeout', nameEn: 'CAN Bus Timeout', severity: 'warning', description: 'CAN haberleşme 500ms içinde yanıt alınamadı. Kablo ve terminal direncini kontrol edin.', timestamp: '2025-03-04 16:00:00', count: 6 },
+  { code: 'E012', name: 'IGBT Kısa Devre', nameEn: 'IGBT Short Circuit', severity: 'critical', description: 'IGBT modül desatürasyon koruması devreye girdi. Modül hasarlı olabilir.', timestamp: '2025-03-03 09:30:15', count: 1 },
+];
+
+type MenuState = 'groups' | 'params' | 'edit' | 'faultLog';
 
 const ArcodeParameterScreen = () => {
   const [menuState, setMenuState] = useState<MenuState>('groups');
