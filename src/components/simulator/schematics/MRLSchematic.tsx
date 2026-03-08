@@ -76,7 +76,23 @@ const MRLSchematic = ({ onWireClick }: SchematicProps) => {
       <AnimatedWire points={[[148,375],[195,375]]} color="#48bb78" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
       <AnimatedWire points={[[275,370],[275,300],[250,300]]} color="#48bb78" isActive={isFlowing} direction={-1} dotCount={3} duration={2} />
 
-      {/* 3-Phase labels */}
+      {/* === Clickable Wire Hit Areas === */}
+      {onWireClick && (
+        <>
+          {/* Power main → breaker */}
+          <rect x={70} y={65} width={60} height={32} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-power-main')} />
+          {/* Breaker → drive */}
+          <rect x={85} y={128} width={25} height={20} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          {/* Drive → motor */}
+          <rect x={78} y={318} width={85} height={30} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-motor')} />
+          {/* Motor → encoder */}
+          <rect x={148} y={365} width={50} height={20} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-encoder')} />
+          {/* Encoder feedback */}
+          <rect x={268} y={295} width={20} height={80} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-encoder')} />
+        </>
+      )}
+
+
       <text x="60" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['L1', 'L2', 'L3'].map((p, i) => (
         <text key={p} x={80 + i * 20} y={69} textAnchor="middle" fill="#e53e3e" fontSize="8" fontFamily="JetBrains Mono">{p}</text>
