@@ -4,6 +4,11 @@ import { Suspense, useRef, useState } from 'react';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { elevatorComponents } from '@/data/elevatorComponents';
 import * as THREE from 'three';
+import {
+  PBR_PMSM_Motor, PBR_Contactor, PBR_Brake, PBR_VVVFDrive,
+  PBR_Encoder, PBR_CircuitBreaker, PBR_CableBundle,
+  PBR_SpeedGovernor, PBR_RescueDevice
+} from './PBRComponents';
 
 // ─── Reusable clickable part ───
 const ElevatorPart = ({ component }: { component: typeof elevatorComponents[0] }) => {
