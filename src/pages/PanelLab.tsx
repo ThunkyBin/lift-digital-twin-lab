@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
 import { useElevatorStore } from '@/store/elevatorStore';
+import ControllerBoardSelector from '@/components/panel-lab/ControllerBoardSelector';
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
 
