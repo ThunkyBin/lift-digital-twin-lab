@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Award, CheckCircle2, Circle, RotateCcw, Download, Star } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '@/lib/i18n';
 
 const categoryLabels: Record<string, string> = {
   simulation: 'Simülasyon',
