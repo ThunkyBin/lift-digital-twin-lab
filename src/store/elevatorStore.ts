@@ -365,6 +365,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
   },
   infoPanelOpen: false,
   inspectionMode: false,
+  ratedSpeed: 1.6,
 
   animationState: {
     cabinY: 0,
