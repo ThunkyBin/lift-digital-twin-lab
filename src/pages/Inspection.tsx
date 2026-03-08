@@ -129,8 +129,8 @@ const Inspection = () => {
             <div key={cat.name} className="mb-4">
               <div className="flex items-center gap-2 mb-2 px-1">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: cat.color }} />
-                <h3 className="text-xs font-bold text-foreground flex-1">{cat.name}</h3>
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <h3 className="text-sm font-bold text-foreground flex-1">{cat.name}</h3>
+                <span className="text-xs font-mono text-muted-foreground">
                   {items.length} madde
                   {catPassed > 0 && <span className="text-safety-green ml-2">✓{catPassed}</span>}
                   {catFailed > 0 && <span className="text-safety-red ml-2">✗{catFailed}</span>}
