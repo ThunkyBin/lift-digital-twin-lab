@@ -71,7 +71,7 @@ const PanelLab = () => {
   }, []);
 
   // Get type-specific panel config
-  const panelConfig = useMemo(() => getPanelConfig(elevatorType), [elevatorType]);
+  const panelConfig = useMemo(() => getPanelConfig(elevatorType, controllerBoard), [elevatorType, controllerBoard]);
   const currentItems = panelConfig.items;
   const currentWires = panelConfig.wires;
 
