@@ -305,6 +305,7 @@ interface ElevatorState {
   setDriveFreq: (freq: number) => void;
   setElevatorType: (type: ElevatorTypeId) => void;
   setControllerBoard: (board: ControllerBoardId) => void;
+  setRatedSpeed: (speed: number) => void;
 
   // Multimeter actions
   toggleMultimeter: () => void;
