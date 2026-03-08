@@ -405,11 +405,108 @@ const PanelLab = () => {
                     <p className="text-[10px] font-mono text-muted-foreground mb-3">{(detail as any).nameEn}</p>
                     <p className="text-xs text-muted-foreground mb-4">{(detail as any).description}</p>
                     {(detail as any).rating && (
-                      <div className="p-2 rounded bg-secondary/50 text-xs">
+                      <div className="p-2 rounded bg-secondary/50 text-xs mb-3">
                         <div className="font-medium text-foreground mb-1">Değer:</div>
                         <div className="text-muted-foreground font-mono">{(detail as any).rating}</div>
                       </div>
                     )}
+
+                    {/* ARCODE / Controller board drive specs */}
+                    {(() => {
+                      const boardSpec = controllerBoards.find(b => b.id === controllerBoard);
+                      const specs = boardSpec?.driveSpecs;
+                      if (!specs || panelItem?.id !== 'plc1') return null;
+                      return (
+                        <div className="space-y-2.5 text-xs">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                            <span className="font-bold text-primary text-[11px]">Entegre VVVF Sürücü Özellikleri</span>
+                          </div>
+                          <div className="p-2 rounded bg-primary/5 border border-primary/20">
+                            <div className="font-medium text-foreground mb-1">Motor Kontrol Modları:</div>
+                            <div className="space-y-0.5">
+                              {specs.motorControlMode.map((m, i) => (
+                                <div key={i} className="text-muted-foreground flex items-center gap-1.5">
+                                  <div className="w-1 h-1 rounded-full bg-primary/60" />
+                                  {m}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="p-2 rounded bg-secondary/50">
+                            <div className="font-medium text-foreground mb-1">Encoder Tipleri:</div>
+                            <div className="space-y-0.5">
+                              {specs.encoderTypes.map((e, i) => (
+                                <div key={i} className="text-muted-foreground flex items-center gap-1.5">
+                                  <div className="w-1 h-1 rounded-full bg-accent/60" />
+                                  {e}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="p-2 rounded bg-secondary/50">
+                              <div className="font-medium text-foreground text-[10px]">Max Frekans</div>
+                              <div className="text-muted-foreground font-mono font-bold">{specs.maxFrequency}</div>
+                            </div>
+                            <div className="p-2 rounded bg-secondary/50">
+                              <div className="font-medium text-foreground text-[10px]">Max Güç</div>
+                              <div className="text-muted-foreground font-mono font-bold">{specs.maxPower}</div>
+                            </div>
+                            <div className="p-2 rounded bg-secondary/50">
+                              <div className="font-medium text-foreground text-[10px]">Giriş Gerilimi</div>
+                              <div className="text-muted-foreground font-mono text-[9px]">{specs.inputVoltage}</div>
+                            </div>
+                            <div className="p-2 rounded bg-secondary/50">
+                              <div className="font-medium text-foreground text-[10px]">Çıkış Gerilimi</div>
+                              <div className="text-muted-foreground font-mono text-[9px]">{specs.outputVoltage}</div>
+                            </div>
+                          </div>
+                          <div className="p-2 rounded bg-secondary/50">
+                            <div className="font-medium text-foreground mb-1">Anahtarlama Frekansı:</div>
+                            <div className="text-muted-foreground font-mono">{specs.switchingFrequency}</div>
+                          </div>
+                          <div className="p-2 rounded bg-secondary/50">
+                            <div className="font-medium text-foreground mb-1">Fren Kontrolü:</div>
+                            <div className="text-muted-foreground">{specs.brakeControl}</div>
+                          </div>
+                          <div className="p-2 rounded bg-secondary/50">
+                            <div className="font-medium text-foreground mb-1">Haberleşme:</div>
+                            <div className="space-y-0.5">
+                              {specs.communication.map((c, i) => (
+                                <div key={i} className="text-muted-foreground flex items-center gap-1.5">
+                                  <div className="w-1 h-1 rounded-full bg-accent/60" />
+                                  {c}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="p-2 rounded bg-primary/5 border border-primary/20">
+                            <div className="font-medium text-foreground mb-1">Güvenlik Fonksiyonları:</div>
+                            <div className="space-y-0.5">
+                              {specs.safetyFeatures.map((s, i) => (
+                                <div key={i} className="text-muted-foreground flex items-center gap-1.5">
+                                  <div className="w-1.5 h-1.5 rounded-full bg-green-500/60" />
+                                  {s}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="p-2 rounded bg-destructive/5 border border-destructive/20">
+                            <div className="font-medium text-destructive mb-1">Koruma Fonksiyonları:</div>
+                            <div className="space-y-0.5">
+                              {specs.protections.map((p, i) => (
+                                <div key={i} className="text-muted-foreground flex items-center gap-1.5 text-[10px]">
+                                  <div className="w-1 h-1 rounded-full bg-destructive/60" />
+                                  {p}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* Related wires for panel-only items */}
                     {showWires && relatedWires.length > 0 && (
                       <div className="p-2 rounded bg-secondary/50 text-xs mt-3">
