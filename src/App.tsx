@@ -17,6 +17,7 @@ import Troubleshooting from "./pages/Troubleshooting";
 import ElectricalBasics from "./pages/ElectricalBasics";
 import SchematicReading from "./pages/SchematicReading";
 import Progress from "./pages/Progress";
+import ReferenceCards from "./pages/ReferenceCards";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
