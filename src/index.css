@@ -66,13 +66,13 @@
     --shadow-glow: 0 0 24px -4px hsla(38, 92%, 50%, 0.25);
     --shadow-glow-accent: 0 0 24px -4px hsla(200, 80%, 45%, 0.25);
 
-    --sidebar-background: 220 16% 7%;
-    --sidebar-foreground: 210 15% 75%;
+    --sidebar-background: 220 14% 12%;
+    --sidebar-foreground: 210 15% 80%;
     --sidebar-primary: 38 92% 50%;
     --sidebar-primary-foreground: 220 16% 8%;
-    --sidebar-accent: 220 12% 14%;
-    --sidebar-accent-foreground: 210 20% 90%;
-    --sidebar-border: 220 10% 18%;
+    --sidebar-accent: 220 10% 20%;
+    --sidebar-accent-foreground: 210 20% 93%;
+    --sidebar-border: 220 8% 25%;
     --sidebar-ring: 38 92% 50%;
   }
 }
