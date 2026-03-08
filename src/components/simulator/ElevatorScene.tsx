@@ -298,54 +298,19 @@ const HydraulicAssembly = () => {
   );
 };
 
-// ─── Freight / Monşarj: Heavy duty, geared, big cabin ───
+// ─── Freight / Monşarj: PBR Assembly ───
 const FreightAssembly = () => {
-  const staticIds = ['ropes', 'counterweight', 'traction-machine', 'brake', 'motor',
-    'vvvf-drive', 'speed-governor', 'guide-rails', 'main-contactor', 'brake-contactor',
-    'control-board', 'buffers', 'main-switch', 'rescue-device'];
-  const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
+  const structuralIds = ['ropes', 'counterweight'];
+  const structuralComps = elevatorComponents.filter(c => structuralIds.includes(c.id));
 
   return (
     <>
-      {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
+      {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-
-      {/* Machine room floor */}
-      <mesh position={[0, 9.5, 0]}>
-        <boxGeometry args={[6, 0.15, 6]} />
-        <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.5} />
-      </mesh>
-
-      {/* Heavy duty gear reducer */}
-      <CustomPart position={[-0.8, 7.2, 0]} scale={[1.1, 0.7, 0.9]} color="#4b5563" label="Ağır Hizmet Redüktör" metalness={0.75} roughness={0.25} />
-      {/* Large motor */}
-      <CustomPart position={[-1.8, 7.2, 0]} scale={[0.9, 0.8, 0.9]} color="#1e3a5f" label="Ağır Hizmet Motor" meshType="cylinder" metalness={0.65} roughness={0.35} />
-
-      {/* Heavy duty guide rails (thicker) */}
-      <mesh position={[-1.5, 3, 0]}>
-        <boxGeometry args={[0.12, 10, 0.12]} />
-        <meshStandardMaterial color="#6b7280" metalness={0.7} roughness={0.3} />
-      </mesh>
-      <mesh position={[1.8, 3, 0]}>
-        <boxGeometry args={[0.12, 10, 0.12]} />
-        <meshStandardMaterial color="#6b7280" metalness={0.7} roughness={0.3} />
-      </mesh>
-
-      {/* Load cell platform indicator */}
-      <CustomPart position={[0, -4.6, 0]} scale={[2, 0.08, 2]} color="#92400e" label="Yük Hücresi Platformu" metalness={0.5} roughness={0.5} />
-
-      {/* Light curtain sensors */}
-      {[-1, 1].map((x, i) => (
-        <mesh key={`lc-${i}`} position={[x * 1.0, 0, -1.25]}>
-          <boxGeometry args={[0.04, 2.2, 0.04]} />
-          <meshStandardMaterial color="#eab308" metalness={0.5} roughness={0.3}
-            emissive="#eab308" emissiveIntensity={0.2} />
-        </mesh>
-      ))}
-
+      <FreightPBRAssembly />
       <Html position={[0, 12, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          📦 MONŞARJ – YÜK ASANSÖRÜ
+          📦 MONŞARJ – YÜK ASANSÖRÜ (PBR)
         </div>
       </Html>
     </>
