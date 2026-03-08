@@ -621,4 +621,5 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       }),
     }));
   },
+  setElevatorType: (type: ElevatorTypeId) => set({ elevatorType: type }),
 }));
