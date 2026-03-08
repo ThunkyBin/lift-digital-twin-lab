@@ -90,8 +90,8 @@ const Index = () => (
             transition={{ delay: 0.2 + i * 0.1 }}
             className="text-center"
           >
-            <div className="text-2xl font-bold text-primary">{s.value}</div>
-            <div className="text-xs text-muted-foreground">{s.label}</div>
+            <div className="text-3xl font-bold text-primary">{s.value}</div>
+            <div className="text-sm text-muted-foreground">{s.label}</div>
           </motion.div>
         ))}
       </div>
