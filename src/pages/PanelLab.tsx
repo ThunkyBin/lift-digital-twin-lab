@@ -509,7 +509,24 @@ const PanelLab = () => {
                       );
                     })()}
 
-                    {/* Related wires for panel-only items */}
+                    {/* ARCODE Parameter Screen toggle */}
+                    {controllerBoard === 'arcode' && panelItem?.id === 'plc1' && (
+                      <div className="mt-3">
+                        <button
+                          onClick={() => setShowParamScreen(!showParamScreen)}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-primary/10 border border-primary/20 text-primary text-[11px] font-mono font-bold hover:bg-primary/20 transition-colors"
+                        >
+                          <Settings className="w-3.5 h-3.5" />
+                          {showParamScreen ? 'PARAMETRE MENÜSÜNÜ KAPAT' : 'PARAMETRE MENÜSÜNÜ AÇ'}
+                        </button>
+                        {showParamScreen && (
+                          <div className="mt-2">
+                            <ArcodeParameterScreen />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {showWires && relatedWires.length > 0 && (
                       <div className="p-2 rounded bg-secondary/50 text-xs mt-3">
                         <div className="font-medium text-foreground mb-2">Bağlı Kablolar:</div>
