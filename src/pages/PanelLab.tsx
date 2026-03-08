@@ -68,6 +68,11 @@ const PanelLab = () => {
     setPan({ x: 0, y: 0 });
   }, []);
 
+  // Get type-specific panel config
+  const panelConfig = useMemo(() => getPanelConfig(elevatorType), [elevatorType]);
+  const currentItems = panelConfig.items;
+  const currentWires = panelConfig.wires;
+
   const filtered = panelComponents.filter(c => {
     if (!search) return true;
     const q = search.toLowerCase();
@@ -75,7 +80,7 @@ const PanelLab = () => {
   });
 
   // Resolve detail: panel item → linked elevatorComponent, or panel item info
-  const panelItem = panelItems.find(p => p.id === selectedId);
+  const panelItem = currentItems.find(p => p.id === selectedId);
   const linkedComponent = panelItem?.componentId
     ? panelComponents.find(c => c.id === panelItem.componentId)
     : null;
@@ -88,13 +93,13 @@ const PanelLab = () => {
     : gridSelected;
 
   // Selected wire info
-  const selectedWire = wireRoutes.find(w => w.id === selectedWireId);
-  const wireFrom = selectedWire ? panelItems.find(p => p.id === selectedWire.from) : null;
-  const wireTo = selectedWire ? panelItems.find(p => p.id === selectedWire.to) : null;
+  const selectedWire = currentWires.find(w => w.id === selectedWireId);
+  const wireFrom = selectedWire ? currentItems.find(p => p.id === selectedWire.from) : null;
+  const wireTo = selectedWire ? currentItems.find(p => p.id === selectedWire.to) : null;
 
   // Wires related to selected component
   const relatedWires = selectedId
-    ? wireRoutes.filter(w => w.from === selectedId || w.to === selectedId)
+    ? currentWires.filter(w => w.from === selectedId || w.to === selectedId)
     : [];
 
   // Show wire detail or component detail
