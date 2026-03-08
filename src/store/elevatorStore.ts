@@ -18,6 +18,21 @@ export interface ControllerBoardSpec {
   flatCables: string[];
   potCount: number;
   sideRelays: string[];
+  // Drive specs (for integrated drive boards like ARCODE)
+  driveSpecs?: {
+    integratedDrive: boolean;
+    motorControlMode: string[];
+    encoderTypes: string[];
+    maxFrequency: string;
+    maxPower: string;
+    inputVoltage: string;
+    outputVoltage: string;
+    switchingFrequency: string;
+    brakeControl: string;
+    communication: string[];
+    safetyFeatures: string[];
+    protections: string[];
+  };
 }
 
 export const controllerBoards: ControllerBoardSpec[] = [
