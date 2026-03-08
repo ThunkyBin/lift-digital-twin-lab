@@ -251,6 +251,8 @@ const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Koruma elemanları
   { id: 'd1', label: 'Valf Diyot', labelEn: 'D1 - Valve Diode', type: 'diode-block', x: 445, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Pompa Varistör', labelEn: 'D2 - Pump Varistor', type: 'diode-block', x: 480, y: 440, w: 28, h: 30 },
+  // Motor thermistor protection
+  { id: 'ptc1', label: 'Termistör Koruma', labelEn: 'PTC1 - Thermistor Relay', type: 'thermistor-relay', x: 520, y: 440, w: 45, h: 80, rating: 'LT3SA00M' },
   // Control — dynamic board
   makeControllerItem(boardId),
   // KBK/XK expansion
@@ -265,6 +267,9 @@ const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 550, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
   { id: 'k4', label: 'Basınç Şalteri', labelEn: 'K4 - Pressure Switch', type: 'relay', x: 600, y: 515, w: 45, h: 75, rating: '0-250bar' },
   { id: 'k5', label: 'Yağ Sıcaklık Rölesi', labelEn: 'K5 - Oil Temp.', type: 'relay', x: 650, y: 515, w: 40, h: 75, rating: '60°C maks' },
+  // Auxiliary relays
+  { id: 'kr1', label: 'Ara Röle 1 (Pompa)', labelEn: 'KR1 - Aux Pump', type: 'relay', x: 550, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr2', label: 'Ara Röle 2 (Valf)', labelEn: 'KR2 - Aux Valve', type: 'relay', x: 595, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
   // Terminal bars with real numbering
   { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 310, h: 45,
     terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1'],
@@ -279,6 +284,8 @@ const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 240, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Kapı Motoru' },
   { id: 'io-exp', label: 'Valf Kartı', labelEn: 'Valve Control Card', type: 'plc', x: 400, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Oransal Valf' },
   { id: 'mvlv', label: 'Manuel İniş Valfi', labelEn: 'Manual Lowering', type: 'plc', x: 520, y: 740, w: 100, h: 110, status: 'on', rating: 'Acil İniş' },
+  // UPS (hydraulic needs for valve control on power loss)
+  { id: 'ups1', label: 'Kesintisiz Güç', labelEn: 'UPS - Backup Power', type: 'ups', x: 70, y: 830, w: 100, h: 85, rating: '24V DC / 12Ah' },
   // Infrastructure
   ...makeInfrastructure(),
 ];
