@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { BookOpen, ChevronRight, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
