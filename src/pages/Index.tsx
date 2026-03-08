@@ -125,12 +125,12 @@ const Index = () => (
         <h2 className="text-xl font-bold text-foreground mb-8 text-center">Neler Yapabilirsiniz?</h2>
         <div className="grid md:grid-cols-3 gap-6 text-sm text-muted-foreground">
           <div className="space-y-3">
-            <div className="flex items-start gap-2"><Cog className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>25+ mekanik ve elektriksel bileşeni 3D ortamda inceleyin</span></div>
+            <div className="flex items-start gap-2"><Cog className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>{elevatorComponents.length} mekanik ve elektriksel bileşeni 3D ortamda inceleyin</span></div>
             <div className="flex items-start gap-2"><Zap className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Kontaktör, röle ve sürücü mantığını öğrenin</span></div>
           </div>
           <div className="space-y-3">
             <div className="flex items-start gap-2"><Shield className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Emniyet zinciri akışını takip edin, kontakları test edin</span></div>
-            <div className="flex items-start gap-2"><AlertTriangle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>10 gerçekçi arıza senaryosuyla teşhis pratiği yapın</span></div>
+            <div className="flex items-start gap-2"><AlertTriangle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>{faultScenarios.length} gerçekçi arıza senaryosuyla teşhis pratiği yapın</span></div>
           </div>
           <div className="space-y-3">
             <div className="flex items-start gap-2"><BookOpen className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Başlangıç ve uzman seviyesinde teknik bilgilere erişin</span></div>
