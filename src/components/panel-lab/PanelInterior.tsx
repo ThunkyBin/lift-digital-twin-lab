@@ -204,7 +204,18 @@ const ContactorSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {isPulled && <motion.circle cx={x + w - 10} cy={y + 13} r={6} fill="none" stroke="hsl(var(--safety-green))" strokeWidth={0.5}
         animate={{ r: [6, 10, 6], opacity: [0.5, 0, 0.5] }} transition={{ duration: 1.5, repeat: Infinity }} />}
       {isFaulted && <motion.rect x={x} y={y} width={w} height={h} rx={3} fill="hsl(var(--safety-red))"
-        animate={{ opacity: [0.03, 0.12, 0.03] }} transition={{ duration: 1, repeat: Infinity }} />}
+        animate={{ opacity: [0.03, 0.15, 0.03] }} transition={{ duration: 0.8, repeat: Infinity }} />}
+
+      {/* Panel fault label */}
+      {isPanelFaulted && (
+        <g>
+          <rect x={x + 2} y={y + h / 2 - 8} width={w - 4} height={16} rx={2} fill="hsl(var(--safety-red))" opacity={0.9} />
+          <motion.text x={x + w / 2} y={y + h / 2 + 3} textAnchor="middle" fill="white" fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 0.6, repeat: Infinity }}>
+            {isStuckOn ? '⚠ YAPIŞIK' : isStuckOff ? '⚠ ÇEKMİYOR' : '⚠ ARIZA'}
+          </motion.text>
+        </g>
+      )}
 
       {/* Model label */}
       <text x={x + w / 2} y={y + h - 42} textAnchor="middle" fill="hsl(0 0% 70%)" fontSize="6.5" fontFamily="JetBrains Mono" fontWeight="600">
