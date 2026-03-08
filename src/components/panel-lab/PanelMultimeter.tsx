@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap } from 'lucide-react';
+import { Zap, Clock, Trash2 } from 'lucide-react';
 import { type PanelFault } from './PanelFaultSimulator';
 
 // Panel item → multimeter measurement points
@@ -35,45 +35,35 @@ interface NormalReading {
 
 // Normal readings for all measurement combinations
 const normalReadings: NormalReading[] = [
-  // Q1
   { mode: 'ac-voltage', pointA: 'q1-in', pointB: 'q1-out', value: 0, unit: 'V AC' },
   { mode: 'continuity', pointA: 'q1-in', pointB: 'q1-out', value: 1, unit: '' },
-  // Fuses
   { mode: 'ac-voltage', pointA: 'f1-in', pointB: 'f1-out', value: 0, unit: 'V AC' },
   { mode: 'continuity', pointA: 'f1-in', pointB: 'f1-out', value: 1, unit: '' },
   { mode: 'continuity', pointA: 'f2-in', pointB: 'f2-out', value: 1, unit: '' },
   { mode: 'continuity', pointA: 'f3-in', pointB: 'f3-out', value: 1, unit: '' },
   { mode: 'continuity', pointA: 'f4-in', pointB: 'f4-out', value: 1, unit: '' },
-  // Contactors coils
   { mode: 'resistance', pointA: 'km1-coil', pointB: 'km1-contact', value: 85, unit: 'Ω' },
   { mode: 'resistance', pointA: 'km2-coil', pointB: 'km2-contact', value: 85, unit: 'Ω' },
   { mode: 'resistance', pointA: 'km3-coil', pointB: 'km3-contact', value: 85, unit: 'Ω' },
   { mode: 'resistance', pointA: 'km4-coil', pointB: 'km4-contact', value: 65, unit: 'Ω' },
   { mode: 'continuity', pointA: 'km1-coil', pointB: 'km1-contact', value: 1, unit: '' },
-  // OL1
   { mode: 'continuity', pointA: 'ol1-in', pointB: 'ol1-out', value: 1, unit: '' },
   { mode: 'resistance', pointA: 'ol1-in', pointB: 'ol1-out', value: 0.3, unit: 'Ω' },
-  // VFD
   { mode: 'ac-voltage', pointA: 'vfd-input', pointB: 'vfd-output', value: 380, unit: 'V AC' },
   { mode: 'dc-voltage', pointA: 'vfd-dc-bus', pointB: 'vfd-output', value: 540, unit: 'V DC' },
-  // PLC
   { mode: 'dc-voltage', pointA: 'plc1-24v', pointB: 'plc1-gnd', value: 24.1, unit: 'V DC' },
-  // Trafo
   { mode: 'ac-voltage', pointA: 'tr1-primer', pointB: 'tr1-sekonder', value: 400, unit: 'V AC' },
   { mode: 'dc-voltage', pointA: 'tr1-sekonder', pointB: 'tr1-primer', value: 24, unit: 'V DC' },
-  // Safety relay
   { mode: 'dc-voltage', pointA: 'k1-coil', pointB: 'k1-contact', value: 24, unit: 'V DC' },
   { mode: 'continuity', pointA: 'k1-coil', pointB: 'k1-contact', value: 1, unit: '' },
-  // CAN bus
   { mode: 'dc-voltage', pointA: 'kbk2-can-h', pointB: 'kbk2-can-l', value: 2.5, unit: 'V DC' },
   { mode: 'dc-voltage', pointA: 'kbk3-can-h', pointB: 'kbk3-can-l', value: 2.5, unit: 'V DC' },
 ];
 
-// Fault-specific reading overrides
 const faultOverrides: Record<string, Partial<NormalReading>[]> = {
   'pf-contactor-stuck': [
-    { pointA: 'km1-coil', pointB: 'km1-contact', mode: 'resistance', value: 0.1 }, // welded contacts
-    { pointA: 'km1-coil', pointB: 'km1-contact', mode: 'continuity', value: 1 }, // always closed
+    { pointA: 'km1-coil', pointB: 'km1-contact', mode: 'resistance', value: 0.1 },
+    { pointA: 'km1-coil', pointB: 'km1-contact', mode: 'continuity', value: 1 },
     { pointA: 'vfd-output', pointB: 'vfd-input', mode: 'ac-voltage', value: 385 },
   ],
   'pf-contactor-km2-stuck': [
@@ -81,9 +71,9 @@ const faultOverrides: Record<string, Partial<NormalReading>[]> = {
     { pointA: 'km2-coil', pointB: 'km2-contact', mode: 'continuity', value: 1 },
   ],
   'pf-fuse-blown-l1': [
-    { pointA: 'f1-in', pointB: 'f1-out', mode: 'continuity', value: 0 }, // blown
+    { pointA: 'f1-in', pointB: 'f1-out', mode: 'continuity', value: 0 },
     { pointA: 'f1-in', pointB: 'f1-out', mode: 'resistance', value: 99999 },
-    { pointA: 'f1-in', pointB: 'f1-out', mode: 'ac-voltage', value: 230 }, // voltage across blown fuse
+    { pointA: 'f1-in', pointB: 'f1-out', mode: 'ac-voltage', value: 230 },
     { pointA: 'vfd-input', pointB: 'vfd-output', mode: 'ac-voltage', value: 0 },
   ],
   'pf-fuse-control': [
@@ -93,19 +83,19 @@ const faultOverrides: Record<string, Partial<NormalReading>[]> = {
   ],
   'pf-vfd-overheat': [
     { pointA: 'vfd-dc-bus', pointB: 'vfd-output', mode: 'dc-voltage', value: 540 },
-    { pointA: 'vfd-input', pointB: 'vfd-output', mode: 'ac-voltage', value: 0 }, // drive shut down
+    { pointA: 'vfd-input', pointB: 'vfd-output', mode: 'ac-voltage', value: 0 },
   ],
   'pf-vfd-short': [
     { pointA: 'vfd-input', pointB: 'vfd-output', mode: 'ac-voltage', value: 0 },
     { pointA: 'vfd-dc-bus', pointB: 'vfd-output', mode: 'dc-voltage', value: 0 },
-    { pointA: 'ol1-in', pointB: 'ol1-out', mode: 'continuity', value: 0 }, // OL tripped
+    { pointA: 'ol1-in', pointB: 'ol1-out', mode: 'continuity', value: 0 },
   ],
   'pf-thermal-trip': [
-    { pointA: 'ol1-in', pointB: 'ol1-out', mode: 'continuity', value: 0 }, // tripped
+    { pointA: 'ol1-in', pointB: 'ol1-out', mode: 'continuity', value: 0 },
     { pointA: 'ol1-in', pointB: 'ol1-out', mode: 'resistance', value: 99999 },
   ],
   'pf-brake-contactor': [
-    { pointA: 'km4-coil', pointB: 'km4-contact', mode: 'resistance', value: 99999 }, // open coil
+    { pointA: 'km4-coil', pointB: 'km4-contact', mode: 'resistance', value: 99999 },
     { pointA: 'km4-coil', pointB: 'km4-contact', mode: 'continuity', value: 0 },
   ],
   'pf-safety-relay': [
@@ -114,7 +104,7 @@ const faultOverrides: Record<string, Partial<NormalReading>[]> = {
   ],
   'pf-breaker-trip': [
     { pointA: 'q1-in', pointB: 'q1-out', mode: 'continuity', value: 0 },
-    { pointA: 'q1-in', pointB: 'q1-out', mode: 'ac-voltage', value: 400 }, // voltage across open breaker
+    { pointA: 'q1-in', pointB: 'q1-out', mode: 'ac-voltage', value: 400 },
     { pointA: 'f1-in', pointB: 'f1-out', mode: 'ac-voltage', value: 0 },
     { pointA: 'plc1-24v', pointB: 'plc1-gnd', mode: 'dc-voltage', value: 0 },
     { pointA: 'vfd-input', pointB: 'vfd-output', mode: 'ac-voltage', value: 0 },
@@ -141,7 +131,6 @@ function getMeasurement(
     'ac-voltage': 'V AC', 'dc-voltage': 'V DC', 'resistance': 'Ω', 'continuity': '',
   };
 
-  // Check fault overrides first
   if (activeFaultId && faultOverrides[activeFaultId]) {
     const override = faultOverrides[activeFaultId].find(o =>
       o.mode === mode && (
@@ -155,7 +144,6 @@ function getMeasurement(
     }
   }
 
-  // Normal readings
   const normal = normalReadings.find(r =>
     r.mode === mode && (
       (r.pointA === pointA && r.pointB === pointB) ||
@@ -167,10 +155,21 @@ function getMeasurement(
     return { value: normal.value + noise, unit: units[mode] };
   }
 
-  // Fallback
   if (mode === 'continuity') return { value: Math.random() > 0.5 ? 1 : 0, unit: '' };
   if (mode === 'resistance') return { value: Math.random() * 10 + 0.5, unit: 'Ω' };
   return { value: Math.random() * 5, unit: units[mode] };
+}
+
+// Measurement history entry
+interface HistoryEntry {
+  id: number;
+  mode: MeterMode;
+  probeA: string;
+  probeB: string;
+  value: number;
+  unit: string;
+  timestamp: number;
+  faultActive: boolean;
 }
 
 interface Props {
@@ -185,6 +184,9 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
   const [probeA, setProbeA] = useState<string | null>(null);
   const [probeB, setProbeB] = useState<string | null>(null);
   const [reading, setReading] = useState<{ value: number; unit: string } | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyCounter, setHistoryCounter] = useState(0);
 
   const modes: { key: MeterMode; label: string }[] = [
     { key: 'ac-voltage', label: 'V AC' },
@@ -193,7 +195,6 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
     { key: 'continuity', label: ')))' },
   ];
 
-  // Get available terminals for selected panel item
   const availableTerminals = useMemo(() => {
     const terminals: { id: string; label: string; itemId: string }[] = [];
     Object.entries(panelTerminals).forEach(([itemId, info]) => {
@@ -209,6 +210,19 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
     if (!probeA || !probeB) return;
     const result = getMeasurement(mode, probeA, probeB, activeFaultId);
     setReading(result);
+    // Add to history
+    const entry: HistoryEntry = {
+      id: historyCounter,
+      mode,
+      probeA,
+      probeB,
+      value: result.value,
+      unit: result.unit,
+      timestamp: Date.now(),
+      faultActive: !!activeFaultId,
+    };
+    setHistory(prev => [entry, ...prev].slice(0, 50));
+    setHistoryCounter(prev => prev + 1);
   };
 
   const handleModeChange = (m: MeterMode) => {
@@ -216,10 +230,25 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
     setReading(null);
   };
 
-  const getPointLabel = (pointId: string | null) => {
-    if (!pointId) return '—';
+  const getPointLabel = (pointId: string) => {
     const t = availableTerminals.find(t => t.id === pointId);
     return t?.label || pointId;
+  };
+
+  const getShortLabel = (pointId: string) => {
+    const parts = pointId.split('-');
+    return parts[0].toUpperCase() + ' ' + parts.slice(1).join('-');
+  };
+
+  const formatValue = (entry: HistoryEntry) => {
+    if (entry.mode === 'continuity') return entry.value === 1 ? 'BİP ✓' : 'AÇIK ✗';
+    if (entry.value >= 99999) return 'OL';
+    return `${entry.value.toFixed(1)} ${entry.unit}`;
+  };
+
+  const formatTime = (ts: number) => {
+    const d = new Date(ts);
+    return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}`;
   };
 
   return (
@@ -234,6 +263,9 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
       >
         <Zap className="w-3.5 h-3.5" />
         MULTİMETRE
+        {history.length > 0 && (
+          <span className="ml-1 px-1 py-0.5 rounded bg-primary-foreground/20 text-[8px]">{history.length}</span>
+        )}
       </button>
 
       <AnimatePresence>
@@ -250,7 +282,7 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
                 {reading !== null ? (
                   mode === 'continuity' ? (
                     reading.value === 1 ? (
-                      <span className="text-green-500">BİP ✓ (SÜREKLI)</span>
+                      <span className="text-primary">BİP ✓ (SÜREKLI)</span>
                     ) : (
                       <span className="text-destructive">AÇIK ✗</span>
                     )
@@ -333,23 +365,86 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
               </button>
             </div>
 
-            {/* Probe labels */}
-            {(probeA || probeB) && (
-              <div className="px-2 pb-1 space-y-0.5">
-                {probeA && (
-                  <div className="flex items-center gap-1.5 text-[8px] font-mono text-muted-foreground">
-                    <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
-                    {getPointLabel(probeA)}
-                  </div>
+            {/* History toggle */}
+            <div className="px-2 pb-1">
+              <button
+                onClick={() => setShowHistory(!showHistory)}
+                className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-[10px] font-mono transition-colors ${
+                  showHistory ? 'bg-accent/10 text-accent' : 'bg-secondary/50 text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3 h-3" />
+                  ÖLÇÜM GEÇMİŞİ ({history.length})
+                </div>
+                {history.length > 0 && !showHistory && (
+                  <span className="text-[8px] text-muted-foreground">son: {formatValue(history[0])}</span>
                 )}
-                {probeB && (
-                  <div className="flex items-center gap-1.5 text-[8px] font-mono text-muted-foreground">
-                    <span className="w-1.5 h-1.5 rounded-full bg-foreground" />
-                    {getPointLabel(probeB)}
+              </button>
+            </div>
+
+            {/* History panel */}
+            <AnimatePresence>
+              {showHistory && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-2 pb-2">
+                    {history.length === 0 ? (
+                      <div className="p-3 text-center text-[9px] font-mono text-muted-foreground">
+                        Henüz ölçüm yapılmadı.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[8px] font-mono text-muted-foreground">Kronolojik sıra (yeniden eskiye)</span>
+                          <button
+                            onClick={() => setHistory([])}
+                            className="flex items-center gap-1 text-[8px] font-mono text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                            Temizle
+                          </button>
+                        </div>
+                        <div className="max-h-[200px] overflow-y-auto space-y-0.5 scrollbar-thin">
+                          {history.map((entry) => (
+                            <div
+                              key={entry.id}
+                              className={`flex items-center gap-1.5 px-1.5 py-1 rounded text-[9px] font-mono transition-colors hover:bg-secondary/50 ${
+                                entry.faultActive ? 'border-l-2 border-destructive/50' : ''
+                              }`}
+                            >
+                              <span className="text-[8px] text-muted-foreground/60 w-14 flex-shrink-0">
+                                {formatTime(entry.timestamp)}
+                              </span>
+                              <span className="px-1 py-0.5 rounded bg-secondary text-[8px] text-muted-foreground flex-shrink-0">
+                                {entry.mode === 'ac-voltage' ? 'VAC' : entry.mode === 'dc-voltage' ? 'VDC' : entry.mode === 'resistance' ? 'Ω' : ')))'}
+                              </span>
+                              <span className="text-muted-foreground truncate flex-1">
+                                {getShortLabel(entry.probeA)} ↔ {getShortLabel(entry.probeB)}
+                              </span>
+                              <span className={`font-bold flex-shrink-0 ${
+                                entry.mode === 'continuity'
+                                  ? (entry.value === 1 ? 'text-primary' : 'text-destructive')
+                                  : entry.value >= 99999 ? 'text-destructive' : 'text-foreground'
+                              }`}>
+                                {formatValue(entry)}
+                              </span>
+                              {entry.faultActive && (
+                                <span className="text-[7px] text-destructive">⚠</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Hint */}
             <div className="px-2 pb-2">
