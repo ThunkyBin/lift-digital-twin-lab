@@ -6,6 +6,7 @@ import HydraulicSchematic from './schematics/HydraulicSchematic';
 import FreightSchematic from './schematics/FreightSchematic';
 import SchematicDetailPanel from './schematics/SchematicDetailPanel';
 import FaultPathOverlay from './schematics/FaultPathOverlay';
+import SchematicMultimeter from './schematics/SchematicMultimeter';
 
 const CircuitSchematicView = () => {
   const { elevatorType, activeFaultId, selectedComponentId, selectComponent } = useElevatorStore();
@@ -23,10 +24,10 @@ const CircuitSchematicView = () => {
   return (
     <div className="w-full h-full bg-background p-4 overflow-auto scrollbar-industrial relative">
       {activeFault && (
-        <div className="mb-2 px-3 py-2 rounded-lg border border-safety-red/40 bg-safety-red/5 flex items-center gap-2">
-          <span className="text-safety-red text-lg">⚠</span>
+        <div className="mb-2 px-3 py-2 rounded-lg border border-destructive/40 bg-destructive/5 flex items-center gap-2">
+          <span className="text-destructive text-lg">⚠</span>
           <div>
-            <div className="text-xs font-mono font-bold text-safety-red">{activeFault.name}</div>
+            <div className="text-xs font-mono font-bold text-destructive">{activeFault.name}</div>
             <div className="text-[10px] font-mono text-muted-foreground">{activeFault.description} — Etkilenen bileşenler kırmızı ile vurgulandı</div>
           </div>
         </div>
@@ -42,6 +43,9 @@ const CircuitSchematicView = () => {
 
       {/* Fault path animation overlay */}
       <FaultPathOverlay />
+
+      {/* Schematic multimeter */}
+      <SchematicMultimeter />
     </div>
   );
 };

@@ -1,14 +1,19 @@
 import { useElevatorStore } from '@/store/elevatorStore';
 import { faultScenarios } from '@/data/elevatorComponents';
 import { motion } from 'framer-motion';
+import AnimatedWire from './AnimatedWire';
+import { handleSchematicClick } from './SchematicMultimeter';
 
 const GearedSchematic = () => {
-  const { safetyChain, elevatorStatus, selectedComponentId, selectComponent, ioSignals, animationState, activeFaultId } = useElevatorStore();
+  const { safetyChain, elevatorStatus, selectComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
   const chainOk = elevatorStatus.safetyChainOk;
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
   const affected = activeFault?.affectedComponents || [];
   const isAffected = (id: string) => affected.includes(id);
   const getVal = (id: string) => ioSignals.find(s => s.id === id)?.value;
+  const isFlowing = animationState.isMoving && chainOk;
+
+  const onClick = (id: string) => handleSchematicClick(id, multimeter, setProbe, measureReading, selectComponent);
 
   const FaultPulse = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => (
     <motion.rect x={x} y={y} width={w} height={h} rx={3} fill="#e53e3e" opacity={0.12}
@@ -39,28 +44,38 @@ const GearedSchematic = () => {
         Asenkron Motor + Solucan Dişli Redüktör — Y/Δ Kontaktör Şeması
       </text>
 
+      {/* === Animated Wires === */}
+      <AnimatedWire points={[[75,72],[75,95]]} color="#e53e3e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
+      <AnimatedWire points={[[95,72],[95,95]]} color="#e53e3e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
+      <AnimatedWire points={[[115,72],[115,95]]} color="#e53e3e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
+      <AnimatedWire points={[[92,123],[92,140]]} color="hsl(var(--muted-foreground))" isActive={isFlowing} direction={1} dotCount={2} duration={1} />
+      <AnimatedWire points={[[92,165],[92,180]]} color="hsl(var(--muted-foreground))" isActive={isFlowing} direction={1} dotCount={2} duration={1} />
+      {/* Motor lines */}
+      <AnimatedWire points={[[90,400],[90,425]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
+      <AnimatedWire points={[[120,400],[120,425]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
+      <AnimatedWire points={[[150,400],[150,425]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
+      {/* Reducer to motor */}
+      <AnimatedWire points={[[130,445],[172,450]]} color="#d69e2e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
+
       {/* === 3-Phase Supply === */}
       <text x="55" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['R', 'S', 'T'].map((p, i) => (
         <g key={p}>
-          <line x1={75 + i * 20} y1={72} x2={75 + i * 20} y2={95} stroke="#e53e3e" strokeWidth="2" />
           <text x={75 + i * 20} y={69} textAnchor="middle" fill="#e53e3e" fontSize="8" fontFamily="JetBrains Mono">{p}</text>
         </g>
       ))}
 
       {/* Main Breaker Q1 */}
-      <g onClick={() => selectComponent('main-switch')} className="cursor-pointer">
+      <g onClick={() => onClick('main-switch')} className="cursor-pointer">
         <rect x={50} y={95} width={85} height={28} rx={3} fill="hsl(var(--card))" stroke="hsl(var(--border))" strokeWidth={1.5} />
         <text x={92} y={112} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="8" fontFamily="JetBrains Mono">ANA ŞALTER Q1</text>
       </g>
-      <line x1={92} y1={123} x2={92} y2={140} stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" />
 
       {/* Thermal Overload */}
-      <g onClick={() => selectComponent('main-switch')} className="cursor-pointer">
+      <g onClick={() => onClick('main-switch')} className="cursor-pointer">
         <rect x={50} y={140} width={85} height={25} rx={2} fill="hsl(var(--card))" stroke="#d69e2e" strokeWidth={1} />
         <text x={92} y={156} textAnchor="middle" fill="#d69e2e" fontSize="7" fontFamily="JetBrains Mono">TERMİK LRD (F1)</text>
       </g>
-      <line x1={92} y1={165} x2={92} y2={180} stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" />
 
       {/* Phase protection */}
       <rect x={155} y={95} width={90} height={28} rx={3} fill="hsl(var(--card))" stroke="#9f7aea" strokeWidth={1} />
@@ -73,7 +88,7 @@ const GearedSchematic = () => {
       </text>
 
       {/* Main contactor KM1 */}
-      <g onClick={() => selectComponent('main-contactor')} className="cursor-pointer"
+      <g onClick={() => onClick('main-contactor')} className="cursor-pointer"
         filter={isAffected('main-contactor') ? 'url(#fault-glow-g)' : undefined}>
         <rect x={40} y={210} width={100} height={35} rx={3} fill="hsl(var(--muted))"
           stroke={blockStroke('main-contactor', getVal('do-main-contactor') ? '#48bb78' : 'hsl(var(--border))')} strokeWidth={1.5} />
@@ -111,28 +126,24 @@ const GearedSchematic = () => {
         ZAMAN RÖLESİ T1 — Y→Δ geçiş: 3-5 sn
       </text>
 
-      {/* Interlock note */}
       <text x={155} y={385} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="7" fontFamily="JetBrains Mono">
         ⚠ KM2-KM3 mekanik kilit (interlock) — aynı anda çekilemez
       </text>
 
-      {/* === Motor with Gear Reducer === */}
+      {/* Motor lines U/V/W */}
       {['U', 'V', 'W'].map((p, i) => (
-        <g key={p}>
-          <line x1={90 + i * 30} y1={400} x2={90 + i * 30} y2={425} stroke="hsl(var(--primary))" strokeWidth="1.5" />
-          <text x={90 + i * 30} y={420} textAnchor="middle" fill="hsl(var(--primary))" fontSize="7" fontFamily="JetBrains Mono">{p}</text>
-        </g>
+        <text key={p} x={90 + i * 30} y={420} textAnchor="middle" fill="hsl(var(--primary))" fontSize="7" fontFamily="JetBrains Mono">{p}</text>
       ))}
 
       {/* Gear reducer */}
-      <g onClick={() => selectComponent('motor')} className="cursor-pointer">
+      <g onClick={() => onClick('motor')} className="cursor-pointer">
         <rect x={50} y={425} width={80} height={40} rx={3} fill="hsl(var(--card))" stroke="#d69e2e" strokeWidth={1.5} />
         <text x={90} y={442} textAnchor="middle" fill="#d69e2e" fontSize="8" fontFamily="JetBrains Mono">REDÜKTÖR</text>
         <text x={90} y={455} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">Solucan Dişli</text>
       </g>
 
       {/* Async motor */}
-      <g onClick={() => selectComponent('motor')} className="cursor-pointer"
+      <g onClick={() => onClick('motor')} className="cursor-pointer"
         filter={isAffected('motor') ? 'url(#fault-glow-g)' : undefined}>
         <circle cx={200} cy={450} r={28} fill="hsl(var(--card))"
           stroke={blockStroke('motor', 'hsl(var(--primary))')} strokeWidth={2} />
@@ -144,11 +155,8 @@ const GearedSchematic = () => {
         )}
       </g>
 
-      {/* Connection line reducer → motor */}
-      <line x1={130} y1={445} x2={172} y2={450} stroke="#d69e2e" strokeWidth="2" />
-
       {/* Brake */}
-      <g onClick={() => selectComponent('brake')} className="cursor-pointer">
+      <g onClick={() => onClick('brake')} className="cursor-pointer">
         <rect x={155} y={490} width={90} height={28} rx={3} fill="hsl(var(--card))"
           stroke={animationState.brakeOpen ? '#48bb78' : '#e53e3e'} strokeWidth={1.5} />
         <text x={200} y={507} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="8" fontFamily="JetBrains Mono">FREN</text>
@@ -157,13 +165,20 @@ const GearedSchematic = () => {
         </text>
       </g>
 
-      {/* === Safety Chain (Right) === */}
+      {/* === Safety Chain === */}
       <text x={580} y={65} textAnchor="middle" fill="hsl(var(--destructive))" fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">EMNİYET ZİNCİRİ</text>
+      
+      <AnimatedWire 
+        points={safetyChain.map((_, i) => [580, 80 + i * 38 + 14] as [number, number])} 
+        color={chainOk ? '#48bb78' : '#e53e3e'} 
+        isActive={chainOk} direction={1} dotCount={4} duration={3} 
+      />
+      
       {safetyChain.map((link, i) => {
         const y = 80 + i * 38;
         const isFaulted = isAffected(link.componentId);
         return (
-          <g key={link.id} onClick={() => selectComponent(link.componentId)} className="cursor-pointer"
+          <g key={link.id} onClick={() => onClick(link.componentId)} className="cursor-pointer"
             filter={isFaulted ? 'url(#fault-glow-g)' : undefined}>
             <rect x={510} y={y} width={140} height={28} rx={2}
               fill={isFaulted ? 'rgba(229,62,62,0.15)' : link.isActive ? 'rgba(72,187,120,0.08)' : 'rgba(229,62,62,0.08)'}
@@ -173,9 +188,6 @@ const GearedSchematic = () => {
             <text x={538} y={y + 22} fill={link.isActive ? '#48bb78' : '#e53e3e'} fontSize="6" fontFamily="JetBrains Mono">
               {isFaulted ? '⚠ ARIZA' : link.isActive ? '● KAPALI' : '○ AÇIK'}
             </text>
-            {i < safetyChain.length - 1 && (
-              <line x1={580} y1={y + 28} x2={580} y2={y + 38} stroke={link.isActive ? '#48bb78' : '#e53e3e'} strokeWidth="1" strokeDasharray={link.isActive ? 'none' : '3,3'} />
-            )}
           </g>
         );
       })}
@@ -195,6 +207,12 @@ const GearedSchematic = () => {
       <text x={505} y={560} fill="hsl(var(--muted-foreground))" fontSize="7" fontFamily="JetBrains Mono">
         Hız: <tspan fill="hsl(var(--foreground))">{Number(getVal('ai-speed') || 0).toFixed(2)} m/s</tspan>
       </text>
+
+      {multimeter.isActive && (
+        <text x={400} y={590} textAnchor="middle" fill="hsl(var(--primary))" fontSize="8" fontFamily="JetBrains Mono" fontWeight="bold">
+          ⚡ MULTİMETRE AKTİF — Ölçüm yapmak için bileşenlere tıklayın
+        </text>
+      )}
     </svg>
   );
 };
