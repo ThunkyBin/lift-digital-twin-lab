@@ -412,6 +412,19 @@ const DriveSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {/* Model label */}
       <text x={x + w / 2} y={y + h - 4} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="5" fontFamily="JetBrains Mono">GA500 {item.rating}</text>
       <text x={x + w / 2} y={y - 6} textAnchor="middle" fill={isRunning ? 'hsl(142 70% 50%)' : 'hsl(var(--foreground))'} fontSize="8" fontFamily="JetBrains Mono" fontWeight="bold">VFD</text>
+
+      {/* Panel fault overlay */}
+      {isPanelFaulted && (
+        <g>
+          <motion.rect x={x} y={y} width={w} height={h} rx={4} fill="hsl(var(--safety-red))"
+            animate={{ opacity: [0.03, 0.12, 0.03] }} transition={{ duration: 0.6, repeat: Infinity }} />
+          <rect x={x + 4} y={y + h / 2 - 10} width={w - 8} height={20} rx={3} fill="hsl(var(--safety-red))" opacity={0.9} />
+          <motion.text x={x + w / 2} y={y + h / 2 + 4} textAnchor="middle" fill="white" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 0.5, repeat: Infinity }}>
+            {isOverheat ? '⚠ OH FAULT' : isShort ? '⚠ SC FAULT' : '⚠ FAULT'}
+          </motion.text>
+        </g>
+      )}
     </g>
   );
 };
