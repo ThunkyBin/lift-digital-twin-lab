@@ -327,9 +327,12 @@ const BreakerSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === VFD — Yaskawa/Danfoss style ===
 const DriveSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const freq = live.driveFreq;
-  const isRunning = live.isMoving;
-  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isOverheat = isPanelFaulted && live.panelFaultType === 'overheat';
+  const isShort = isPanelFaulted && live.panelFaultType === 'short-circuit';
+  const freq = (isOverheat || isShort) ? 0 : live.driveFreq;
+  const isRunning = (isOverheat || isShort) ? false : live.isMoving;
+  const isFaulted = isPanelFaulted || live.affectedComponents.includes(item.componentId || '');
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
