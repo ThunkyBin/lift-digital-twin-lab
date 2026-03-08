@@ -135,7 +135,30 @@ const faultLog: FaultLogEntry[] = [
   { code: 'E012', name: 'IGBT Kısa Devre', nameEn: 'IGBT Short Circuit', severity: 'critical', description: 'IGBT modül desatürasyon koruması devreye girdi. Modül hasarlı olabilir.', timestamp: '2025-03-03 09:30:15', count: 1 },
 ];
 
-type MenuState = 'groups' | 'params' | 'edit' | 'faultLog';
+type MenuState = 'groups' | 'params' | 'edit' | 'faultLog' | 'monitor';
+
+interface MonitorValue {
+  id: string;
+  name: string;
+  unit: string;
+  getValue: () => number;
+  min: number;
+  max: number;
+  warning?: number;
+  critical?: number;
+  color: string;
+}
+
+const monitorChannels: MonitorValue[] = [
+  { id: 'motor-current', name: 'Motor Akımı', unit: 'A', getValue: () => 3.2 + Math.sin(Date.now() / 800) * 1.5 + Math.random() * 0.3, min: 0, max: 30, warning: 18, critical: 25, color: '#4a9eff' },
+  { id: 'dc-bus', name: 'DC Bus Gerilimi', unit: 'V', getValue: () => 540 + Math.sin(Date.now() / 2000) * 8 + Math.random() * 3, min: 0, max: 800, warning: 700, critical: 780, color: '#ffa94a' },
+  { id: 'motor-speed', name: 'Motor Hızı', unit: 'rpm', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 1450 * (Math.sin(Date.now() / 5000) > 0 ? 1 : 0.6), min: 0, max: 2000, color: '#4aff9e' },
+  { id: 'encoder-speed', name: 'Encoder Hızı', unit: 'm/s', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 1.6 * (Math.sin(Date.now() / 5000) > 0 ? 1 : 0.5), min: 0, max: 3, color: '#ff6bcb' },
+  { id: 'motor-torque', name: 'Motor Torku', unit: '%', getValue: () => 25 + Math.sin(Date.now() / 1200) * 15 + Math.random() * 5, min: -100, max: 100, color: '#c49eff' },
+  { id: 'heatsink-temp', name: 'Heatsink Sıcaklık', unit: '°C', getValue: () => 42 + Math.sin(Date.now() / 10000) * 8 + Math.random() * 0.5, min: 0, max: 120, warning: 75, critical: 85, color: '#ff4444' },
+  { id: 'output-freq', name: 'Çıkış Frekansı', unit: 'Hz', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 50, min: 0, max: 80, color: '#44ddff' },
+  { id: 'output-voltage', name: 'Çıkış Gerilimi', unit: 'V', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 380, min: 0, max: 480, color: '#ffdd44' },
+];
 
 const ArcodeParameterScreen = () => {
   const [menuState, setMenuState] = useState<MenuState>('groups');
