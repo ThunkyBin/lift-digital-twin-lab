@@ -581,7 +581,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
         if (sig.id === 'do-brake-contactor') return { ...sig, value: true };
         if (sig.id === 'do-up-direction') return { ...sig, value: direction === 'up' };
         if (sig.id === 'do-down-direction') return { ...sig, value: direction === 'down' };
-        if (sig.id === 'ai-speed') return { ...sig, value: 1.6 };
+        if (sig.id === 'ai-speed') return { ...sig, value: state.ratedSpeed };
         if (sig.id === 'ai-motor-current') return { ...sig, value: 12.5 };
         if (sig.id === 'ao-drive-freq') return { ...sig, value: 50 };
         if (sig.id === 'ao-drive-voltage') return { ...sig, value: 380 };
