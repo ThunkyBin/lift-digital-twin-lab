@@ -25,6 +25,7 @@ export interface MultimeterState {
 interface ElevatorState {
   // Elevator type
   elevatorType: ElevatorTypeId;
+  controllerBoard: ControllerBoardId;
 
   // Selection
   selectedComponentId: string | null;
