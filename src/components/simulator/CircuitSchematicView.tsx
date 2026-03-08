@@ -159,6 +159,9 @@ const CircuitSchematicView = () => {
       {/* Schematic multimeter */}
       <SchematicMultimeter />
 
+      {/* Search */}
+      <SchematicSearch onWireSelect={setSelectedWireId} />
+
       {/* Tooltip */}
       <SchematicTooltip />
 
