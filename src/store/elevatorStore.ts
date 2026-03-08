@@ -177,11 +177,11 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     if (id) {
       const fault = faultScenarios.find(f => f.id === id);
       if (fault) {
+        soundEngine.alarm(2500);
         const newChain = safetyChainLinks.map(link => ({
           ...link,
           isActive: !fault.affectedComponents.includes(link.componentId),
         }));
-        // Update I/O signals based on fault
         const newSignals = defaultIOSignals.map(sig => {
           if (sig.componentId && fault.affectedComponents.includes(sig.componentId)) {
             if (sig.category === 'digital') return { ...sig, value: !sig.value };
