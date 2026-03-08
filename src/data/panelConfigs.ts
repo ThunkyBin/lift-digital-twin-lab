@@ -356,15 +356,16 @@ export interface PanelConfig {
 export const getPanelConfig = (type: ElevatorTypeId, boardId: ControllerBoardId = 'arl-200s'): PanelConfig => {
   const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
   const boardLabel = `${board.brand} ${board.name}`;
+  const arcodeNote = isArcode(boardId) ? ' (Entegre Sürücü)' : '';
 
   switch (type) {
     case 'mrl-gearless':
-      return { items: mrlPanelItems(boardId), wires: mrlWireRoutes, title: 'MRL Dişlisiz Kumanda Panosu', subtitle: `PMSM Motor + VVVF • ${boardLabel}` };
+      return { items: filterArcodeVfd(mrlPanelItems(boardId), boardId), wires: filterArcodeWires(mrlWireRoutes, boardId), title: 'MRL Dişlisiz Kumanda Panosu', subtitle: `PMSM Motor + VVVF${arcodeNote} • ${boardLabel}` };
     case 'machine-room-geared':
-      return { items: gearedPanelItems(boardId), wires: gearedWireRoutes, title: 'Makine Daireli Dişlili Pano', subtitle: `Asenkron Motor + Redüktör • ${boardLabel}` };
+      return { items: filterArcodeVfd(gearedPanelItems(boardId), boardId), wires: filterArcodeWires(gearedWireRoutes, boardId), title: 'Makine Daireli Dişlili Pano', subtitle: `Asenkron Motor + Redüktör${arcodeNote} • ${boardLabel}` };
     case 'hydraulic':
-      return { items: hydraulicPanelItems(boardId), wires: hydraulicWireRoutes, title: 'Hidrolik Asansör Kumanda Panosu', subtitle: `Pompa Motoru + Yumuşak Yol Verici • ${boardLabel}` };
+      return { items: filterArcodeVfd(hydraulicPanelItems(boardId), boardId), wires: filterArcodeWires(hydraulicWireRoutes, boardId), title: 'Hidrolik Asansör Kumanda Panosu', subtitle: `Pompa Motoru + Yumuşak Yol Verici${arcodeNote} • ${boardLabel}` };
     case 'freight':
-      return { items: freightPanelItems(boardId), wires: freightWireRoutes, title: 'Monşarj Yük Asansörü Panosu', subtitle: `Ağır Hizmet Motor + Çift Fren • ${boardLabel}` };
+      return { items: filterArcodeVfd(freightPanelItems(boardId), boardId), wires: filterArcodeWires(freightWireRoutes, boardId), title: 'Monşarj Yük Asansörü Panosu', subtitle: `Ağır Hizmet Motor + Çift Fren${arcodeNote} • ${boardLabel}` };
   }
 };
