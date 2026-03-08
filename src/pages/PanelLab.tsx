@@ -127,6 +127,13 @@ const PanelLab = () => {
             </div>
             <ElevatorTypeSelector />
             <ControllerBoardSelector />
+            <button
+              onClick={() => setShowComparison(!showComparison)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors ${showComparison ? 'bg-accent text-accent-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground'}`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              KARŞILAŞTIR
+            </button>
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
