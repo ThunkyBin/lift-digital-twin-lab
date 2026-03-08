@@ -41,7 +41,7 @@ export interface PanelItem {
   id: string;
   label: string;
   labelEn: string;
-  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card';
+  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card' | 'arkel-board' | 'kbk-card' | 'timer-relay' | 'diode-block';
   x: number;
   y: number;
   w: number;
@@ -49,6 +49,8 @@ export interface PanelItem {
   componentId?: string;
   status?: 'on' | 'off' | 'fault';
   rating?: string;
+  terminalNumbers?: string[];
+  terminalColors?: string[];
 }
 
 // Larger, more spaced layout for realism
@@ -548,31 +550,44 @@ const SurgeSVG = ({ item }: { item: PanelItem }) => {
   );
 };
 
-// === TERMINAL BLOCK ===
+// === TERMINAL BLOCK — Detailed numbered klemens (WAGO/Phoenix style) ===
 const TerminalSVG = ({ item }: { item: PanelItem }) => {
   const x = item.x, y = item.y, w = item.w, h = item.h;
-  const count = 10;
-  const tw = (w - 6) / count;
-  const colors = ['hsl(var(--safety-red))', 'hsl(var(--safety-red))', 'hsl(var(--safety-red))',
-    'hsl(var(--safety-blue))', 'hsl(var(--safety-blue))', 'hsl(var(--safety-yellow))',
-    'hsl(200 5% 40%)', 'hsl(200 5% 40%)', 'hsl(200 5% 40%)', 'hsl(142 50% 35%)'];
+  // Real ARKEL terminal numbering from photos
+  const numbers = item.terminalNumbers || ['100', '1000', '110', '111', '112', '113', '115', '118', '119', '120', '130', '135', '140', 'MP', '1F', '2', '1', 'T2', 'T1', '2001', '2000', '810', '840'];
+  const defaultColors = ['#cc3333', '#cc3333', '#cc3333', '#eab308', '#eab308', '#eab308', '#eab308', '#eab308', '#888', '#888', '#888', '#888', '#6ba5d4', '#6ba5d4', '#c4956a', '#c4956a', '#888', '#888', '#888', '#6ba5d4', '#888', '#888', '#22aa44'];
+  const colors = item.terminalColors || defaultColors;
+  const count = numbers.length;
+  const tw = Math.max(8, (w - 4) / count);
+  const actualW = tw * count + 4;
 
   return (
     <g>
       {/* DIN rail mount base */}
-      <rect x={x} y={y} width={w} height={h} rx={1} fill="hsl(200 5% 14%)" stroke="hsl(200 5% 25%)" strokeWidth={0.6} />
-      {/* Individual terminal blocks */}
-      {Array.from({ length: count }).map((_, i) => (
-        <g key={i}>
-          <rect x={x + 3 + i * tw} y={y + 4} width={tw - 2} height={h - 8} rx={1}
-            fill={colors[i]} opacity={0.3} stroke={colors[i]} strokeWidth={0.5} />
-          <Screw cx={x + 3 + i * tw + (tw - 2) / 2} cy={y + 14} r={2} />
-          <Screw cx={x + 3 + i * tw + (tw - 2) / 2} cy={y + h - 14} r={2} />
-          <text x={x + 3 + i * tw + (tw - 2) / 2} y={y + h / 2 + 2} textAnchor="middle" fill="hsl(0 0% 70%)" fontSize="4" fontFamily="JetBrains Mono">{i + 1}</text>
-        </g>
-      ))}
-      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">TB1</text>
-      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 35%)" fontSize="4" fontFamily="Arial, sans-serif" fontWeight="bold">WAGO 280</text>
+      <rect x={x} y={y} width={actualW} height={h} rx={1} fill="hsl(200 5% 14%)" stroke="hsl(200 5% 25%)" strokeWidth={0.6} />
+      {/* Individual terminal blocks with numbers */}
+      {numbers.map((num, i) => {
+        const tx = x + 2 + i * tw;
+        const color = colors[i % colors.length];
+        return (
+          <g key={`${num}-${i}`}>
+            {/* Terminal body */}
+            <rect x={tx} y={y + 2} width={tw - 1} height={h - 4} rx={0.5}
+              fill={color} opacity={0.35} stroke={color} strokeWidth={0.6} />
+            {/* Top screw hole */}
+            <rect x={tx + 1} y={y + 4} width={tw - 3} height={6} rx={0.5} fill="hsl(200 5% 8%)" />
+            <Screw cx={tx + (tw - 1) / 2} cy={y + 7} r={1.8} />
+            {/* Bottom screw hole */}
+            <rect x={tx + 1} y={y + h - 10} width={tw - 3} height={6} rx={0.5} fill="hsl(200 5% 8%)" />
+            <Screw cx={tx + (tw - 1) / 2} cy={y + h - 7} r={1.8} />
+            {/* Number label (white strip) */}
+            <rect x={tx + 0.5} y={y + h / 2 - 5} width={tw - 2} height={10} rx={0.3} fill="hsl(0 0% 92%)" stroke="hsl(0 0% 70%)" strokeWidth={0.2} />
+            <text x={tx + (tw - 1) / 2} y={y + h / 2 + 2} textAnchor="middle" fill="hsl(0 0% 10%)" fontSize={num.length > 3 ? 3 : 3.5} fontFamily="JetBrains Mono" fontWeight="600">{num}</text>
+          </g>
+        );
+      })}
+      <text x={x + actualW / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">{item.labelEn?.split(' - ')[0] || 'TB1'}</text>
+      <text x={x + actualW / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 35%)" fontSize="4" fontFamily="Arial, sans-serif" fontWeight="bold">WAGO 280</text>
     </g>
   );
 };
@@ -894,6 +909,232 @@ const DoorCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
   );
 };
 
+// === ARKEL ARL-200S MAIN BOARD ===
+const ArkelBoardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const floor = useElevatorStore(s => s.elevatorStatus.floor);
+
+  return (
+    <g>
+      {/* Metal enclosure frame */}
+      <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={2} fill="hsl(200 5% 50%)" stroke="hsl(200 5% 60%)" strokeWidth={1} />
+      {/* PCB board - blue with transparent cover */}
+      <rect x={x} y={y} width={w} height={h} rx={2} fill="hsl(210 60% 18%)" stroke="hsl(210 40% 30%)" strokeWidth={0.8} />
+      {/* Transparent acrylic cover effect */}
+      <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx={2} fill="hsl(210 30% 40%)" opacity={0.08} />
+      {/* ARKEL brand and model */}
+      <text x={x + 14} y={y + 16} fill="hsl(0 0% 95%)" fontSize="10" fontFamily="Arial, sans-serif" fontWeight="bold">ARKEL</text>
+      <text x={x + 65} y={y + 16} fill="hsl(0 0% 90%)" fontSize="12" fontFamily="Arial, sans-serif" fontWeight="bold">ARL-200S</text>
+      <text x={x + w - 8} y={y + 12} textAnchor="end" fill="hsl(0 0% 70%)" fontSize="7">CE</text>
+      {/* Top terminal row (10A, 120, 130, 140, 10B) */}
+      {['10A', '120', '130', '140', '10B'].map((num, i) => (
+        <g key={num}>
+          <rect x={x + 6 + i * 24} y={y + 22} width={18} height={10} rx={1} fill="hsl(50 70% 40%)" stroke="hsl(50 50% 50%)" strokeWidth={0.4} />
+          <Screw cx={x + 15 + i * 24} cy={y + 27} r={2.5} />
+          <text x={x + 15 + i * 24} y={y + 38} textAnchor="middle" fill="hsl(0 0% 75%)" fontSize="4" fontFamily="JetBrains Mono">{num}</text>
+        </g>
+      ))}
+      {/* Relay indicator LEDs: RU1, RU2, RH, RF, RP, RKL, RLIR */}
+      {['RU1', 'RU2', 'RH', 'RF', 'RP', '', 'RKL', 'RLIR'].map((label, i) => {
+        if (!label) return null;
+        const ledOn = label === 'RU1' ? live.direction === 'up'
+          : label === 'RU2' ? live.direction === 'down'
+          : label === 'RH' ? live.isMoving
+          : label === 'RF' ? live.brakeOpen
+          : label === 'RP' ? live.contactorPulled
+          : label === 'RKL' ? live.safetyChainOk
+          : true;
+        return (
+          <g key={label}>
+            <text x={x + 10 + i * 16} y={y + 50} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="3.5" fontFamily="JetBrains Mono">{label}</text>
+            <motion.rect x={x + 7 + i * 16} y={y + 52} width={6} height={3} rx={0.5}
+              fill={isFaulted && label === 'RKL' ? 'hsl(0 80% 50%)' : ledOn ? 'hsl(142 80% 50%)' : 'hsl(200 5% 12%)'}
+              animate={ledOn && live.isMoving ? { opacity: [1, 0.3, 1] } : {}}
+              transition={{ duration: 0.3 + i * 0.05, repeat: Infinity }}
+            />
+          </g>
+        );
+      })}
+      {/* 7-segment floor display (red) */}
+      <rect x={x + 8} y={y + 60} width={35} height={28} rx={2} fill="hsl(0 0% 3%)" stroke="hsl(0 0% 20%)" strokeWidth={0.5} />
+      <motion.text x={x + 25} y={y + 82} textAnchor="middle" fill="hsl(0 85% 55%)" fontSize="18" fontFamily="JetBrains Mono" fontWeight="bold"
+        animate={isFaulted ? { opacity: [1, 0, 1] } : {}}
+        transition={isFaulted ? { duration: 0.5, repeat: Infinity } : {}}
+      >
+        {isFaulted ? 'E4' : floor}
+      </motion.text>
+      {/* LCD display (green backlit) */}
+      <rect x={x + 50} y={y + 60} width={70} height={28} rx={2} fill="hsl(80 30% 8%)" stroke="hsl(80 20% 25%)" strokeWidth={0.5} />
+      <text x={x + 55} y={y + 73} fill="hsl(80 90% 55%)" fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="bold">
+        {isFaulted ? 'ARIZA TESPIT' : 'KAYIT BEKLENIYOR'}
+      </text>
+      <text x={x + 55} y={y + 83} fill="hsl(80 70% 45%)" fontSize="5" fontFamily="JetBrains Mono">
+        {isFaulted ? `HATA: ${live.faultName.substring(0, 14)}` : `DURAK: ${floor}  100:220`}
+      </text>
+      {/* Potentiometers (white knobs) */}
+      {[0, 1, 2, 3].map(i => (
+        <g key={`pot-${i}`}>
+          <circle cx={x + w - 25} cy={y + 65 + i * 12} r={4} fill="hsl(0 0% 88%)" stroke="hsl(0 0% 60%)" strokeWidth={0.5} />
+          <line x1={x + w - 25} y1={y + 63 + i * 12} x2={x + w - 25} y2={y + 61 + i * 12} stroke="hsl(0 0% 30%)" strokeWidth={0.8} />
+        </g>
+      ))}
+      {/* Right side relay labels: RSD, R12, R32, R31 */}
+      {['RSD', 'R12', 'R32', 'R31', '100'].map((label, i) => (
+        <g key={label}>
+          <rect x={x + w - 16} y={y + 22 + i * 14} width={12} height={10} rx={1} fill="hsl(210 50% 22%)" stroke="hsl(210 40% 35%)" strokeWidth={0.4} />
+          <text x={x + w - 10} y={y + 29 + i * 14} textAnchor="middle" fill="hsl(0 0% 65%)" fontSize="3.5" fontFamily="JetBrains Mono">{label}</text>
+        </g>
+      ))}
+      {/* Lower LED indicators (green/red dots) */}
+      {Array.from({ length: 8 }).map((_, i) => {
+        const on = i < 4 ? live.safetyChainOk : live.isMoving;
+        return (
+          <motion.circle key={i} cx={x + 12 + i * 12} cy={y + h - 30} r={2}
+            fill={isFaulted && i > 5 ? 'hsl(0 80% 50%)' : on ? 'hsl(142 80% 50%)' : 'hsl(200 5% 12%)'}
+          />
+        );
+      })}
+      {/* Bottom connectors: XK1, XK3 */}
+      {['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804'].map((label, i) => (
+        <g key={label}>
+          <rect x={x + 4 + i * 14} y={y + h - 18} width={10} height={8} rx={0.5} fill="hsl(142 40% 25%)" stroke="hsl(142 30% 40%)" strokeWidth={0.3} />
+          <text x={x + 9 + i * 14} y={y + h - 6} textAnchor="middle" fill="hsl(0 0% 55%)" fontSize="2.5" fontFamily="JetBrains Mono">{label}</text>
+        </g>
+      ))}
+      {/* Flat cable connectors */}
+      <rect x={x + 10} y={y + h - 25} width={22} height={5} rx={1} fill="hsl(200 5% 15%)" stroke="hsl(200 5% 30%)" strokeWidth={0.4} />
+      <text x={x + 21} y={y + h - 27} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3.5" fontFamily="JetBrains Mono">XK1</text>
+      <rect x={x + 50} y={y + h - 25} width={22} height={5} rx={1} fill="hsl(200 5% 15%)" stroke="hsl(200 5% 30%)" strokeWidth={0.4} />
+      <text x={x + 61} y={y + h - 27} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3.5" fontFamily="JetBrains Mono">XK3</text>
+      {/* Red LED (bottom right) */}
+      <motion.circle cx={x + w - 12} cy={y + h - 18} r={3}
+        fill={isFaulted ? 'hsl(0 80% 55%)' : 'hsl(0 30% 15%)'}
+        animate={isFaulted ? { opacity: [1, 0.2, 1] } : {}}
+        transition={isFaulted ? { duration: 0.4, repeat: Infinity } : {}}
+      />
+      {/* Vent slots at bottom */}
+      {Array.from({ length: 8 }).map((_, i) => (
+        <rect key={i} x={x + 6 + i * 16} y={y + h + 4} width={10} height={2} rx={0.5} fill="hsl(200 5% 50%)" opacity={0.5} />
+      ))}
+      {/* Label */}
+      <text x={x + w / 2} y={y - 8} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">KUMANDA KARTI</text>
+      {/* "FREN" label left side */}
+      <rect x={x - 30} y={y + 30} width={25} height={14} rx={1} fill="hsl(48 80% 35%)" />
+      <text x={x - 18} y={y + 40} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5" fontFamily="JetBrains Mono" fontWeight="bold">FREN</text>
+      {/* "24V" label left bottom */}
+      <rect x={x - 30} y={y + h - 20} width={25} height={14} rx={1} fill="hsl(48 80% 35%)" />
+      <text x={x - 18} y={y + h - 10} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5" fontFamily="JetBrains Mono" fontWeight="bold">24V</text>
+    </g>
+  );
+};
+
+// === KBK/XK EXPANSION CARD — ARKEL KBK2/KBK3/XK style ===
+const KBKCardSVG = ({ item }: { item: PanelItem }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const cardName = item.id.toUpperCase();
+  const terminals = item.terminalNumbers || ['X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8', 'X9', 'X10', 'X11', 'S2A', 'S2B'];
+
+  return (
+    <g>
+      {/* Green PCB board */}
+      <rect x={x} y={y} width={w} height={h} rx={2} fill="hsl(142 30% 22%)" stroke="hsl(142 25% 35%)" strokeWidth={0.8} />
+      {/* Board brand label */}
+      <text x={x + 8} y={y + 12} fill="hsl(0 0% 90%)" fontSize="5" fontFamily="Arial, sans-serif" fontWeight="bold">ARKEL</text>
+      <text x={x + 40} y={y + 12} fill="hsl(0 0% 80%)" fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="bold">{cardName}</text>
+      {/* Mounting screw holes */}
+      <Screw cx={x + 5} cy={y + 5} r={2} />
+      <Screw cx={x + w - 5} cy={y + 5} r={2} />
+      <Screw cx={x + w - 5} cy={y + h - 5} r={2} />
+      {/* Flat cable connector (IDC header) */}
+      <rect x={x + 8} y={y + 16} width={28} height={8} rx={1} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 30%)" strokeWidth={0.5} />
+      {/* Pin header row */}
+      {Array.from({ length: 10 }).map((_, i) => (
+        <rect key={i} x={x + 10 + i * 2.5} y={y + 18} width={1.5} height={4} fill="hsl(48 60% 50%)" />
+      ))}
+      {/* Terminal row - green Phoenix Contact style */}
+      {terminals.map((label, i) => {
+        const tw = Math.min(10, (w - 8) / terminals.length);
+        const tx = x + 4 + i * tw;
+        return (
+          <g key={`${label}-${i}`}>
+            <rect x={tx} y={y + h - 18} width={tw - 1} height={12} rx={0.5} fill="hsl(142 35% 28%)" stroke="hsl(142 30% 40%)" strokeWidth={0.3} />
+            <Screw cx={tx + (tw - 1) / 2} cy={y + h - 12} r={1.5} />
+            <text x={tx + (tw - 1) / 2} y={y + h - 2} textAnchor="middle" fill="hsl(0 0% 65%)" fontSize="2.8" fontFamily="JetBrains Mono">{label}</text>
+          </g>
+        );
+      })}
+      <text x={x + w / 2} y={y - 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono" fontWeight="600">{cardName}</text>
+    </g>
+  );
+};
+
+// === TIMER RELAY — Finder / Omron H3Y style ===
+const TimerRelaySVG = ({ item }: { item: PanelItem }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={2} fill="url(#relay-body)" stroke="hsl(200 5% 30%)" strokeWidth={0.8} />
+      {/* Finder orange brand bar */}
+      <rect x={x + 3} y={y + 4} width={w - 6} height={10} rx={1.5} fill="hsl(25 80% 45%)" />
+      <text x={x + w / 2} y={y + 12} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="4.5" fontFamily="Arial, sans-serif" fontWeight="bold">FINDER</text>
+      {/* Time dial */}
+      <circle cx={x + w / 2} cy={y + 30} r={10} fill="hsl(200 5% 10%)" stroke="hsl(200 5% 35%)" strokeWidth={0.8} />
+      {/* Tick marks */}
+      {Array.from({ length: 12 }).map((_, i) => {
+        const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+        return <line key={i} x1={x + w / 2 + Math.cos(a) * 7.5} y1={y + 30 + Math.sin(a) * 7.5} x2={x + w / 2 + Math.cos(a) * 9.5} y2={y + 30 + Math.sin(a) * 9.5} stroke="hsl(0 0% 60%)" strokeWidth={0.4} />;
+      })}
+      <circle cx={x + w / 2} cy={y + 30} r={6} fill="url(#screw-grad)" />
+      <line x1={x + w / 2} y1={y + 26} x2={x + w / 2} y2={y + 22} stroke="hsl(0 70% 50%)" strokeWidth={1} strokeLinecap="round" />
+      {/* Scale labels */}
+      <text x={x + w / 2} y={y + 46} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="4" fontFamily="JetBrains Mono">{item.rating || '0-30s'}</text>
+      {/* Status LED */}
+      <circle cx={x + w / 2} cy={y + h - 22} r={3} fill="hsl(142 60% 40%)" />
+      {/* Bottom terminals */}
+      {Array.from({ length: Math.max(2, Math.floor((w - 4) / 10)) }).map((_, i) => (
+        <g key={i}>
+          <rect x={x + 3 + i * 10} y={y + h - 12} width={8} height={7} rx={0.5} fill="url(#terminal-metal)" stroke="hsl(200 5% 35%)" strokeWidth={0.3} />
+          <Screw cx={x + 7 + i * 10} cy={y + h - 8.5} r={1.5} />
+        </g>
+      ))}
+      <text x={x + w / 2} y={y - 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="600">{item.id.toUpperCase()}</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="4" fontFamily="JetBrains Mono">{item.label}</text>
+    </g>
+  );
+};
+
+// === DIODE / VARISTOR BLOCK ===
+const DiodeBlockSVG = ({ item }: { item: PanelItem }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const count = 3;
+
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={1.5} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 25%)" strokeWidth={0.6} />
+      {/* Diode/varistor symbols */}
+      {Array.from({ length: count }).map((_, i) => {
+        const cx = x + 6 + i * ((w - 12) / (count - 1));
+        return (
+          <g key={i}>
+            {/* Diode body */}
+            <rect x={cx - 3} y={y + 4} width={6} height={10} rx={1} fill="hsl(220 10% 8%)" stroke="hsl(0 0% 35%)" strokeWidth={0.4} />
+            {/* Band */}
+            <rect x={cx - 3} y={y + 5} width={6} height={2} fill="hsl(0 0% 60%)" />
+            {/* Leads */}
+            <line x1={cx} y1={y + 14} x2={cx} y2={y + h - 8} stroke="hsl(var(--copper))" strokeWidth={0.5} />
+            <line x1={cx} y1={y + 4} x2={cx} y2={y + 2} stroke="hsl(var(--copper))" strokeWidth={0.5} />
+          </g>
+        );
+      })}
+      {/* Label */}
+      <text x={x + w / 2} y={y + h - 3} textAnchor="middle" fill="hsl(0 0% 55%)" fontSize="3.5" fontFamily="JetBrains Mono">{item.label}</text>
+      <text x={x + w / 2} y={y - 3} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="4.5" fontFamily="JetBrains Mono" fontWeight="600">{item.id.toUpperCase()}</text>
+    </g>
+  );
+};
+
 const renderItem = (item: PanelItem, live: LiveState) => {
   switch (item.type) {
     case 'contactor': return <ContactorSVG item={item} live={live} />;
@@ -908,6 +1149,10 @@ const renderItem = (item: PanelItem, live: LiveState) => {
     case 'speed-ctrl': return <SpeedCtrlSVG item={item} live={live} />;
     case 'car-top': return <CarTopSVG item={item} live={live} />;
     case 'door-card': return <DoorCardSVG item={item} live={live} />;
+    case 'arkel-board': return <ArkelBoardSVG item={item} live={live} />;
+    case 'kbk-card': return <KBKCardSVG item={item} />;
+    case 'timer-relay': return <TimerRelaySVG item={item} />;
+    case 'diode-block': return <DiodeBlockSVG item={item} />;
     default: return null;
   }
 };
