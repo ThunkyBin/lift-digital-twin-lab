@@ -243,7 +243,8 @@ const PanelLab = () => {
                 {/* Zoom hint */}
                 {zoom === 1 && pan.x === 0 && pan.y === 0 && (
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[10px] font-mono text-muted-foreground/50 pointer-events-none">
-                    Fare tekerleği: Yakınlaştır · Alt+Sürükle: Kaydır
+                    Sol tık sürükle: Kaydır · Kısa tık: Seç · Tekerlek: Yakınlaştır
+                  </div>
                   </div>
                 )}
                 {/* Mini-map */}
