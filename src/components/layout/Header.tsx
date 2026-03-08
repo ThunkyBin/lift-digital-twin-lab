@@ -5,6 +5,7 @@ import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Pl
 import { useProgressStore } from '@/store/progressStore';
 import { useI18n } from '@/lib/i18n';
 import LanguageSelector from '@/components/LanguageSelector';
+import GlobalSearch from '@/components/GlobalSearch';
 
 const navGroupsDef = [
   {
@@ -114,6 +115,7 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <GlobalSearch />
           <LanguageSelector />
           <ProgressBadge />
           <span className="hidden lg:block text-[10px] font-mono text-muted-foreground">v1.0</span>
