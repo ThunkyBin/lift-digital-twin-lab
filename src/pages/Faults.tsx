@@ -1,9 +1,11 @@
 import Header from '@/components/layout/Header';
 import { faultScenarios } from '@/data/elevatorComponents';
-import { AlertTriangle, ChevronRight, Search } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useElevatorStore } from '@/store/elevatorStore';
+import { useNavigate } from 'react-router-dom';
 
 const severityColors = {
   beginner: 'bg-safety-green/10 text-safety-green border-safety-green/20',
@@ -29,6 +31,14 @@ const categoryLabels: Record<string, string> = {
 const Faults = () => {
   const [search, setSearch] = useState('');
   const [selectedFault, setSelectedFault] = useState<string | null>(null);
+  const { activateFault, setViewMode } = useElevatorStore();
+  const navigate = useNavigate();
+
+  const handleSimulate = (faultId: string) => {
+    activateFault(faultId);
+    setViewMode('schematic');
+    navigate('/simulator');
+  };
 
   const filtered = faultScenarios.filter(f => {
     if (!search) return true;
@@ -120,6 +130,14 @@ const Faults = () => {
                           <h4 className="font-medium text-safety-green mb-1">✓ Çözüm:</h4>
                           <p className="text-muted-foreground">{fault.solution}</p>
                         </div>
+
+                        <button
+                          onClick={() => handleSimulate(fault.id)}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-safety-red/10 border border-safety-red/30 text-safety-red hover:bg-safety-red/20 transition-colors font-mono text-xs font-bold"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          Simülatörde Simüle Et
+                        </button>
                       </div>
                     </motion.div>
                   )}
