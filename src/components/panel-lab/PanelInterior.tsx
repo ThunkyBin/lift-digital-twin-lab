@@ -139,11 +139,15 @@ const Screw = ({ cx, cy, r = 3 }: { cx: number; cy: number; r?: number }) => (
 
 // === CONTACTOR — Schneider TeSys LC1-D style ===
 const ContactorSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isPulled = item.id === 'km1' ? live.contactorPulled
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isStuckOn = isPanelFaulted && live.panelFaultType === 'stuck-on';
+  const isStuckOff = isPanelFaulted && live.panelFaultType === 'stuck-off';
+  const isPulled = isStuckOn ? true : isStuckOff ? false :
+    item.id === 'km1' ? live.contactorPulled
     : item.id === 'km2' ? (live.isMoving && live.direction === 'up')
     : item.id === 'km3' ? (live.isMoving && live.direction === 'down')
     : item.id === 'km4' ? live.brakeOpen : false;
-  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isFaulted = isPanelFaulted || live.affectedComponents.includes(item.componentId || '');
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
