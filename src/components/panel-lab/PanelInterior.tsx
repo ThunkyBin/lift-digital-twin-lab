@@ -85,6 +85,8 @@ export const panelItems: PanelItem[] = [
   { id: 'car-top', label: 'Revizyon Kutusu', labelEn: 'Revision Box (Car Top)', type: 'car-top', x: 230, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
   { id: 'door-card', label: 'İç Kapı Kartı', labelEn: 'Door Controller Card', type: 'door-card', x: 400, y: 720, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
   { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 720, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '16DI/8DO' },
+  // === Encoder (mounted near motor/VFD) ===
+  { id: 'encoder', label: 'Encoder', labelEn: 'Encoder (Motor Feedback)', type: 'encoder-card', x: 670, y: 310, w: 50, h: 80, componentId: 'encoder', status: 'on', rating: '1024 PPR' },
   // === Cable channels ===
   { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
   { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
