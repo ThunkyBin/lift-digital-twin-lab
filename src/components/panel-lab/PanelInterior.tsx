@@ -589,11 +589,52 @@ const PanelInterior = ({ selectedId, onSelect }: Props) => {
         );
       })}
 
-      {/* Wire runs */}
-      <line x1={85} y1={160} x2={85} y2={170} stroke="hsl(var(--safety-red))" strokeWidth={1} opacity={0.5} />
-      <line x1={85} y1={190} x2={85} y2={230} stroke="hsl(var(--safety-red))" strokeWidth={1} opacity={0.5} />
-      <line x1={110} y1={500} x2={110} y2={510} stroke="hsl(var(--accent))" strokeWidth={0.6} opacity={0.4} />
-      <line x1={350} y1={340} x2={350} y2={345} stroke="hsl(var(--safety-green))" strokeWidth={0.6} opacity={0.4} />
+      {/* Interactive Wire Routes */}
+      {showWires && wireRoutes.map(wire => {
+        const pts = wire.points;
+        const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+        const isWireSelected = selectedWireId === wire.id;
+        const isRelated = selectedId && (wire.from === selectedId || wire.to === selectedId);
+        const baseOpacity = isWireSelected ? 1 : isRelated ? 0.8 : 0.35;
+        const strokeW = isWireSelected ? 2.5 : isRelated ? 2 : 1.2;
+
+        return (
+          <g key={wire.id}>
+            {/* Clickable hit area (wider invisible path) */}
+            <path d={pathD} fill="none" stroke="transparent" strokeWidth={10}
+              className="cursor-pointer"
+              onClick={(e) => { e.stopPropagation(); onWireSelect?.(isWireSelected ? null : wire.id); }}
+            />
+            {/* Visible wire */}
+            <motion.path d={pathD} fill="none"
+              stroke={wire.color} strokeWidth={strokeW} strokeLinecap="round" strokeLinejoin="round"
+              opacity={baseOpacity}
+              animate={isWireSelected ? { opacity: [1, 0.6, 1] } : {}}
+              transition={isWireSelected ? { duration: 1.5, repeat: Infinity } : {}}
+            />
+            {/* Signal flow dots animation for selected wire */}
+            {isWireSelected && (
+              <motion.circle r={3} fill={wire.color}>
+                <animateMotion dur="1.5s" repeatCount="indefinite" path={pathD} />
+              </motion.circle>
+            )}
+            {/* Wire junction dots */}
+            {pts.slice(1, -1).map((p, i) => (
+              <circle key={i} cx={p[0]} cy={p[1]} r={isWireSelected ? 2 : 1.2} fill={wire.color} opacity={baseOpacity} />
+            ))}
+            {/* Label on selected wire */}
+            {isWireSelected && pts.length >= 2 && (
+              <g>
+                <rect x={pts[0][0] - 2} y={pts[0][1] - 12} width={wire.signal.length * 5 + 8} height={12} rx={2}
+                  fill="hsl(var(--card))" stroke={wire.color} strokeWidth={0.8} />
+                <text x={pts[0][0] + 2} y={pts[0][1] - 3} fill={wire.color} fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold">
+                  {wire.signal}
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 };
