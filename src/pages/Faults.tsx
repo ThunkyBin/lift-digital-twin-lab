@@ -130,6 +130,14 @@ const Faults = () => {
                           <h4 className="font-medium text-safety-green mb-1">✓ Çözüm:</h4>
                           <p className="text-muted-foreground">{fault.solution}</p>
                         </div>
+
+                        <button
+                          onClick={() => handleSimulate(fault.id)}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-safety-red/10 border border-safety-red/30 text-safety-red hover:bg-safety-red/20 transition-colors font-mono text-xs font-bold"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          Simülatörde Simüle Et
+                        </button>
                       </div>
                     </motion.div>
                   )}
