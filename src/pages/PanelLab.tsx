@@ -486,7 +486,7 @@ const PanelLab = () => {
                             <div className="space-y-0.5">
                               {specs.safetyFeatures.map((s, i) => (
                                 <div key={i} className="text-muted-foreground flex items-center gap-1.5">
-                                  <div className="w-1.5 h-1.5 rounded-full bg-green-500/60" />
+                                  <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
                                   {s}
                                 </div>
                               ))}
