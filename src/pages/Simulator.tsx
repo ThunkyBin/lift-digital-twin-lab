@@ -82,7 +82,7 @@ const Simulator = () => {
                     : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                 }`}
               >
-                {v.label}
+                {t(v.labelKey)}
               </button>
             ))}
             <div className="w-px h-5 bg-border mx-1" />
