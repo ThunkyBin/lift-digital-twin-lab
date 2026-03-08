@@ -25,7 +25,6 @@ const MRLSchematic = () => {
   // Probe indicator
   const ProbeMarker = ({ x, y, componentId }: { x: number; y: number; componentId: string }) => {
     if (!multimeter.isActive) return null;
-    const { getTerminalForComponent } = require('./SchematicMultimeter');
     const terminal = getTerminalForComponent(componentId);
     if (!terminal) return null;
     const isProbeA = multimeter.probeA === terminal.terminalId;
