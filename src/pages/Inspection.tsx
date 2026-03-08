@@ -54,8 +54,8 @@ const Inspection = () => {
             <Shield className="w-5 h-5 text-safety-blue" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Periyodik Kontrol Eğitimi</h1>
-            <p className="text-xs text-muted-foreground">{checklist.length} madde · Türkiye Asansör Yönetmeliği & TS EN 81 serisi</p>
+            <h1 className="text-xl font-bold text-foreground">Periyodik Kontrol Eğitimi</h1>
+            <p className="text-sm text-muted-foreground">{checklist.length} madde · Türkiye Asansör Yönetmeliği & TS EN 81 serisi</p>
           </div>
         </div>
 
