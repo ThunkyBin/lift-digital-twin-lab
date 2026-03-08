@@ -855,7 +855,7 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       ))}
       {/* Mode indicator label */}
       <text x={x + w / 2} y={y - 5} textAnchor="middle" fill={inspectionMode ? 'hsl(48 90% 60%)' : 'hsl(48 80% 55%)'} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
-        {inspectionMode ? '🔧 REVİZYON MODU' : 'KABİN ÜSTÜ'}
+        {inspectionMode ? '🔧 REVİZYON MODU' : 'REVİZYON KUTUSU'}
       </text>
       <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>
     </g>
