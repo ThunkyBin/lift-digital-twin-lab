@@ -466,7 +466,7 @@ const renderItem = (item: PanelItem, live: LiveState) => {
   }
 };
 
-const PanelInterior = ({ selectedId, onSelect }: Props) => {
+const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect }: Props) => {
   const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
 
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
