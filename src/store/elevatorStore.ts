@@ -90,6 +90,11 @@ interface ElevatorState {
   toggleDoor: () => void;
   tickAnimation: () => void;
 
+  // Inspection mode actions
+  toggleInspectionMode: () => void;
+  inspectionMove: (direction: 'up' | 'down') => void;
+  inspectionStop: () => void;
+
   // Multimeter actions
   toggleMultimeter: () => void;
   setMultimeterMode: (mode: MultimeterState['mode']) => void;
