@@ -1,10 +1,13 @@
 import Header from '@/components/layout/Header';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useMemo } from 'react';
 import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
+import { useElevatorStore } from '@/store/elevatorStore';
+import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
+import { getPanelConfig } from '@/data/panelConfigs';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
@@ -20,6 +23,7 @@ const wireTypeLabels: Record<string, { name: string; color: string }> = {
 };
 
 const PanelLab = () => {
+  const elevatorType = useElevatorStore(s => s.elevatorType);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('panel');
@@ -64,6 +68,11 @@ const PanelLab = () => {
     setPan({ x: 0, y: 0 });
   }, []);
 
+  // Get type-specific panel config
+  const panelConfig = useMemo(() => getPanelConfig(elevatorType), [elevatorType]);
+  const currentItems = panelConfig.items;
+  const currentWires = panelConfig.wires;
+
   const filtered = panelComponents.filter(c => {
     if (!search) return true;
     const q = search.toLowerCase();
@@ -71,7 +80,7 @@ const PanelLab = () => {
   });
 
   // Resolve detail: panel item → linked elevatorComponent, or panel item info
-  const panelItem = panelItems.find(p => p.id === selectedId);
+  const panelItem = currentItems.find(p => p.id === selectedId);
   const linkedComponent = panelItem?.componentId
     ? panelComponents.find(c => c.id === panelItem.componentId)
     : null;
@@ -84,13 +93,13 @@ const PanelLab = () => {
     : gridSelected;
 
   // Selected wire info
-  const selectedWire = wireRoutes.find(w => w.id === selectedWireId);
-  const wireFrom = selectedWire ? panelItems.find(p => p.id === selectedWire.from) : null;
-  const wireTo = selectedWire ? panelItems.find(p => p.id === selectedWire.to) : null;
+  const selectedWire = currentWires.find(w => w.id === selectedWireId);
+  const wireFrom = selectedWire ? currentItems.find(p => p.id === selectedWire.from) : null;
+  const wireTo = selectedWire ? currentItems.find(p => p.id === selectedWire.to) : null;
 
   // Wires related to selected component
   const relatedWires = selectedId
-    ? wireRoutes.filter(w => w.from === selectedId || w.to === selectedId)
+    ? currentWires.filter(w => w.from === selectedId || w.to === selectedId)
     : [];
 
   // Show wire detail or component detail
@@ -107,9 +116,10 @@ const PanelLab = () => {
               <Wrench className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
-              <h1 className="text-lg font-bold text-foreground">Kumanda Panosu Laboratuvarı</h1>
-              <p className="text-xs text-muted-foreground">Pano içi bileşenleri keşfedin — tıklayarak detay görün</p>
+              <h1 className="text-lg font-bold text-foreground">{panelConfig.title}</h1>
+              <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
+            <ElevatorTypeSelector />
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
@@ -236,6 +246,8 @@ const PanelLab = () => {
                       showWires={showWires}
                       selectedWireId={selectedWireId}
                       onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
+                      customItems={currentItems}
+                      customWires={currentWires}
                     />
                   </div>
                 </div>
