@@ -585,6 +585,7 @@ const renderItem = (item: PanelItem, live: LiveState) => {
 
 const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect }: Props) => {
   const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
+  const prevContactorStates = useRef<Record<string, boolean>>({});
 
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
   const affected = activeFault?.affectedComponents || [];
