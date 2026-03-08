@@ -809,7 +809,7 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {[0, 1, 2, 3, 4, 5].map(i => (
         <rect key={i} x={x + 6 + i * 24} y={y + 5} width={12} height={14} fill="hsl(0 0% 10%)" opacity={0.6} />
       ))}
-      <text x={x + w / 2} y={y + 15} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5.5" fontFamily="Arial, sans-serif" fontWeight="bold">⚠ KABİN ÜSTÜ</text>
+      <text x={x + w / 2} y={y + 15} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5.5" fontFamily="Arial, sans-serif" fontWeight="bold">⚠ REVİZYON KUTUSU</text>
       {/* Key switch */}
       <circle cx={x + 30} cy={y + 36} r={8} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 40%)" strokeWidth={1} />
       <circle cx={x + 30} cy={y + 36} r={5} fill="url(#screw-grad)" />
