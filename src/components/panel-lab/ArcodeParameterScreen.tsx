@@ -175,6 +175,20 @@ const ArcodeParameterScreen = () => {
   });
 
   const [faultFilter, setFaultFilter] = useState<'all' | 'critical' | 'warning' | 'info'>('all');
+  const [monitorValues, setMonitorValues] = useState<Record<string, number>>({});
+  const monitorRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Monitor live update
+  useEffect(() => {
+    if (menuState === 'monitor') {
+      monitorRef.current = setInterval(() => {
+        const vals: Record<string, number> = {};
+        monitorChannels.forEach(ch => { vals[ch.id] = ch.getValue(); });
+        setMonitorValues(vals);
+      }, 200);
+    }
+    return () => { if (monitorRef.current) clearInterval(monitorRef.current); };
+  }, [menuState]);
 
   const currentGroup = parameterGroups[selectedGroupIdx];
   const currentParam = currentGroup?.params[selectedParamIdx];
