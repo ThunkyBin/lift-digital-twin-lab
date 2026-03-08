@@ -413,6 +413,90 @@ const PanelLab = () => {
                       </div>
                     )}
 
+                    {/* Controller board tech specs — all boards */}
+                    {(() => {
+                      if (panelItem?.id !== 'plc1') return null;
+                      const boardSpec = controllerBoards.find(b => b.id === controllerBoard);
+                      const tech = boardSpec?.techSpecs;
+                      if (!tech) return null;
+                      return (
+                        <div className="space-y-2 text-xs mb-3">
+                          <div className="flex items-center gap-2 mb-1">
+                            <div className="w-2 h-2 rounded-full bg-accent" />
+                            <span className="font-bold text-accent-foreground text-[11px]">Kart Teknik Özellikleri</span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <div className="p-1.5 rounded bg-secondary/50">
+                              <div className="text-[9px] text-muted-foreground">Firmware</div>
+                              <div className="font-mono font-bold text-foreground">{tech.firmware}</div>
+                            </div>
+                            <div className="p-1.5 rounded bg-secondary/50">
+                              <div className="text-[9px] text-muted-foreground">Max Kat</div>
+                              <div className="font-mono font-bold text-foreground">{tech.maxFloors}</div>
+                            </div>
+                            <div className="p-1.5 rounded bg-secondary/50">
+                              <div className="text-[9px] text-muted-foreground">Dijital Giriş</div>
+                              <div className="font-mono font-bold text-foreground">{tech.digitalInputs} DI</div>
+                            </div>
+                            <div className="p-1.5 rounded bg-secondary/50">
+                              <div className="text-[9px] text-muted-foreground">Dijital Çıkış</div>
+                              <div className="font-mono font-bold text-foreground">{tech.digitalOutputs} DO</div>
+                            </div>
+                            <div className="p-1.5 rounded bg-secondary/50">
+                              <div className="text-[9px] text-muted-foreground">Analog Giriş</div>
+                              <div className="font-mono font-bold text-foreground">{tech.analogInputs} AI</div>
+                            </div>
+                            <div className="p-1.5 rounded bg-secondary/50">
+                              <div className="text-[9px] text-muted-foreground">Analog Çıkış</div>
+                              <div className="font-mono font-bold text-foreground">{tech.analogOutputs} AO</div>
+                            </div>
+                          </div>
+                          <div className="p-1.5 rounded bg-secondary/50">
+                            <div className="text-[9px] text-muted-foreground mb-0.5">Hafıza</div>
+                            <div className="font-mono text-foreground text-[10px]">{tech.memory}</div>
+                          </div>
+                          <div className="p-1.5 rounded bg-secondary/50">
+                            <div className="text-[9px] text-muted-foreground mb-0.5">Besleme</div>
+                            <div className="font-mono text-foreground text-[10px]">{tech.powerSupply}</div>
+                          </div>
+                          <div className="p-1.5 rounded bg-secondary/50">
+                            <div className="text-[9px] text-muted-foreground mb-0.5">Boyut</div>
+                            <div className="font-mono text-foreground text-[10px]">{tech.dimensions}</div>
+                          </div>
+                          <div className="p-1.5 rounded bg-secondary/50">
+                            <div className="text-[9px] text-muted-foreground mb-1">Haberleşme</div>
+                            <div className="space-y-0.5">
+                              {tech.communication.map((c, i) => (
+                                <div key={i} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                                  <div className="w-1 h-1 rounded-full bg-accent/60" />
+                                  {c}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="p-1.5 rounded bg-secondary/50">
+                            <div className="text-[9px] text-muted-foreground mb-1">Sertifikalar</div>
+                            <div className="flex flex-wrap gap-1">
+                              {tech.certifications.map((c, i) => (
+                                <span key={i} className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[8px] font-mono font-bold">{c}</span>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="p-1.5 rounded bg-secondary/50">
+                            <div className="text-[9px] text-muted-foreground mb-1">Özel Özellikler</div>
+                            <div className="space-y-0.5">
+                              {tech.specialFeatures.map((f, i) => (
+                                <div key={i} className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                                  <div className="w-1 h-1 rounded-full bg-primary/50" />
+                                  {f}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* ARCODE / Controller board drive specs */}
                     {(() => {
                       const boardSpec = controllerBoards.find(b => b.id === controllerBoard);
