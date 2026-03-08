@@ -188,6 +188,10 @@ const MRLSchematic = ({ onWireClick }: SchematicProps) => {
         points={safetyChain.map((_, i) => [550, 80 + i * 38 + 14] as [number, number])}
         color={chainOk ? '#48bb78' : '#e53e3e'} isActive={chainOk} direction={1} dotCount={4} duration={3}
       />
+      {/* Safety chain wire clickable */}
+      {onWireClick && (
+        <rect x={543} y={80} width={14} height={safetyChain.length * 38} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-safety-chain')} />
+      )}
       {safetyChain.map((link, i) => {
         const y = 80 + i * 38;
         const isFaulted = isAffected(link.componentId);
