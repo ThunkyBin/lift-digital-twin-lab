@@ -233,6 +233,7 @@ const ArcodeParameterScreen = () => {
     if (menuState === 'edit') setMenuState('params');
     else if (menuState === 'params') setMenuState('groups');
     else if (menuState === 'faultLog') setMenuState('groups');
+    else if (menuState === 'monitor') setMenuState('groups');
   };
 
   const handleReset = () => {
