@@ -5,7 +5,7 @@ import AnimatedWire from './AnimatedWire';
 import { handleSchematicClick } from './SchematicMultimeter';
 
 const GearedSchematic = () => {
-  const { safetyChain, elevatorStatus, selectComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
+  const { safetyChain, elevatorStatus, selectComponent, hoverComponent, ioSignals, animationState, activeFaultId, multimeter, setProbe, measureReading } = useElevatorStore();
   const chainOk = elevatorStatus.safetyChainOk;
   const activeFault = faultScenarios.find(f => f.id === activeFaultId);
   const affected = activeFault?.affectedComponents || [];
@@ -14,6 +14,7 @@ const GearedSchematic = () => {
   const isFlowing = animationState.isMoving && chainOk;
 
   const onClick = (id: string) => handleSchematicClick(id, multimeter, setProbe, measureReading, selectComponent);
+  const onHover = (id: string | null) => hoverComponent(id);
 
   const FaultPulse = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => (
     <motion.rect x={x} y={y} width={w} height={h} rx={3} fill="#e53e3e" opacity={0.12}
