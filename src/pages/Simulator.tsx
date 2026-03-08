@@ -67,11 +67,11 @@ const Simulator = () => {
           <div className="flex items-center gap-2 px-3 py-1.5 bg-card/50 border-b border-border">
             <ElevatorTypeSelector />
             <div className="w-px h-5 bg-border mx-1" />
-            <span className="text-[10px] font-mono text-muted-foreground mr-2">GÖRÜNÜM:</span>
+            <span className="text-[10px] font-mono text-muted-foreground mr-2">{t('view.label')}</span>
             {([
-              { key: 'physical' as const, label: '3D FİZİKSEL' },
-              { key: 'schematic' as const, label: 'ŞEMATİK' },
-              { key: 'logical' as const, label: 'MANTIKSAL' },
+              { key: 'physical' as const, labelKey: 'view.physical' },
+              { key: 'schematic' as const, labelKey: 'view.schematic' },
+              { key: 'logical' as const, labelKey: 'view.logical' },
             ]).map(v => (
               <button
                 key={v.key}
