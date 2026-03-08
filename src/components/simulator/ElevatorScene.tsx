@@ -261,51 +261,19 @@ const MRLAssembly = () => {
   );
 };
 
-// ─── Machine Room Geared: Separate machine room + gear reducer ───
+// ─── Machine Room Geared: PBR Assembly ───
 const GearedAssembly = () => {
-  const staticIds = ['ropes', 'counterweight', 'traction-machine', 'brake', 'motor',
-    'vvvf-drive', 'speed-governor', 'guide-rails', 'main-contactor', 'brake-contactor',
-    'control-board', 'buffers', 'main-switch', 'rescue-device'];
-  const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
+  const structuralIds = ['ropes', 'counterweight', 'guide-rails', 'buffers'];
+  const structuralComps = elevatorComponents.filter(c => structuralIds.includes(c.id));
 
   return (
     <>
-      {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
+      {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-
-      {/* Machine room floor */}
-      <mesh position={[0, 9.5, 0]}>
-        <boxGeometry args={[5, 0.15, 5]} />
-        <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.5} />
-      </mesh>
-      {/* Machine room walls */}
-      <mesh position={[0, 11, 2.5]}>
-        <boxGeometry args={[5, 3, 0.1]} />
-        <meshStandardMaterial color="#1f2937" transparent opacity={0.12} metalness={0.6} roughness={0.4} />
-      </mesh>
-      <mesh position={[2.5, 11, 0]}>
-        <boxGeometry args={[0.1, 3, 5]} />
-        <meshStandardMaterial color="#1f2937" transparent opacity={0.1} metalness={0.6} roughness={0.4} />
-      </mesh>
-
-      {/* Gear Reducer (worm gear housing) */}
-      <CustomPart position={[-0.8, 7.2, 0]} scale={[0.9, 0.6, 0.7]} color="#4b5563" label="Dişli Redüktör (Solucan Dişli)" metalness={0.75} roughness={0.25} />
-      {/* Oil sight glass on reducer */}
-      <mesh position={[-0.8, 7.0, 0.36]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.02, 16]} />
-        <meshStandardMaterial color="#fbbf24" transparent opacity={0.7} metalness={0.3} roughness={0.1} />
-      </mesh>
-      {/* Larger motor for geared system */}
-      <CustomPart position={[-1.6, 7.2, 0]} scale={[0.8, 0.7, 0.8]} color="#1e40af" label="Asenkron Motor" meshType="cylinder" metalness={0.65} roughness={0.35} />
-      {/* Motor fan shroud */}
-      <mesh position={[-2.1, 7.2, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.35, 0.4, 0.15, 8]} />
-        <meshStandardMaterial color="#374151" metalness={0.6} roughness={0.4} />
-      </mesh>
-
+      <GearedPBRAssembly />
       <Html position={[0, 12, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          ⚙️ MAKİNE DAİRELİ – DİŞLİLİ
+          ⚙️ MAKİNE DAİRELİ – DİŞLİLİ (PBR)
         </div>
       </Html>
     </>
