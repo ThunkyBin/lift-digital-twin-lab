@@ -1,5 +1,5 @@
 import Header from '@/components/layout/Header';
-import { faultScenarios } from '@/data/elevatorComponents';
+import { faultScenarios } from '@/data/faultScenarios';
 import { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
