@@ -738,7 +738,16 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 const DoorCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
   const x = item.x, y = item.y, w = item.w, h = item.h;
   const isFaulted = live.affectedComponents.includes(item.componentId || '');
-  const doorMoving = live.direction !== 'idle' ? false : true; // simplified
+  const { elevatorStatus, toggleDoor } = useElevatorStore();
+  const doorState = elevatorStatus.doorState;
+  const isOpening = doorState === 'opening' || doorState === 'open';
+  const isClosing = doorState === 'closing' || doorState === 'closed';
+  const doorMoving = doorState === 'opening' || doorState === 'closing';
+
+  const handleDoorToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleDoor();
+  };
 
   return (
     <g>
@@ -747,7 +756,7 @@ const DoorCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {/* Brand */}
       <rect x={x + 4} y={y + 5} width={w - 8} height={12} rx={2} fill="hsl(200 60% 30%)" />
       <text x={x + w / 2} y={y + 14} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="5" fontFamily="Arial, sans-serif" fontWeight="bold">WITTUR SELCOM</text>
-      {/* PCB trace lines for realism */}
+      {/* PCB trace lines */}
       {[0, 1, 2, 3].map(i => (
         <line key={i} x1={x + 8} y1={y + 24 + i * 6} x2={x + w - 8} y2={y + 24 + i * 6} stroke="hsl(142 40% 25%)" strokeWidth={0.3} opacity={0.5} />
       ))}
@@ -763,36 +772,54 @@ const DoorCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
           <text x={x + w - 25 + i * 14} y={y + 32} textAnchor="middle" fill="hsl(200 5% 40%)" fontSize="3" fontFamily="JetBrains Mono">C{i + 1}</text>
         </g>
       ))}
-      {/* LCD mini display */}
+      {/* LCD mini display — shows door state */}
       <rect x={x + 8} y={y + 42} width={w - 16} height={22} rx={2} fill="hsl(220 30% 5%)" stroke="hsl(200 8% 25%)" strokeWidth={0.5} />
-      <text x={x + w / 2} y={y + 53} textAnchor="middle" fill={isFaulted ? 'hsl(0 80% 55%)' : 'hsl(142 70% 50%)'} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
-        {isFaulted ? 'E-03' : 'READY'}
+      <text x={x + w / 2} y={y + 53} textAnchor="middle" fill={isFaulted ? 'hsl(0 80% 55%)' : doorMoving ? 'hsl(48 90% 55%)' : 'hsl(142 70% 50%)'} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
+        {isFaulted ? 'E-03' : doorState === 'opening' ? 'OPENING' : doorState === 'closing' ? 'CLOSING' : doorState === 'open' ? 'OPEN' : 'CLOSED'}
       </text>
       <text x={x + w / 2} y={y + 61} textAnchor="middle" fill="hsl(200 30% 40%)" fontSize="4" fontFamily="JetBrains Mono">
         {isFaulted ? 'DOOR FAULT' : 'DOOR CTRL'}
       </text>
+      {/* Door open/close buttons */}
+      <g onClick={handleDoorToggle} style={{ cursor: 'pointer' }}>
+        <rect x={x + 8} y={y + 66} width={w - 16} height={10} rx={2} fill="hsl(200 10% 15%)" stroke="hsl(200 10% 30%)" strokeWidth={0.5} />
+        <text x={x + w / 2} y={y + 73} textAnchor="middle" fill="hsl(48 80% 60%)" fontSize="4.5" fontFamily="JetBrains Mono" fontWeight="bold">
+          {isOpening ? '◁▷ KAPAT' : '▷◁ AÇ'}
+        </text>
+      </g>
       {/* DIP switches */}
-      <rect x={x + 8} y={y + 70} width={40} height={10} rx={1} fill="hsl(0 60% 30%)" stroke="hsl(0 40% 40%)" strokeWidth={0.4} />
+      <rect x={x + 8} y={y + 80} width={40} height={8} rx={1} fill="hsl(0 60% 30%)" stroke="hsl(0 40% 40%)" strokeWidth={0.4} />
       {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
-        <rect key={i} x={x + 10 + i * 4.5} y={y + 72} width={3} height={i % 3 === 0 ? 3 : 6} rx={0.5} fill="hsl(0 0% 90%)" />
+        <rect key={i} x={x + 10 + i * 4.5} y={y + 81.5} width={3} height={i % 3 === 0 ? 2.5 : 5} rx={0.5} fill="hsl(0 0% 90%)" />
       ))}
-      <text x={x + 28} y={y + 86} textAnchor="middle" fill="hsl(0 0% 45%)" fontSize="3.5" fontFamily="JetBrains Mono">DIP SW</text>
-      {/* Status LEDs */}
+      {/* Status LEDs — OPN and CLS now driven by door state */}
       {['PWR', 'OPN', 'CLS', 'ERR'].map((l, i) => {
+        const isOn = l === 'PWR'
+          || (l === 'ERR' && isFaulted)
+          || (l === 'OPN' && isOpening)
+          || (l === 'CLS' && (doorState === 'closing'));
         const color = l === 'PWR' ? 'hsl(142 80% 50%)'
-          : l === 'ERR' && isFaulted ? 'hsl(0 80% 55%)'
+          : l === 'ERR' ? 'hsl(0 80% 55%)'
           : l === 'OPN' ? 'hsl(50 80% 50%)'
           : l === 'CLS' ? 'hsl(200 70% 50%)'
           : 'hsl(200 5% 15%)';
-        const isOn = l === 'PWR' || (l === 'ERR' && isFaulted);
+        const shouldBlink = (l === 'OPN' && doorState === 'opening') || (l === 'CLS' && doorState === 'closing') || (l === 'ERR' && isFaulted);
         return (
           <g key={l}>
-            <motion.rect x={x + 58 + i * 18} y={y + 72} width={4} height={3} rx={0.5}
+            <motion.rect x={x + 58 + i * 18} y={y + 82} width={4} height={3} rx={0.5}
               fill={isOn ? color : 'hsl(200 5% 12%)'}
-              animate={isOn && l === 'ERR' ? { opacity: [1, 0.2, 1] } : {}}
-              transition={{ duration: 0.4, repeat: Infinity }}
+              animate={shouldBlink ? { opacity: [1, 0.2, 1] } : {}}
+              transition={shouldBlink ? { duration: 0.4, repeat: Infinity } : {}}
             />
-            <text x={x + 60 + i * 18} y={y + 86} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="3" fontFamily="JetBrains Mono">{l}</text>
+            {/* LED glow */}
+            {isOn && (
+              <motion.rect x={x + 56 + i * 18} y={y + 80} width={8} height={7} rx={1}
+                fill={color} opacity={0.15}
+                animate={shouldBlink ? { opacity: [0.2, 0.05, 0.2] } : {}}
+                transition={shouldBlink ? { duration: 0.4, repeat: Infinity } : {}}
+              />
+            )}
+            <text x={x + 60 + i * 18} y={y + 94} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="3" fontFamily="JetBrains Mono">{l}</text>
           </g>
         );
       })}
