@@ -319,6 +319,13 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       const step = 0.05;
       
       if (Math.abs(diff) < step) {
+        // Arrival sounds: stop motor → brake engage → contactor release → chime → door open
+        soundEngine.stopMotor();
+        soundEngine.brakeEngage();
+        setTimeout(() => soundEngine.contactorRelease(), 100);
+        setTimeout(() => soundEngine.floorArrival(), 300);
+        setTimeout(() => soundEngine.doorOpen(), 800);
+
         newAnim.cabinY = targetY;
         newAnim.isMoving = false;
         newAnim.brakeOpen = false;
