@@ -11,6 +11,7 @@ import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
 import ArcodeParameterScreen from '@/components/panel-lab/ArcodeParameterScreen';
 import ControllerComparisonTable from '@/components/panel-lab/ControllerComparisonTable';
+import PanelFaultSimulator, { panelFaults } from '@/components/panel-lab/PanelFaultSimulator';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
