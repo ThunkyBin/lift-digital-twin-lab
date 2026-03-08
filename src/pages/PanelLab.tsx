@@ -141,6 +141,12 @@ const PanelLab = () => {
             {viewMode === 'panel' && (
               <PanelFaultSimulator activeFaultId={activePanelFaultId} onActivate={setActivePanelFaultId} />
             )}
+            {viewMode === 'panel' && (
+              <PanelMultimeter activeFaultId={activePanelFaultId} selectedItemId={selectedId} onSelectItem={setSelectedId} />
+            )}
+            {viewMode === 'panel' && (
+              <DiagnosticGuide activeFaultId={activePanelFaultId} onActivateFault={setActivePanelFaultId} />
+            )}
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
