@@ -41,7 +41,7 @@ export interface PanelItem {
   id: string;
   label: string;
   labelEn: string;
-  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card';
+  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card' | 'arkel-board' | 'kbk-card' | 'timer-relay' | 'diode-block';
   x: number;
   y: number;
   w: number;
@@ -49,6 +49,8 @@ export interface PanelItem {
   componentId?: string;
   status?: 'on' | 'off' | 'fault';
   rating?: string;
+  terminalNumbers?: string[];
+  terminalColors?: string[];
 }
 
 // Larger, more spaced layout for realism
