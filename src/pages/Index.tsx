@@ -41,14 +41,15 @@ const Index = () => (
             <span className="text-xs font-mono text-primary">DİJİTAL İKİZ SİMÜLATÖRÜ</span>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4 leading-tight">
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-5 leading-tight">
             Gerçek Asansörün<br />
             <span className="text-gradient-primary">Dijital İkizi</span>
           </h1>
 
-          <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto mb-8 leading-relaxed">
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
             Fiziksel asansörün tüm mekanik, elektriksel ve güvenlik bileşenlerini
             3D ortamda keşfedin, arıza senaryolarını çalıştırın, denetim mantığını kavrayın.
+          </p>
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
