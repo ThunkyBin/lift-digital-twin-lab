@@ -116,9 +116,10 @@ const PanelLab = () => {
               <Wrench className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
-              <h1 className="text-lg font-bold text-foreground">Kumanda Panosu Laboratuvarı</h1>
-              <p className="text-xs text-muted-foreground">Pano içi bileşenleri keşfedin — tıklayarak detay görün</p>
+              <h1 className="text-lg font-bold text-foreground">{panelConfig.title}</h1>
+              <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
+            <ElevatorTypeSelector />
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
