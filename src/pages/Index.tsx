@@ -107,9 +107,9 @@ const Index = () => (
             to={f.link}
             className="industrial-panel p-4 hover:bg-secondary/20 transition-colors group"
           >
-            <f.icon className={`w-6 h-6 ${f.color} mb-3`} />
-            <div className="text-sm font-medium text-foreground mb-1">{f.title}</div>
-            <div className="text-[11px] text-muted-foreground">{f.desc}</div>
+            <f.icon className={`w-7 h-7 ${f.color} mb-3`} />
+            <div className="text-sm font-semibold text-foreground mb-1.5">{f.title}</div>
+            <div className="text-xs text-muted-foreground leading-relaxed">{f.desc}</div>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground mt-2 group-hover:text-primary transition-colors" />
           </Link>
         ))}
