@@ -103,6 +103,8 @@ interface Props {
   selectedWireId?: string | null;
   onWireSelect?: (id: string | null) => void;
   onContactorClick?: (id: string) => void;
+  customItems?: PanelItem[];
+  customWires?: WireRoute[];
 }
 
 interface LiveState {
