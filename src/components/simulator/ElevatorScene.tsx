@@ -421,6 +421,9 @@ const ElevatorScene = () => {
           {elevatorType === 'hydraulic' && <HydraulicAssembly />}
           {elevatorType === 'freight' && <FreightAssembly />}
 
+          {/* Fault visual effects */}
+          <FaultEffectsController />
+
           <ContactShadows position={[0, -5.1, 0]} opacity={0.4} scale={20} blur={2} />
         </Suspense>
       </Canvas>
