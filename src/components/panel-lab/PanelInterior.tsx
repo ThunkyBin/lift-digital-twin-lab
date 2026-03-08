@@ -1135,7 +1135,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       })}
 
       {/* Interactive Wire Routes */}
-      {showWires && wireRoutes.map(wire => {
+      {showWires && activeWires.map(wire => {
         const pts = wire.points;
         const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
         const isWireSelected = selectedWireId === wire.id;
