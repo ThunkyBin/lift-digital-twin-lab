@@ -36,6 +36,19 @@ const navGroups = [
 
 const allItems = navGroups.flatMap(g => g.items);
 
+const ProgressBadge = () => {
+  const progress = useProgressStore(s => s.getProgress());
+  return (
+    <Link to="/progress" className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-primary/10 hover:bg-primary/20 transition-colors">
+      <Trophy className="w-3.5 h-3.5 text-primary" />
+      <div className="w-12 h-1.5 bg-secondary rounded-full overflow-hidden">
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+      </div>
+      <span className="text-[10px] font-mono text-primary">{progress}%</span>
+    </Link>
+  );
+};
+
 const Header = () => {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
