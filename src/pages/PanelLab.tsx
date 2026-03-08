@@ -220,7 +220,7 @@ const PanelLab = () => {
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
-                style={{ cursor: isPanning ? 'grabbing' : 'default' }}
+                style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
               >
                 {/* Zoom controls */}
                 <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
