@@ -124,6 +124,9 @@ interface LiveState {
   hasFault: boolean;
   affectedComponents: string[];
   faultName: string;
+  // Panel-specific fault overlay
+  panelFaultIds: string[];
+  panelFaultType: string;
 }
 
 // === Realistic Screw SVG ===
