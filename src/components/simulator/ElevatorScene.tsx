@@ -9,6 +9,11 @@ import {
   PBR_Encoder, PBR_CircuitBreaker, PBR_CableBundle,
   PBR_SpeedGovernor, PBR_RescueDevice
 } from './PBRComponents';
+import {
+  PBR_LimitSwitch, PBR_OilBuffer, PBR_SpringBuffer, PBR_GovernorRope,
+  PBR_GovernorTensionWeight, PBR_PitStopButton, PBR_CompensatingChain,
+  PBR_InspectionBox, PBR_RailBracket
+} from './PBRShaftEquipment';
 import { GearedPBRAssembly } from './PBRGearedComponents';
 import { HydraulicPBRAssembly } from './PBRHydraulicComponents';
 import { FreightPBRAssembly } from './PBRFreightComponents';
