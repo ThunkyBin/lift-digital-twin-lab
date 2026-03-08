@@ -819,7 +819,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
   const cableChannels = panelItems.filter(i => i.type === 'cable-channel');
 
   return (
-    <svg viewBox="0 0 720 710" className="w-full h-full" style={{ minHeight: 450 }}>
+    <svg viewBox="0 0 720 910" className="w-full h-full" style={{ minHeight: 550 }}>
       <defs>
         {/* Metallic screw gradient */}
         <radialGradient id="screw-grad">
