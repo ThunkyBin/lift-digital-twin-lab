@@ -9,6 +9,7 @@ import LogicalFlowView from '@/components/simulator/LogicalFlowView';
 import IOStatusPanel from '@/components/simulator/IOStatusPanel';
 import AnimationControls from '@/components/simulator/AnimationControls';
 import MultimeterPanel from '@/components/simulator/MultimeterPanel';
+import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useEffect } from 'react';
@@ -51,8 +52,10 @@ const Simulator = () => {
         {/* Center - View area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* View mode selector */}
-          <div className="flex items-center gap-1 px-3 py-1.5 bg-card/50 border-b border-border">
-            <span className="text-[9px] font-mono text-muted-foreground mr-2">GÖRÜNÜM:</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-card/50 border-b border-border">
+            <ElevatorTypeSelector />
+            <div className="w-px h-5 bg-border mx-1" />
+            <span className="text-[10px] font-mono text-muted-foreground mr-2">GÖRÜNÜM:</span>
             {([
               { key: 'physical' as const, label: '3D FİZİKSEL' },
               { key: 'schematic' as const, label: 'ŞEMATİK' },

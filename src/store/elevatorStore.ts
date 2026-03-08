@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { elevatorComponents, safetyChainLinks, faultScenarios, type ElevatorComponent, type SafetyChainLink, type FaultScenario, type ComponentCategory } from '@/data/elevatorComponents';
 import { soundEngine } from '@/lib/soundEngine';
+import { type ElevatorTypeId } from '@/data/elevatorTypes';
 
 export interface IOSignal {
   id: string;
@@ -22,6 +23,9 @@ export interface MultimeterState {
 }
 
 interface ElevatorState {
+  // Elevator type
+  elevatorType: ElevatorTypeId;
+
   // Selection
   selectedComponentId: string | null;
   hoveredComponentId: string | null;
@@ -95,6 +99,7 @@ interface ElevatorState {
   inspectionMove: (direction: 'up' | 'down') => void;
   inspectionStop: () => void;
   setDriveFreq: (freq: number) => void;
+  setElevatorType: (type: ElevatorTypeId) => void;
 
   // Multimeter actions
   toggleMultimeter: () => void;
@@ -135,6 +140,7 @@ const defaultIOSignals: IOSignal[] = [
 ];
 
 export const useElevatorStore = create<ElevatorState>((set, get) => ({
+  elevatorType: 'mrl-gearless',
   selectedComponentId: null,
   hoveredComponentId: null,
   visibleCategories: [...allCategories],
@@ -615,4 +621,5 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       }),
     }));
   },
+  setElevatorType: (type: ElevatorTypeId) => set({ elevatorType: type }),
 }));
