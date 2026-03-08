@@ -100,6 +100,7 @@ interface ElevatorState {
   inspectionMove: (direction: 'up' | 'down') => void;
   inspectionStop: () => void;
   setDriveFreq: (freq: number) => void;
+  setElevatorType: (type: ElevatorTypeId) => void;
 
   // Multimeter actions
   toggleMultimeter: () => void;
