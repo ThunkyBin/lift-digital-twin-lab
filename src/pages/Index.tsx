@@ -50,7 +50,6 @@ const Index = () => (
             Fiziksel asansörün tüm mekanik, elektriksel ve güvenlik bileşenlerini
             3D ortamda keşfedin, arıza senaryolarını çalıştırın, denetim mantığını kavrayın.
           </p>
-          </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
