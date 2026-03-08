@@ -1,7 +1,8 @@
 import { controllerBoards, type ControllerBoardId } from '@/store/elevatorStore';
 import { useElevatorStore } from '@/store/elevatorStore';
-import { X, Check, Minus } from 'lucide-react';
+import { X, Check, Minus, Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 
 const priceRanges: Record<ControllerBoardId, string> = {
   'arl-200s': '₺8.000 – ₺12.000',
@@ -28,8 +29,22 @@ interface Props {
 const ControllerComparisonTable = ({ onClose }: Props) => {
   const controllerBoard = useElevatorStore(s => s.controllerBoard);
   const setControllerBoard = useElevatorStore(s => s.setControllerBoard);
+  const [selectedIds, setSelectedIds] = useState<Set<ControllerBoardId>>(new Set());
+  const [filterActive, setFilterActive] = useState(false);
 
-  const boards = controllerBoards;
+  const allBoards = controllerBoards;
+  const boards = filterActive && selectedIds.size >= 2
+    ? allBoards.filter(b => selectedIds.has(b.id))
+    : allBoards;
+
+  const toggleBoardFilter = (id: ControllerBoardId) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else if (next.size < 3) next.add(id);
+      return next;
+    });
+  };
 
   const YesNo = ({ val }: { val: boolean }) =>
     val ? <Check className="w-3.5 h-3.5 text-primary mx-auto" /> : <Minus className="w-3.5 h-3.5 text-muted-foreground/40 mx-auto" />;
