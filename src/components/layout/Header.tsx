@@ -5,6 +5,7 @@ import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Pl
 import { useProgressStore } from '@/store/progressStore';
 import { useI18n } from '@/lib/i18n';
 import LanguageSelector from '@/components/LanguageSelector';
+import GlobalSearch from '@/components/GlobalSearch';
 
 const navGroupsDef = [
   {
