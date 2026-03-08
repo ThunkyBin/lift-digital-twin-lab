@@ -13,6 +13,7 @@ const categoryLabels: Record<string, string> = {
 };
 
 const Progress = () => {
+  const { t } = useI18n();
   const { completedModules, completedAt, completeModule, uncompleteModule, getProgress, certificateIssued, certificateDate, userName, issueCertificate, resetAll } = useProgressStore();
   const [certName, setCertName] = useState(userName);
   const [showCert, setShowCert] = useState(false);
