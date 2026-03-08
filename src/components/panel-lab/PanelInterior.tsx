@@ -533,6 +533,19 @@ const RelaySVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
           <Screw cx={x + 9 + i * 14} cy={y + h - 8.5} r={2} />
         </g>
       ))}
+
+      {/* Panel fault overlay */}
+      {isPanelFaulted && (
+        <g>
+          <motion.rect x={x} y={y} width={w} height={h} rx={2} fill="hsl(var(--safety-red))"
+            animate={{ opacity: [0.05, 0.18, 0.05] }} transition={{ duration: 0.7, repeat: Infinity }} />
+          <rect x={x + 1} y={y + h / 2 - 7} width={w - 2} height={14} rx={2} fill="hsl(var(--safety-red))" opacity={0.9} />
+          <motion.text x={x + w / 2} y={y + h / 2 + 2} textAnchor="middle" fill="white" fontSize="5" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 0.5, repeat: Infinity }}>
+            {isOverloaded ? 'TRIP' : '⚠'}
+          </motion.text>
+        </g>
+      )}
     </g>
   );
 };
