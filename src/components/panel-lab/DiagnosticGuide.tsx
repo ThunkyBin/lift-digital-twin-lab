@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, CheckCircle2, Circle, ChevronRight, RotateCcw, Award, X } from 'lucide-react';
+import { BookOpen, CheckCircle2, Circle, ChevronRight, RotateCcw, Award, X, Trophy, Clock, Star, Eye } from 'lucide-react';
 import { type PanelFault } from './PanelFaultSimulator';
 import { getMeasurement } from './PanelMultimeter';
 
@@ -13,7 +13,7 @@ interface DiagnosticStep {
   expectedNormal: string;
   expectedFault: string;
   hint: string;
-  isCritical: boolean; // This step reveals the fault
+  isCritical: boolean;
 }
 
 interface DiagnosticExercise {
@@ -21,6 +21,16 @@ interface DiagnosticExercise {
   title: string;
   description: string;
   steps: DiagnosticStep[];
+}
+
+interface ScoreEntry {
+  faultId: string;
+  title: string;
+  score: number;
+  maxScore: number;
+  timeSeconds: number;
+  hintsUsed: number;
+  date: string;
 }
 
 const exercises: DiagnosticExercise[] = [
@@ -97,6 +107,22 @@ const exercises: DiagnosticExercise[] = [
   },
 ];
 
+// Scoring constants
+const BASE_POINTS_PER_STEP = 100;
+const CRITICAL_BONUS = 50;
+const TIME_BONUS_THRESHOLD = 30; // seconds per step
+const TIME_BONUS_MAX = 50;
+const HINT_PENALTY = 20; // not used since hints auto-show, but tracks "viewed before measuring"
+
+function loadScores(): ScoreEntry[] {
+  try {
+    return JSON.parse(localStorage.getItem('diag-scores') || '[]');
+  } catch { return []; }
+}
+function saveScores(scores: ScoreEntry[]) {
+  localStorage.setItem('diag-scores', JSON.stringify(scores.slice(0, 50)));
+}
+
 interface Props {
   activeFaultId: string | null;
   onActivateFault: (id: string | null) => void;
@@ -110,17 +136,48 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
   const [stepResult, setStepResult] = useState<{ value: number; unit: string } | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [exerciseComplete, setExerciseComplete] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+
+  // Scoring state
+  const [exerciseStartTime, setExerciseStartTime] = useState<number>(0);
+  const [stepStartTime, setStepStartTime] = useState<number>(0);
+  const [totalScore, setTotalScore] = useState(0);
+  const [stepScores, setStepScores] = useState<number[]>([]);
+  const [hintsUsedCount, setHintsUsedCount] = useState(0);
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [finalScore, setFinalScore] = useState<ScoreEntry | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const exercise = exercises.find(e => e.faultId === selectedExercise);
   const currentStep = exercise?.steps[currentStepIdx];
+  const scores = loadScores();
+
+  // Timer
+  useEffect(() => {
+    if (selectedExercise && !exerciseComplete) {
+      timerRef.current = setInterval(() => {
+        setElapsedTime(Math.floor((Date.now() - exerciseStartTime) / 1000));
+      }, 1000);
+    }
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [selectedExercise, exerciseComplete, exerciseStartTime]);
 
   const startExercise = (faultId: string) => {
+    const now = Date.now();
     setSelectedExercise(faultId);
     setCompletedSteps(new Set());
     setCurrentStepIdx(0);
     setStepResult(null);
     setShowHint(false);
     setExerciseComplete(false);
+    setExerciseStartTime(now);
+    setStepStartTime(now);
+    setTotalScore(0);
+    setStepScores([]);
+    setHintsUsedCount(0);
+    setElapsedTime(0);
+    setFinalScore(null);
+    setShowLeaderboard(false);
     onActivateFault(faultId);
   };
 
@@ -133,26 +190,64 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
 
   const completeStep = () => {
     if (!currentStep || !exercise) return;
+    
+    // Calculate step score
+    const stepTime = Math.floor((Date.now() - stepStartTime) / 1000);
+    let stepScore = BASE_POINTS_PER_STEP;
+    if (currentStep.isCritical) stepScore += CRITICAL_BONUS;
+    // Time bonus: faster = more points
+    if (stepTime < TIME_BONUS_THRESHOLD) {
+      stepScore += Math.floor(TIME_BONUS_MAX * (1 - stepTime / TIME_BONUS_THRESHOLD));
+    }
+    
     const newCompleted = new Set(completedSteps);
     newCompleted.add(currentStep.id);
     setCompletedSteps(newCompleted);
+    setStepScores(prev => [...prev, stepScore]);
+    setTotalScore(prev => prev + stepScore);
 
     if (currentStepIdx + 1 < exercise.steps.length) {
       setCurrentStepIdx(currentStepIdx + 1);
       setStepResult(null);
       setShowHint(false);
+      setStepStartTime(Date.now());
     } else {
       setExerciseComplete(true);
+      if (timerRef.current) clearInterval(timerRef.current);
+      const finalTime = Math.floor((Date.now() - exerciseStartTime) / 1000);
+      setElapsedTime(finalTime);
+      const maxScore = exercise.steps.length * BASE_POINTS_PER_STEP + 
+        exercise.steps.filter(s => s.isCritical).length * CRITICAL_BONUS +
+        exercise.steps.length * TIME_BONUS_MAX;
+      const entry: ScoreEntry = {
+        faultId: exercise.faultId,
+        title: exercise.title,
+        score: totalScore + stepScore,
+        maxScore,
+        timeSeconds: finalTime,
+        hintsUsed: hintsUsedCount,
+        date: new Date().toLocaleDateString('tr-TR'),
+      };
+      setFinalScore(entry);
+      const updated = [entry, ...scores];
+      saveScores(updated);
     }
   };
 
   const resetExercise = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
     setSelectedExercise(null);
     setCompletedSteps(new Set());
     setCurrentStepIdx(0);
     setStepResult(null);
     setShowHint(false);
     setExerciseComplete(false);
+    setTotalScore(0);
+    setStepScores([]);
+    setHintsUsedCount(0);
+    setElapsedTime(0);
+    setFinalScore(null);
+    setShowLeaderboard(false);
     onActivateFault(null);
   };
 
@@ -161,6 +256,27 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
     if (result.value >= 99999) return 'OL (Sonsuz)';
     return `${result.value.toFixed(1)} ${result.unit}`;
   };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const getGrade = (score: number, maxScore: number) => {
+    const pct = score / maxScore;
+    if (pct >= 0.9) return { grade: 'A+', color: 'text-primary', bg: 'bg-primary/10' };
+    if (pct >= 0.8) return { grade: 'A', color: 'text-primary', bg: 'bg-primary/10' };
+    if (pct >= 0.7) return { grade: 'B', color: 'text-accent', bg: 'bg-accent/10' };
+    if (pct >= 0.5) return { grade: 'C', color: 'text-muted-foreground', bg: 'bg-secondary' };
+    return { grade: 'D', color: 'text-destructive', bg: 'bg-destructive/10' };
+  };
+
+  // Best scores per exercise
+  const bestScores = exercises.map(ex => {
+    const exScores = scores.filter(s => s.faultId === ex.faultId);
+    return exScores.sort((a, b) => b.score - a.score)[0] || null;
+  });
 
   return (
     <div className="relative">
@@ -193,6 +309,29 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
                 <span className="text-xs font-mono font-bold text-foreground">TEŞHİS ALIŞTIRMASI</span>
               </div>
               <div className="flex items-center gap-1">
+                {/* Timer during exercise */}
+                {selectedExercise && !exerciseComplete && (
+                  <div className="flex items-center gap-1 px-2 py-1 rounded bg-secondary text-[10px] font-mono text-foreground">
+                    <Clock className="w-3 h-3" />
+                    {formatTime(elapsedTime)}
+                  </div>
+                )}
+                {/* Score during exercise */}
+                {selectedExercise && !exerciseComplete && (
+                  <div className="flex items-center gap-1 px-2 py-1 rounded bg-primary/10 text-[10px] font-mono text-primary font-bold">
+                    <Star className="w-3 h-3" />
+                    {totalScore}
+                  </div>
+                )}
+                {!selectedExercise && (
+                  <button
+                    onClick={() => setShowLeaderboard(!showLeaderboard)}
+                    className={`flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono transition-colors ${showLeaderboard ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+                  >
+                    <Trophy className="w-3 h-3" />
+                    SKORLAR
+                  </button>
+                )}
                 {selectedExercise && (
                   <button onClick={resetExercise} className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono bg-secondary text-muted-foreground hover:text-foreground">
                     <RotateCcw className="w-3 h-3" />
@@ -205,43 +344,130 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
               </div>
             </div>
 
-            {!selectedExercise ? (
+            {showLeaderboard && !selectedExercise ? (
+              /* Leaderboard */
+              <div className="p-3">
+                <div className="flex items-center gap-2 mb-3">
+                  <Trophy className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-mono font-bold text-foreground">LİDERLİK TABLOSU</span>
+                </div>
+                {scores.length === 0 ? (
+                  <div className="p-4 text-center text-[10px] font-mono text-muted-foreground">
+                    Henüz skor yok. Bir alıştırma tamamlayın!
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {scores.slice(0, 15).map((s, i) => {
+                      const g = getGrade(s.score, s.maxScore);
+                      return (
+                        <div key={i} className="flex items-center gap-2 px-2 py-1.5 rounded bg-secondary/30 border border-border/50">
+                          <span className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-mono font-bold ${g.bg} ${g.color}`}>
+                            {g.grade}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-[10px] font-mono font-bold text-foreground truncate">{s.title}</div>
+                            <div className="text-[8px] font-mono text-muted-foreground">{s.date}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-[10px] font-mono font-bold text-primary">{s.score}</div>
+                            <div className="text-[8px] font-mono text-muted-foreground">{formatTime(s.timeSeconds)}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : !selectedExercise ? (
               /* Exercise list */
               <div className="p-2 space-y-1.5">
                 <div className="px-2 py-1 text-[9px] font-mono text-muted-foreground">
-                  Bir arıza senaryosu seçin. Adım adım ölçüm yaparak arızayı teşhis edin.
+                  Bir arıza senaryosu seçin. Hızlı ve doğru teşhis yaparak yüksek puan alın!
                 </div>
-                {exercises.map(ex => (
-                  <button
-                    key={ex.faultId}
-                    onClick={() => startExercise(ex.faultId)}
-                    className="w-full text-left px-3 py-2.5 rounded border border-border hover:border-primary/30 hover:bg-secondary/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-2">
-                      <ChevronRight className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-[11px] font-mono font-bold text-foreground">{ex.title}</span>
-                    </div>
-                    <p className="text-[9px] text-muted-foreground mt-1 ml-5.5">{ex.description}</p>
-                    <div className="text-[8px] text-muted-foreground mt-1 ml-5.5">{ex.steps.length} adım</div>
-                  </button>
-                ))}
+                {exercises.map((ex, ei) => {
+                  const best = bestScores[ei];
+                  const g = best ? getGrade(best.score, best.maxScore) : null;
+                  return (
+                    <button
+                      key={ex.faultId}
+                      onClick={() => startExercise(ex.faultId)}
+                      className="w-full text-left px-3 py-2.5 rounded border border-border hover:border-primary/30 hover:bg-secondary/30 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <ChevronRight className="w-3.5 h-3.5 text-primary" />
+                        <span className="text-[11px] font-mono font-bold text-foreground flex-1">{ex.title}</span>
+                        {g && (
+                          <span className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold ${g.bg} ${g.color}`}>
+                            {g.grade} · {best!.score}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[9px] text-muted-foreground mt-1 ml-5.5">{ex.description}</p>
+                      <div className="text-[8px] text-muted-foreground mt-1 ml-5.5">
+                        {ex.steps.length} adım · {ex.steps.filter(s => s.isCritical).length} kritik ölçüm
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            ) : exerciseComplete ? (
-              /* Completion screen */
-              <div className="p-6 text-center">
+            ) : exerciseComplete && finalScore ? (
+              /* Completion screen with score */
+              <div className="p-4 text-center">
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 200, damping: 15 }}
                 >
-                  <Award className="w-16 h-16 text-primary mx-auto mb-3" />
+                  <Award className="w-14 h-14 text-primary mx-auto mb-2" />
                 </motion.div>
-                <h3 className="text-sm font-bold text-foreground mb-2">TEŞHİS TAMAMLANDI!</h3>
-                <p className="text-xs text-muted-foreground mb-4">
-                  {exercise?.title} — Tüm adımları başarıyla tamamladınız.
-                </p>
+                <h3 className="text-sm font-bold text-foreground mb-1">TEŞHİS TAMAMLANDI!</h3>
+                <p className="text-[10px] text-muted-foreground mb-3">{exercise?.title}</p>
+
+                {/* Score card */}
+                <div className="p-3 rounded-lg bg-secondary/50 border border-border mb-3">
+                  <div className="flex items-center justify-center gap-3 mb-2">
+                    {(() => {
+                      const g = getGrade(finalScore.score, finalScore.maxScore);
+                      return (
+                        <span className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg font-mono font-bold ${g.bg} ${g.color}`}>
+                          {g.grade}
+                        </span>
+                      );
+                    })()}
+                    <div>
+                      <div className="text-2xl font-mono font-bold text-primary tabular-nums">{finalScore.score}</div>
+                      <div className="text-[8px] font-mono text-muted-foreground">/ {finalScore.maxScore} puan</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[9px] font-mono">
+                    <div className="p-1.5 rounded bg-background/50">
+                      <Clock className="w-3 h-3 text-muted-foreground mx-auto mb-0.5" />
+                      <div className="text-foreground font-bold">{formatTime(finalScore.timeSeconds)}</div>
+                      <div className="text-muted-foreground">Süre</div>
+                    </div>
+                    <div className="p-1.5 rounded bg-background/50">
+                      <Star className="w-3 h-3 text-muted-foreground mx-auto mb-0.5" />
+                      <div className="text-foreground font-bold">{Math.round(finalScore.score / finalScore.maxScore * 100)}%</div>
+                      <div className="text-muted-foreground">Başarı</div>
+                    </div>
+                  </div>
+                  {/* Per-step scores */}
+                  <div className="mt-2 space-y-0.5">
+                    {exercise?.steps.map((step, i) => (
+                      <div key={step.id} className="flex items-center gap-2 text-[8px] font-mono text-muted-foreground">
+                        <CheckCircle2 className="w-3 h-3 text-primary" />
+                        <span className="flex-1 truncate">Adım {i + 1}{step.isCritical ? ' ★' : ''}</span>
+                        <span className="text-primary font-bold">+{stepScores[i] || 0}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="flex gap-2 justify-center">
-                  <button onClick={resetExercise} className="px-4 py-2 rounded bg-secondary text-foreground text-xs font-mono hover:bg-secondary/80">
+                  <button onClick={() => startExercise(finalScore.faultId)} className="px-3 py-1.5 rounded bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90">
+                    TEKRARLA
+                  </button>
+                  <button onClick={resetExercise} className="px-3 py-1.5 rounded bg-secondary text-foreground text-xs font-mono hover:bg-secondary/80">
                     YENİ ALIŞTIRMA
                   </button>
                 </div>
@@ -254,7 +480,7 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
                   {exercise.steps.map((step, i) => (
                     <div key={step.id} className="flex items-center gap-1">
                       {completedSteps.has(step.id) ? (
-                        <CheckCircle2 className="w-4 h-4 text-green-500" />
+                        <CheckCircle2 className="w-4 h-4 text-primary" />
                       ) : i === currentStepIdx ? (
                         <motion.div
                           className="w-4 h-4 rounded-full border-2 border-primary bg-primary/20"
@@ -265,7 +491,7 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
                         <Circle className="w-4 h-4 text-muted-foreground/30" />
                       )}
                       {i < exercise.steps.length - 1 && (
-                        <div className={`w-6 h-0.5 rounded ${completedSteps.has(step.id) ? 'bg-green-500' : 'bg-muted'}`} />
+                        <div className={`w-6 h-0.5 rounded ${completedSteps.has(step.id) ? 'bg-primary' : 'bg-muted'}`} />
                       )}
                     </div>
                   ))}
@@ -278,7 +504,7 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
                 <div className="p-2.5 rounded bg-secondary/50 border border-border mb-3">
                   <div className="text-[9px] font-mono text-muted-foreground mb-1">
                     ADIM {currentStepIdx + 1}
-                    {currentStep.isCritical && <span className="ml-2 text-destructive">★ KRİTİK ÖLÇÜM</span>}
+                    {currentStep.isCritical && <span className="ml-2 text-destructive">★ KRİTİK ÖLÇÜM (+{CRITICAL_BONUS} bonus)</span>}
                   </div>
                   <p className="text-xs font-medium text-foreground">{currentStep.instruction}</p>
                   <div className="flex items-center gap-2 mt-2 text-[9px] font-mono text-muted-foreground">
@@ -293,9 +519,9 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
 
                 {/* Expected values */}
                 <div className="grid grid-cols-2 gap-2 mb-3">
-                  <div className="p-2 rounded bg-green-500/5 border border-green-500/20">
-                    <div className="text-[8px] font-mono text-green-600 mb-0.5">NORMAL DEĞER</div>
-                    <div className="text-[10px] font-mono font-bold text-green-600">{currentStep.expectedNormal}</div>
+                  <div className="p-2 rounded bg-primary/5 border border-primary/20">
+                    <div className="text-[8px] font-mono text-primary mb-0.5">NORMAL DEĞER</div>
+                    <div className="text-[10px] font-mono font-bold text-primary">{currentStep.expectedNormal}</div>
                   </div>
                   <div className="p-2 rounded bg-destructive/5 border border-destructive/20">
                     <div className="text-[8px] font-mono text-destructive mb-0.5">ARIZALI DEĞER</div>
