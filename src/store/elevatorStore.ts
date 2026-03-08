@@ -604,4 +604,15 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     
     set(s => ({ multimeter: { ...s.multimeter, reading } }));
   },
+  setDriveFreq: (freq: number) => {
+    const clamped = Math.max(0, Math.min(50, freq));
+    set(s => ({
+      ioSignals: s.ioSignals.map(sig => {
+        if (sig.id === 'ao-drive-freq') return { ...sig, value: clamped };
+        if (sig.id === 'ao-drive-voltage') return { ...sig, value: clamped * 7.6 }; // V/Hz ratio
+        if (sig.id === 'ai-speed') return { ...sig, value: clamped * 0.032 }; // speed proportional
+        return sig;
+      }),
+    }));
+  },
 }));
