@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { faultScenarios } from '@/data/elevatorComponents';
 import { soundEngine } from '@/lib/soundEngine';
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useState } from 'react';
 
 export interface WireRoute {
   id: string;
@@ -581,6 +581,40 @@ const SpeedCtrlSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
   const isRunning = live.isMoving;
   const freq = live.driveFreq;
   const speedPercent = (freq / 50) * 100;
+  const { setDriveFreq } = useElevatorStore();
+  const knobRef = useRef<SVGCircleElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const knobCx = x + 40;
+  const knobCy = y + 74;
+  const knobAngle = (freq / 50) * 270 - 135; // -135 to +135 degrees
+
+  const handleKnobDrag = useCallback((e: React.MouseEvent | React.PointerEvent) => {
+    if (!isDragging) return;
+    const svg = (e.target as SVGElement).ownerSVGElement;
+    if (!svg) return;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const svgPt = pt.matrixTransform(svg.getScreenCTM()?.inverse());
+    const dx = svgPt.x - knobCx;
+    const dy = svgPt.y - knobCy;
+    let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90; // 0 = top
+    if (angle < -180) angle += 360;
+    if (angle > 180) angle -= 360;
+    // Map -135..+135 to 0..50 Hz
+    const clamped = Math.max(-135, Math.min(135, angle));
+    const newFreq = ((clamped + 135) / 270) * 50;
+    setDriveFreq(newFreq);
+  }, [isDragging, knobCx, knobCy, setDriveFreq]);
+
+  const handleUp = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDriveFreq(Math.min(50, freq + 5));
+  };
+  const handleDown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDriveFreq(Math.max(0, freq - 5));
+  };
 
   return (
     <g>
@@ -596,29 +630,51 @@ const SpeedCtrlSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       <rect x={x + 14} y={y + 42} width={w - 28} height={8} rx={2} fill="hsl(200 5% 10%)" />
       <motion.rect x={x + 14} y={y + 42} height={8} rx={2}
         animate={{ width: Math.max(0, (w - 28) * speedPercent / 100) }}
-        fill={isRunning ? 'hsl(142 70% 45%)' : 'hsl(200 30% 30%)'} />
+        fill={freq > 0 ? 'hsl(142 70% 45%)' : 'hsl(200 30% 30%)'} />
       <text x={x + w - 16} y={y + 49} textAnchor="end" fill="hsl(142 70% 55%)" fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold">{freq.toFixed(1)}Hz</text>
-      {/* Potentiometer knob */}
-      <circle cx={x + 40} cy={y + 74} r={14} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 35%)" strokeWidth={1} />
-      <circle cx={x + 40} cy={y + 74} r={10} fill="url(#screw-grad)" />
-      <motion.line x1={x + 40} y1={y + 65} x2={x + 40} y2={y + 74}
-        stroke="hsl(0 0% 20%)" strokeWidth={1.5}
-        animate={{ rotate: isRunning ? speedPercent * 2.7 : 0 }}
-        style={{ transformOrigin: `${x + 40}px ${y + 74}px` }} />
-      <text x={x + 40} y={y + 95} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="4.5" fontFamily="JetBrains Mono">REF</text>
-      {/* UP/DOWN buttons */}
-      {['▲', '▼'].map((label, i) => (
-        <g key={label}>
-          <rect x={x + 75 + i * 30} y={y + 64} width={24} height={14} rx={2} fill="hsl(200 5% 16%)" stroke="hsl(200 5% 30%)" strokeWidth={0.5} />
-          <text x={x + 87 + i * 30} y={y + 74} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="8">{label}</text>
-        </g>
-      ))}
+      {/* Interactive Potentiometer knob */}
+      <circle cx={knobCx} cy={knobCy} r={14} fill="hsl(200 5% 12%)" stroke={isDragging ? 'hsl(48 80% 50%)' : 'hsl(200 5% 35%)'} strokeWidth={isDragging ? 1.5 : 1} />
+      {/* Tick marks around knob */}
+      {Array.from({ length: 11 }).map((_, i) => {
+        const tickAngle = (-135 + i * 27) * (Math.PI / 180);
+        const inner = 15;
+        const outer = 18;
+        return (
+          <line key={i}
+            x1={knobCx + Math.sin(tickAngle) * inner} y1={knobCy - Math.cos(tickAngle) * inner}
+            x2={knobCx + Math.sin(tickAngle) * outer} y2={knobCy - Math.cos(tickAngle) * outer}
+            stroke="hsl(200 5% 40%)" strokeWidth={i % 5 === 0 ? 1 : 0.5} />
+        );
+      })}
+      <circle ref={knobRef} cx={knobCx} cy={knobCy} r={10} fill="url(#screw-grad)"
+        style={{ cursor: 'grab' }}
+        onPointerDown={(e) => { setIsDragging(true); (e.target as SVGElement).setPointerCapture(e.pointerId); }}
+        onPointerMove={handleKnobDrag}
+        onPointerUp={(e) => { setIsDragging(false); (e.target as SVGElement).releasePointerCapture(e.pointerId); }}
+      />
+      <line
+        x1={knobCx + Math.sin(knobAngle * Math.PI / 180) * 2}
+        y1={knobCy - Math.cos(knobAngle * Math.PI / 180) * 2}
+        x2={knobCx + Math.sin(knobAngle * Math.PI / 180) * 9}
+        y2={knobCy - Math.cos(knobAngle * Math.PI / 180) * 9}
+        stroke="hsl(0 70% 50%)" strokeWidth={1.5} strokeLinecap="round"
+        pointerEvents="none" />
+      <text x={knobCx} y={y + 95} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="4.5" fontFamily="JetBrains Mono">REF</text>
+      {/* UP/DOWN buttons — interactive */}
+      <g onClick={handleUp} style={{ cursor: 'pointer' }}>
+        <rect x={x + 75} y={y + 64} width={24} height={14} rx={2} fill="hsl(200 5% 16%)" stroke="hsl(200 5% 30%)" strokeWidth={0.5} />
+        <text x={x + 87} y={y + 74} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="8">▲</text>
+      </g>
+      <g onClick={handleDown} style={{ cursor: 'pointer' }}>
+        <rect x={x + 105} y={y + 64} width={24} height={14} rx={2} fill="hsl(200 5% 16%)" stroke="hsl(200 5% 30%)" strokeWidth={0.5} />
+        <text x={x + 117} y={y + 74} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="8">▼</text>
+      </g>
       {/* Status LEDs */}
       {['RUN', 'REF', 'FLT'].map((l, i) => (
         <g key={l}>
           <motion.circle cx={x + 20 + i * 22} cy={y + h - 14} r={3}
-            fill={l === 'RUN' && isRunning ? 'hsl(142 80% 50%)' : l === 'FLT' && live.hasFault ? 'hsl(0 80% 55%)' : l === 'REF' && isRunning ? 'hsl(50 80% 50%)' : 'hsl(200 5% 15%)'}
-            animate={(l === 'RUN' && isRunning) || (l === 'FLT' && live.hasFault) ? { opacity: [1, 0.2, 1] } : {}}
+            fill={l === 'RUN' && freq > 0 ? 'hsl(142 80% 50%)' : l === 'FLT' && live.hasFault ? 'hsl(0 80% 55%)' : l === 'REF' && freq > 0 ? 'hsl(50 80% 50%)' : 'hsl(200 5% 15%)'}
+            animate={(l === 'RUN' && freq > 0) || (l === 'FLT' && live.hasFault) ? { opacity: [1, 0.2, 1] } : {}}
             transition={{ duration: 0.6, repeat: Infinity }}
           />
           <text x={x + 20 + i * 22} y={y + h - 6} textAnchor="middle" fill="hsl(0 0% 45%)" fontSize="4" fontFamily="JetBrains Mono">{l}</text>
