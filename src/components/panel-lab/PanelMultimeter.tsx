@@ -213,6 +213,13 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
     if (!probeA || !probeB) return;
     const result = getMeasurement(mode, probeA, probeB, activeFaultId);
     setReading(result);
+    // Play measurement sound
+    if (mode === 'continuity') {
+      if (result.value === 1) soundEngine.multimeterBeep();
+      else soundEngine.multimeterOpen();
+    } else {
+      soundEngine.measurementDone();
+    }
     // Add to history
     const entry: HistoryEntry = {
       id: historyCounter,
