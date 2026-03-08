@@ -334,8 +334,8 @@ const HydraulicAssembly = () => {
           <meshStandardMaterial color="#fbbf24" transparent opacity={0.6} metalness={0.3} roughness={0.1} />
         </mesh>
         {/* Pressure gauge */}
-        <mesh position={[0.2, 0.45, 0.31]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.03, 16]} rotation={[Math.PI / 2, 0, 0]} />
+        <mesh position={[0.2, 0.45, 0.31]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.08, 0.08, 0.03, 16]} />
           <meshStandardMaterial color="#f8fafc" metalness={0.4} roughness={0.3} />
         </mesh>
       </group>
