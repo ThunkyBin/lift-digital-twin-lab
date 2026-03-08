@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, RotateCcw, ChevronRight, Zap, Cable, GripVertical, ArrowRight, Trophy, BookOpen, AlertTriangle, HelpCircle } from 'lucide-react';

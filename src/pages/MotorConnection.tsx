@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, CheckCircle2, XCircle, RotateCcw, ChevronRight, HelpCircle, Gauge, Thermometer, Cable, ArrowRight } from 'lucide-react';

@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { faultScenarios } from '@/data/faultScenarios';
 import { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
 import { useState, useMemo } from 'react';

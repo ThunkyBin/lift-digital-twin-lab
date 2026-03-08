@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { elevatorComponents, categoryLabels, type ElevatorComponent, type ComponentCategory } from '@/data/elevatorComponents';
 import { useState, useMemo } from 'react';
 import { Search, BookOpen, Zap, Shield, Cog, MonitorSmartphone, DoorOpen, Box, ChevronRight, AlertTriangle, Wrench, Info, X } from 'lucide-react';

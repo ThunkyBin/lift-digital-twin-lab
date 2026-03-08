@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, RotateCcw, CheckCircle2, AlertTriangle, HelpCircle, ArrowRight, ArrowDown } from 'lucide-react';
