@@ -912,7 +912,7 @@ const renderItem = (item: PanelItem, live: LiveState) => {
   }
 };
 
-const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect }: Props) => {
+const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect, customItems, customWires }: Props) => {
   const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
   const prevContactorStates = useRef<Record<string, boolean>>({});
 
@@ -938,9 +938,12 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
     faultName: activeFault?.name || '',
   };
 
-  const interactiveItems = panelItems.filter(i => i.type !== 'din-rail' && i.type !== 'cable-channel');
-  const dinRails = panelItems.filter(i => i.type === 'din-rail');
-  const cableChannels = panelItems.filter(i => i.type === 'cable-channel');
+  const activeItems = customItems || panelItems;
+  const activeWires = customWires || wireRoutes;
+
+  const interactiveItems = activeItems.filter(i => i.type !== 'din-rail' && i.type !== 'cable-channel');
+  const dinRails = activeItems.filter(i => i.type === 'din-rail');
+  const cableChannels = activeItems.filter(i => i.type === 'cable-channel');
 
   return (
     <svg viewBox="0 0 720 910" className="w-full h-full" style={{ minHeight: 550 }}>
