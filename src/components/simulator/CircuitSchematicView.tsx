@@ -8,6 +8,8 @@ import SchematicDetailPanel from './schematics/SchematicDetailPanel';
 import FaultPathOverlay from './schematics/FaultPathOverlay';
 import SchematicMultimeter from './schematics/SchematicMultimeter';
 import SchematicTooltip from './schematics/SchematicTooltip';
+import WireDetailPanel from './schematics/WireDetailPanel';
+import SchematicPrintExport from './schematics/SchematicPrintExport';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 
@@ -22,15 +24,24 @@ const CircuitSchematicView = () => {
     'freight': FreightSchematic,
   };
 
+  const titleMap: Record<string, string> = {
+    'mrl-gearless': 'MRL Dişlisiz — VVVF Sürücü Devresi',
+    'machine-room-geared': 'Dişlili Asansör Devresi',
+    'hydraulic': 'Hidrolik Asansör Devresi',
+    'freight': 'Yük Asansörü Devresi',
+  };
+
   const SchematicComponent = schematicMap[elevatorType] || MRLSchematic;
 
   // Zoom & Pan state
   const [scale, setScale] = useState(1);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
+  const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const panStart = useRef({ x: 0, y: 0 });
   const translateStart = useRef({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const schematicRef = useRef<HTMLDivElement>(null);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
@@ -91,7 +102,7 @@ const CircuitSchematicView = () => {
         </div>
       )}
 
-      {/* Zoom controls */}
+      {/* Zoom controls + Print/Export */}
       <div className="absolute top-2 right-2 z-30 flex flex-col gap-1">
         <button
           onClick={() => setScale(prev => Math.min(4, prev + 0.2))}
@@ -114,10 +125,14 @@ const CircuitSchematicView = () => {
         <div className="text-[9px] font-mono text-muted-foreground text-center mt-0.5 bg-card/80 rounded px-1 py-0.5">
           {Math.round(scale * 100)}%
         </div>
+        <div className="mt-1">
+          <SchematicPrintExport containerRef={schematicRef} title={titleMap[elevatorType] || 'Asansör Şematik Devresi'} />
+        </div>
       </div>
 
       {/* Zoomable/pannable schematic */}
       <div
+        ref={schematicRef}
         className="w-full h-full p-4"
         style={{
           transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
@@ -125,8 +140,11 @@ const CircuitSchematicView = () => {
           transition: isPanning ? 'none' : 'transform 0.1s ease-out',
         }}
       >
-        <SchematicComponent />
+        <SchematicComponent onWireClick={setSelectedWireId} />
       </div>
+
+      {/* Wire detail panel */}
+      <WireDetailPanel wireId={selectedWireId} onClose={() => setSelectedWireId(null)} />
 
       {/* Component detail panel */}
       <SchematicDetailPanel
@@ -145,7 +163,7 @@ const CircuitSchematicView = () => {
 
       {/* Help text */}
       <div className="absolute bottom-3 right-3 text-[9px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border z-20">
-        Scroll: Yakınlaştır • Alt+Sürükle: Kaydır • Tıkla: Detay
+        Scroll: Yakınlaştır • Alt+Sürükle: Kaydır • Tıkla: Detay • Kabloya tıkla: Kablo bilgisi
       </div>
     </div>
   );
