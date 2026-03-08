@@ -3,6 +3,7 @@ import { Printer, FileText, Download } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 
 const ReferenceCards = () => {
+  const { t } = useI18n();
   const handlePrint = () => window.print();
 
   return (
