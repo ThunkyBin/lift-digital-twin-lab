@@ -36,6 +36,7 @@ const PanelLab = () => {
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [showParamScreen, setShowParamScreen] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
+  const [activePanelFaultId, setActivePanelFaultId] = useState<string | null>(null);
 
   // Zoom & Pan state
   const [zoom, setZoom] = useState(1);
