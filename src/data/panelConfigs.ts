@@ -16,6 +16,8 @@ const makeInfrastructure = (): PanelItem[] => [
   { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
   { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 496, w: 620, h: 8 },
   { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 732, w: 620, h: 8 },
+  // PE Ground Bar
+  { id: 'pe-bar', label: 'Topraklama Barası', labelEn: 'PE Ground Bar', type: 'pe-bar', x: 50, y: 895, w: 620, h: 22 },
 ];
 
 // Build controller board item from spec
@@ -94,6 +96,8 @@ const mrlPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Koruma elemanları
   { id: 'd1', label: 'Fren Diyot', labelEn: 'D1 - Brake Diode', type: 'diode-block', x: 430, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Kontaktör Varistör', labelEn: 'D2 - Varistor', type: 'diode-block', x: 465, y: 440, w: 28, h: 30 },
+  // Motor thermistor protection
+  { id: 'ptc1', label: 'Termistör Koruma', labelEn: 'PTC1 - Thermistor Relay', type: 'thermistor-relay', x: 510, y: 440, w: 45, h: 80, rating: 'LT3SA00M' },
   // Control — dynamic board
   makeControllerItem(boardId),
   // KBK/XK Expansion cards
@@ -109,6 +113,9 @@ const mrlPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Safety & rescue
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 580, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
   { id: 'ard', label: 'Kurtarıcı (ARD)', labelEn: 'ARD - Rescue', type: 'plc', x: 635, y: 510, w: 50, h: 85, componentId: 'rescue-device', status: 'on', rating: '24V/7Ah' },
+  // Auxiliary relays (ara röleler)
+  { id: 'kr1', label: 'Ara Röle 1 (Fren)', labelEn: 'KR1 - Aux Relay Brake', type: 'relay', x: 580, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr2', label: 'Ara Röle 2 (Kapı)', labelEn: 'KR2 - Aux Relay Door', type: 'relay', x: 625, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
   // Terminal bars with real numbering
   { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 310, h: 45,
     terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1', '2001', '2000', '810', '840'],
@@ -122,7 +129,10 @@ const mrlPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'speed-ctrl', label: 'Hız Kontrol Paneli', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 740, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz / 0-1.6m/s' },
   { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 230, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
   { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
-  { id: 'io-exp', label: 'Seviye Kartı', labelEn: 'Leveling Card', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Seviye' },
+  // Encoder card
+  { id: 'enc1', label: 'Encoder Kartı', labelEn: 'ENC1 - Encoder Interface', type: 'encoder-card', x: 560, y: 740, w: 100, h: 80, rating: 'SinCos 1Vpp' },
+  // UPS
+  { id: 'ups1', label: 'Kesintisiz Güç', labelEn: 'UPS - Backup Power', type: 'ups', x: 560, y: 830, w: 100, h: 85, rating: '24V DC / 7Ah' },
   // Infrastructure
   ...makeInfrastructure(),
 ];
@@ -142,6 +152,11 @@ const mrlWireRoutes: WireRoute[] = [
   { id: 'w-plc-vfd', from: 'plc1', to: 'vfd', signal: 'Hız Referansı', signalEn: 'Speed Reference', description: 'PLC\'den sürücüye hız referansı.', color: 'hsl(var(--accent))', type: 'signal', voltage: '0-10V Analog', points: [[190, 530], [680, 530], [680, 400], [650, 400]] },
   { id: 'w-plc-tb1', from: 'plc1', to: 'tb1', signal: 'Saha Sinyalleri', signalEn: 'Field I/O', description: 'Saha giriş/çıkış sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 560], [60, 560], [60, 680]] },
   { id: 'w-f6-km4', from: 'f6', to: 'km4', signal: 'Fren Besleme', signalEn: 'Brake Power', description: 'Fren kontaktörü besleme.', color: 'hsl(var(--copper))', type: 'control', voltage: '230V AC', points: [[590, 220], [590, 260], [690, 260], [690, 380], [400, 380]] },
+  // New component wires
+  { id: 'w-vfd-enc', from: 'vfd', to: 'enc1', signal: 'Encoder Sinyali', signalEn: 'Encoder Signal', description: 'VVVF sürücüden encoder kartına A/B/Z sinyal hattı.', color: 'hsl(var(--accent))', type: 'signal', voltage: '5V HTL', points: [[600, 460], [600, 700], [610, 700], [610, 740]] },
+  { id: 'w-ptc-plc', from: 'ptc1', to: 'plc1', signal: 'PTC Koruma', signalEn: 'Thermistor Protection', description: 'Motor termistör koruma rölesi → PLC arıza girişi.', color: 'hsl(var(--safety-yellow))', type: 'safety', voltage: '24V DC', points: [[530, 520], [530, 550], [190, 550]] },
+  { id: 'w-ups-tr1', from: 'ups1', to: 'tr1', signal: 'UPS Besleme', signalEn: 'UPS Power', description: 'Kesintisiz güç kaynağından trafo beslemesi.', color: 'hsl(var(--copper))', type: 'power', voltage: '24V DC', points: [[610, 830], [610, 700], [690, 700], [690, 220], [550, 220]] },
+  { id: 'w-pe-tb1', from: 'pe-bar', to: 'tb1', signal: 'PE Toprak', signalEn: 'PE Ground', description: 'Topraklama barası bağlantısı.', color: 'hsl(90 60% 45%)', type: 'safety', voltage: 'PE', points: [[360, 895], [360, 705]] },
 ];
 
 // ═══════════════════════════════════════
@@ -169,6 +184,8 @@ const gearedPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Koruma elemanları
   { id: 'd1', label: 'Fren Diyot', labelEn: 'D1 - Brake Diode', type: 'diode-block', x: 430, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Kontaktör Varistör', labelEn: 'D2 - Varistor', type: 'diode-block', x: 465, y: 440, w: 28, h: 30 },
+  // Motor thermistor protection
+  { id: 'ptc1', label: 'Termistör Koruma', labelEn: 'PTC1 - Thermistor Relay', type: 'thermistor-relay', x: 510, y: 440, w: 45, h: 80, rating: 'LT3SA00M' },
   // Control — dynamic board
   makeControllerItem(boardId),
   // KBK/XK Expansion cards
@@ -184,6 +201,10 @@ const gearedPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Emniyet & kurtarma
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 580, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
   { id: 'ard', label: 'Kurtarıcı (ARD)', labelEn: 'ARD - Rescue', type: 'plc', x: 635, y: 510, w: 50, h: 85, componentId: 'rescue-device', status: 'on', rating: '24V/7Ah' },
+  // Auxiliary relays
+  { id: 'kr1', label: 'Ara Röle 1 (Fren)', labelEn: 'KR1 - Aux Relay Brake', type: 'relay', x: 580, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr2', label: 'Ara Röle 2 (Kapı)', labelEn: 'KR2 - Aux Relay Door', type: 'relay', x: 625, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr3', label: 'Ara Röle 3 (Y-Δ)', labelEn: 'KR3 - Aux Star-Delta', type: 'relay', x: 535, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
   // Terminal baraları — gerçek numaralarla
   { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 310, h: 45,
     terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1', '2001', '2000', '810', '840'],
@@ -197,7 +218,10 @@ const gearedPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'speed-ctrl', label: 'Hız Kontrol Paneli', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 740, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz' },
   { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 230, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
   { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
-  { id: 'io-exp', label: 'Seviye Kartı', labelEn: 'Leveling Card', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Seviye' },
+  // Encoder card
+  { id: 'enc1', label: 'Encoder Kartı', labelEn: 'ENC1 - Encoder Interface', type: 'encoder-card', x: 560, y: 740, w: 100, h: 80, rating: 'HTL 24V' },
+  // UPS
+  { id: 'ups1', label: 'Kesintisiz Güç', labelEn: 'UPS - Backup Power', type: 'ups', x: 560, y: 830, w: 100, h: 85, rating: '24V DC / 7Ah' },
   // Infrastructure
   ...makeInfrastructure(),
 ];
@@ -232,6 +256,8 @@ const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Koruma elemanları
   { id: 'd1', label: 'Valf Diyot', labelEn: 'D1 - Valve Diode', type: 'diode-block', x: 445, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Pompa Varistör', labelEn: 'D2 - Pump Varistor', type: 'diode-block', x: 480, y: 440, w: 28, h: 30 },
+  // Motor thermistor protection
+  { id: 'ptc1', label: 'Termistör Koruma', labelEn: 'PTC1 - Thermistor Relay', type: 'thermistor-relay', x: 520, y: 440, w: 45, h: 80, rating: 'LT3SA00M' },
   // Control — dynamic board
   makeControllerItem(boardId),
   // KBK/XK expansion
@@ -246,6 +272,9 @@ const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 550, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
   { id: 'k4', label: 'Basınç Şalteri', labelEn: 'K4 - Pressure Switch', type: 'relay', x: 600, y: 515, w: 45, h: 75, rating: '0-250bar' },
   { id: 'k5', label: 'Yağ Sıcaklık Rölesi', labelEn: 'K5 - Oil Temp.', type: 'relay', x: 650, y: 515, w: 40, h: 75, rating: '60°C maks' },
+  // Auxiliary relays
+  { id: 'kr1', label: 'Ara Röle 1 (Pompa)', labelEn: 'KR1 - Aux Pump', type: 'relay', x: 550, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr2', label: 'Ara Röle 2 (Valf)', labelEn: 'KR2 - Aux Valve', type: 'relay', x: 595, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
   // Terminal bars with real numbering
   { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 310, h: 45,
     terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1'],
@@ -260,6 +289,8 @@ const hydraulicPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'door-card', label: 'Kapı Kartı', labelEn: 'Door Card', type: 'door-card', x: 240, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Kapı Motoru' },
   { id: 'io-exp', label: 'Valf Kartı', labelEn: 'Valve Control Card', type: 'plc', x: 400, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: 'Oransal Valf' },
   { id: 'mvlv', label: 'Manuel İniş Valfi', labelEn: 'Manual Lowering', type: 'plc', x: 520, y: 740, w: 100, h: 110, status: 'on', rating: 'Acil İniş' },
+  // UPS (hydraulic needs for valve control on power loss)
+  { id: 'ups1', label: 'Kesintisiz Güç', labelEn: 'UPS - Backup Power', type: 'ups', x: 70, y: 830, w: 100, h: 85, rating: '24V DC / 12Ah' },
   // Infrastructure
   ...makeInfrastructure(),
 ];
@@ -304,6 +335,8 @@ const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   // Koruma
   { id: 'd1', label: 'Fren Diyot 1', labelEn: 'D1 - Brake Diode 1', type: 'diode-block', x: 505, y: 440, w: 28, h: 30 },
   { id: 'd2', label: 'Fren Diyot 2', labelEn: 'D2 - Brake Diode 2', type: 'diode-block', x: 540, y: 440, w: 28, h: 30 },
+  // Motor thermistor protection
+  { id: 'ptc1', label: 'Termistör Koruma', labelEn: 'PTC1 - Thermistor Relay', type: 'thermistor-relay', x: 580, y: 440, w: 45, h: 80, rating: 'LT3SA00M' },
   // Control — dynamic board
   makeControllerItem(boardId),
   // KBK expansion
@@ -317,6 +350,10 @@ const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety', type: 'relay', x: 525, y: 515, w: 45, h: 75, rating: 'PNOZ X3' },
   { id: 'k7', label: 'Yük Hücresi Rölesi', labelEn: 'K7 - Load Cell', type: 'relay', x: 580, y: 515, w: 45, h: 75, rating: 'Aşırı Yük' },
   { id: 'k8', label: 'Işık Perdesi Rölesi', labelEn: 'K8 - Light Curtain', type: 'relay', x: 635, y: 515, w: 45, h: 75, rating: '24VDC' },
+  // Auxiliary relays
+  { id: 'kr1', label: 'Ara Röle 1 (Fren)', labelEn: 'KR1 - Aux Brake', type: 'relay', x: 525, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr2', label: 'Ara Röle 2 (Kapı)', labelEn: 'KR2 - Aux Door', type: 'relay', x: 570, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
+  { id: 'kr3', label: 'Ara Röle 3 (Yük)', labelEn: 'KR3 - Aux Load', type: 'relay', x: 615, y: 600, w: 40, h: 60, rating: 'Finder 55.32' },
   // Terminal bars
   { id: 'tb1', label: 'Klemens Barası (Güç)', labelEn: 'TB1 - Power Terminals', type: 'terminal', x: 50, y: 660, w: 330, h: 45,
     terminalNumbers: ['100', '1000', '100', '140', '135', '130', '120', '119', '118', '115', '113', '112', '111', '110', '2', '1', 'MP', '1F', 'T2', 'T1', '2001', '2000', '810', '840', 'LC'],
@@ -330,7 +367,10 @@ const freightPanelItems = (boardId: ControllerBoardId): PanelItem[] => [
   { id: 'speed-ctrl', label: 'Hız Kontrol', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 740, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz' },
   { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top', type: 'car-top', x: 230, y: 740, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
   { id: 'door-card', label: 'Kapı Motor Kontrol', labelEn: 'Door Motor Ctrl', type: 'door-card', x: 400, y: 740, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'Dikey Kayar' },
-  { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 740, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '32DI/16DO' },
+  // Encoder card
+  { id: 'enc1', label: 'Encoder Kartı', labelEn: 'ENC1 - Encoder Interface', type: 'encoder-card', x: 560, y: 740, w: 100, h: 80, rating: 'HTL 24V' },
+  // UPS
+  { id: 'ups1', label: 'Kesintisiz Güç', labelEn: 'UPS - Backup Power', type: 'ups', x: 560, y: 830, w: 100, h: 85, rating: '24V DC / 12Ah' },
   // Infrastructure
   ...makeInfrastructure(),
 ];

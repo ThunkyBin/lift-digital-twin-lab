@@ -41,7 +41,7 @@ export interface PanelItem {
   id: string;
   label: string;
   labelEn: string;
-  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card' | 'arkel-board' | 'kbk-card' | 'timer-relay' | 'diode-block';
+  type: 'contactor' | 'fuse' | 'breaker' | 'terminal' | 'relay' | 'plc' | 'drive' | 'transformer' | 'surge' | 'din-rail' | 'cable-channel' | 'speed-ctrl' | 'car-top' | 'door-card' | 'arkel-board' | 'kbk-card' | 'timer-relay' | 'diode-block' | 'pe-bar' | 'encoder-card' | 'ups' | 'thermistor-relay';
   x: number;
   y: number;
   w: number;
@@ -1263,6 +1263,164 @@ const DiodeBlockSVG = ({ item }: { item: PanelItem }) => {
   );
 };
 
+// === PE GROUND BAR — Copper PE busbar ===
+const PEBarSVG = ({ item }: { item: PanelItem }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const termCount = Math.max(6, Math.floor(w / 18));
+  return (
+    <g>
+      {/* Copper bar body */}
+      <rect x={x} y={y} width={w} height={h} rx={1.5} fill="hsl(38 70% 42%)" stroke="hsl(38 50% 55%)" strokeWidth={1} />
+      {/* Green-yellow stripe (PE identification) */}
+      <rect x={x} y={y} width={w} height={4} rx={1.5} fill="hsl(90 60% 40%)" />
+      {Array.from({ length: Math.floor(w / 12) }).map((_, i) => (
+        <rect key={i} x={x + 2 + i * 12} y={y} width={6} height={4} fill="hsl(48 80% 55%)" />
+      ))}
+      {/* Terminal screws */}
+      {Array.from({ length: termCount }).map((_, i) => {
+        const tx = x + 8 + i * ((w - 16) / (termCount - 1));
+        return (
+          <g key={i}>
+            <circle cx={tx} cy={y + h / 2 + 2} r={3.5} fill="url(#screw-grad)" stroke="hsl(38 40% 30%)" strokeWidth={0.5} />
+            <line x1={tx - 2} y1={y + h / 2 + 2} x2={tx + 2} y2={y + h / 2 + 2} stroke="hsl(0 0% 30%)" strokeWidth={0.8} />
+          </g>
+        );
+      })}
+      {/* Label */}
+      <text x={x + w / 2} y={y - 4} textAnchor="middle" fill="hsl(90 60% 50%)" fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold">PE</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 45%)" fontSize="4" fontFamily="JetBrains Mono">{item.label}</text>
+    </g>
+  );
+};
+
+// === ENCODER CARD — Incremental/Absolute encoder interface ===
+const EncoderCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const isActive = live.isMoving;
+  return (
+    <g>
+      {/* PCB board */}
+      <rect x={x} y={y} width={w} height={h} rx={2} fill="hsl(200 30% 18%)" stroke="hsl(200 25% 30%)" strokeWidth={0.8} />
+      {/* Brand label */}
+      <text x={x + 8} y={y + 12} fill="hsl(0 0% 85%)" fontSize="4.5" fontFamily="Arial" fontWeight="bold">ENCODER</text>
+      <text x={x + w - 8} y={y + 12} textAnchor="end" fill="hsl(200 60% 60%)" fontSize="3.5" fontFamily="JetBrains Mono">{item.rating || 'HTL 5V'}</text>
+      {/* Encoder disc symbol */}
+      <circle cx={x + w / 2} cy={y + 32} r={12} fill="none" stroke="hsl(200 30% 40%)" strokeWidth={0.6} />
+      <circle cx={x + w / 2} cy={y + 32} r={8} fill="none" stroke="hsl(200 30% 35%)" strokeWidth={0.5} strokeDasharray="2 2" />
+      <circle cx={x + w / 2} cy={y + 32} r={3} fill="hsl(200 20% 25%)" stroke="hsl(200 30% 45%)" strokeWidth={0.5} />
+      {/* Slot marks */}
+      {Array.from({ length: 12 }).map((_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        return <line key={i} x1={x + w / 2 + Math.cos(a) * 8.5} y1={y + 32 + Math.sin(a) * 8.5} x2={x + w / 2 + Math.cos(a) * 11.5} y2={y + 32 + Math.sin(a) * 11.5} stroke="hsl(200 30% 45%)" strokeWidth={0.5} />;
+      })}
+      {/* A/B/Z signal LEDs */}
+      {['A', 'B', 'Z'].map((ch, i) => (
+        <g key={ch}>
+          <motion.circle cx={x + 10 + i * 14} cy={y + h - 25} r={2.5}
+            fill={isActive ? `hsl(${142 + i * 30} 70% 50%)` : 'hsl(200 5% 15%)'}
+            animate={isActive ? { opacity: [1, 0.3, 1] } : {}}
+            transition={isActive ? { duration: 0.15 + i * 0.05, repeat: Infinity } : {}}
+          />
+          <text x={x + 10 + i * 14} y={y + h - 18} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="3.5" fontFamily="JetBrains Mono">{ch}</text>
+        </g>
+      ))}
+      {/* Connector terminals */}
+      {['A+', 'A-', 'B+', 'B-', 'Z', '5V', 'GND'].map((label, i) => {
+        const tw = (w - 6) / 7;
+        return (
+          <g key={label}>
+            <rect x={x + 3 + i * tw} y={y + h - 12} width={tw - 1} height={8} rx={0.5} fill="hsl(200 20% 25%)" stroke="hsl(200 20% 40%)" strokeWidth={0.3} />
+            <text x={x + 3 + i * tw + (tw - 1) / 2} y={y + h - 1} textAnchor="middle" fill="hsl(0 0% 55%)" fontSize="2.2" fontFamily="JetBrains Mono">{label}</text>
+          </g>
+        );
+      })}
+      <Screw cx={x + 5} cy={y + 5} r={2} />
+      <Screw cx={x + w - 5} cy={y + 5} r={2} />
+      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="600">ENCODER</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="4" fontFamily="JetBrains Mono">{item.label}</text>
+    </g>
+  );
+};
+
+// === UPS — Emergency power supply ===
+const UPSSvg = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  return (
+    <g>
+      {/* Main body */}
+      <rect x={x} y={y} width={w} height={h} rx={3} fill="hsl(200 5% 14%)" stroke="hsl(200 5% 28%)" strokeWidth={1} />
+      {/* Brand area */}
+      <rect x={x + 4} y={y + 4} width={w - 8} height={14} rx={2} fill="hsl(210 60% 25%)" />
+      <text x={x + w / 2} y={y + 14} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="5" fontFamily="Arial" fontWeight="bold">UPS</text>
+      {/* Battery indicator */}
+      <rect x={x + 8} y={y + 24} width={w - 16} height={18} rx={2} fill="hsl(200 5% 8%)" stroke="hsl(200 5% 25%)" strokeWidth={0.5} />
+      {/* Battery bars */}
+      {Array.from({ length: 4 }).map((_, i) => (
+        <rect key={i} x={x + 11 + i * ((w - 24) / 4)} y={y + 27} width={(w - 28) / 4} height={12} rx={1}
+          fill={i < 3 ? 'hsl(142 60% 40%)' : 'hsl(142 30% 25%)'}
+        />
+      ))}
+      {/* Status LEDs */}
+      <motion.circle cx={x + 12} cy={y + 48} r={2.5} fill="hsl(142 70% 45%)" />
+      <text x={x + 18} y={y + 50} fill="hsl(0 0% 55%)" fontSize="3" fontFamily="JetBrains Mono">MAINS</text>
+      <motion.circle cx={x + 12} cy={y + 56} r={2.5} fill={live.safetyChainOk ? 'hsl(142 70% 45%)' : 'hsl(48 80% 50%)'} />
+      <text x={x + 18} y={y + 58} fill="hsl(0 0% 55%)" fontSize="3" fontFamily="JetBrains Mono">BATT</text>
+      <motion.circle cx={x + 12} cy={y + 64} r={2.5} fill="hsl(200 5% 20%)" />
+      <text x={x + 18} y={y + 66} fill="hsl(0 0% 55%)" fontSize="3" fontFamily="JetBrains Mono">FAULT</text>
+      {/* Rating */}
+      <text x={x + w / 2} y={y + h - 18} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3.5" fontFamily="JetBrains Mono">{item.rating || '24V/7Ah'}</text>
+      {/* Bottom terminals */}
+      {['AC IN', 'AC OUT', 'BATT+', 'BATT-'].map((label, i) => (
+        <g key={label}>
+          <rect x={x + 4 + i * ((w - 8) / 4)} y={y + h - 12} width={(w - 12) / 4} height={8} rx={0.5} fill="url(#terminal-metal)" stroke="hsl(200 5% 35%)" strokeWidth={0.3} />
+          <text x={x + 4 + i * ((w - 8) / 4) + ((w - 12) / 4) / 2} y={y + h - 1} textAnchor="middle" fill="hsl(0 0% 55%)" fontSize="2.2" fontFamily="JetBrains Mono">{label}</text>
+        </g>
+      ))}
+      <Screw cx={x + 5} cy={y + 5} r={2} />
+      <Screw cx={x + w - 5} cy={y + 5} r={2} />
+      <text x={x + w / 2} y={y - 5} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="600">UPS</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="4" fontFamily="JetBrains Mono">{item.label}</text>
+    </g>
+  );
+};
+
+// === THERMISTOR RELAY — PTC motor protection ===
+const ThermistorRelaySVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
+  const x = item.x, y = item.y, w = item.w, h = item.h;
+  const isFault = item.status === 'fault';
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={2} fill="url(#relay-body)" stroke="hsl(200 5% 30%)" strokeWidth={0.8} />
+      {/* Schneider green brand bar */}
+      <rect x={x + 3} y={y + 4} width={w - 6} height={10} rx={1.5} fill="hsl(142 50% 35%)" />
+      <text x={x + w / 2} y={y + 12} textAnchor="middle" fill="hsl(0 0% 95%)" fontSize="3.5" fontFamily="Arial" fontWeight="bold">SCHNEIDER</text>
+      {/* Thermistor symbol */}
+      <rect x={x + w / 2 - 8} y={y + 20} width={16} height={12} rx={1} fill="hsl(200 5% 10%)" stroke="hsl(200 5% 30%)" strokeWidth={0.5} />
+      <text x={x + w / 2} y={y + 28} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="4" fontFamily="JetBrains Mono">PTC</text>
+      {/* Temperature indicator */}
+      <rect x={x + w / 2 - 2} y={y + 36} width={4} height={16} rx={2} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 30%)" strokeWidth={0.4} />
+      <rect x={x + w / 2 - 1.5} y={y + 38 + (isFault ? 0 : 8)} width={3} height={isFault ? 14 : 6} rx={1.5}
+        fill={isFault ? 'hsl(0 70% 50%)' : 'hsl(142 60% 45%)'} />
+      {/* Status LED */}
+      <motion.circle cx={x + w / 2} cy={y + h - 25} r={3}
+        fill={isFault ? 'hsl(0 80% 55%)' : 'hsl(142 60% 40%)'}
+        animate={isFault ? { opacity: [1, 0.2, 1] } : {}}
+        transition={isFault ? { duration: 0.5, repeat: Infinity } : {}}
+      />
+      <text x={x + w / 2} y={y + h - 17} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3" fontFamily="JetBrains Mono">{item.rating || 'LT3SA'}</text>
+      {/* Terminals */}
+      {Array.from({ length: Math.max(2, Math.floor((w - 4) / 10)) }).map((_, i) => (
+        <g key={i}>
+          <rect x={x + 3 + i * 10} y={y + h - 12} width={8} height={7} rx={0.5} fill="url(#terminal-metal)" stroke="hsl(200 5% 35%)" strokeWidth={0.3} />
+          <Screw cx={x + 7 + i * 10} cy={y + h - 8.5} r={1.5} />
+        </g>
+      ))}
+      <text x={x + w / 2} y={y - 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="5" fontFamily="JetBrains Mono" fontWeight="600">{item.id.toUpperCase()}</text>
+      <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="3.5" fontFamily="JetBrains Mono">{item.label}</text>
+    </g>
+  );
+};
+
 const renderItem = (item: PanelItem, live: LiveState) => {
   switch (item.type) {
     case 'contactor': return <ContactorSVG item={item} live={live} />;
@@ -1281,6 +1439,10 @@ const renderItem = (item: PanelItem, live: LiveState) => {
     case 'kbk-card': return <KBKCardSVG item={item} />;
     case 'timer-relay': return <TimerRelaySVG item={item} />;
     case 'diode-block': return <DiodeBlockSVG item={item} />;
+    case 'pe-bar': return <PEBarSVG item={item} />;
+    case 'encoder-card': return <EncoderCardSVG item={item} live={live} />;
+    case 'ups': return <UPSSvg item={item} live={live} />;
+    case 'thermistor-relay': return <ThermistorRelaySVG item={item} live={live} />;
     default: return null;
   }
 };
