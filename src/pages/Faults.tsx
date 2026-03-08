@@ -1,6 +1,7 @@
 import Header from '@/components/layout/Header';
-import { faultScenarios } from '@/data/faultScenarioimport { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
-import { useState } from 'react';
+import { faultScenarios } from '@/data/faultScenarios';
+import { AlertTriangle, ChevronRight, Search, Play } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useElevatorStore } from '@/store/elevatorStore';
@@ -27,9 +28,19 @@ const categoryLabels: Record<string, string> = {
   sensor: 'Sensör',
 };
 
+const categoryColors: Record<string, string> = {
+  door: 'hsl(142 60% 40%)',
+  motor: 'hsl(210 70% 50%)',
+  safety: 'hsl(0 70% 50%)',
+  electrical: 'hsl(48 90% 50%)',
+  mechanical: 'hsl(220 10% 50%)',
+  sensor: 'hsl(270 50% 55%)',
+};
+
 const Faults = () => {
   const [search, setSearch] = useState('');
   const [selectedFault, setSelectedFault] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const { activateFault, setViewMode } = useElevatorStore();
   const navigate = useNavigate();
 
@@ -39,27 +50,36 @@ const Faults = () => {
     navigate('/simulator');
   };
 
-  const filtered = faultScenarios.filter(f => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return f.name.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q);
-  });
+  const filtered = useMemo(() => {
+    return faultScenarios.filter(f => {
+      if (activeCategory && f.category !== activeCategory) return false;
+      if (!search) return true;
+      const q = search.toLowerCase();
+      return f.name.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q) || f.description.toLowerCase().includes(q);
+    });
+  }, [search, activeCategory]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    faultScenarios.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
+    return counts;
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-14 max-w-5xl mx-auto px-4 py-8">
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-lg bg-safety-red/10 flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-safety-red" />
           </div>
           <div>
             <h1 className="text-lg font-bold text-foreground">Arıza Laboratuvarı</h1>
-            <p className="text-xs text-muted-foreground">10 t{faultScenarios.length}�za senaryosu — teşhis ve çözüm</p>
+            <p className="text-xs text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
           </div>
         </div>
 
-        <div className="relative mb-6">
+        <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Arıza ara..."
@@ -67,6 +87,38 @@ const Faults = () => {
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 bg-secondary border-border"
           />
+        </div>
+
+        {/* Category filter tags */}
+        <div className="flex flex-wrap gap-1.5 mb-6">
+          <button
+            onClick={() => setActiveCategory(null)}
+            className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border ${
+              !activeCategory ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
+            }`}
+          >
+            Tümü ({faultScenarios.length})
+          </button>
+          {Object.entries(categoryLabels).map(([key, label]) => {
+            const count = categoryCounts[key] || 0;
+            if (count === 0) return null;
+            const isActive = activeCategory === key;
+            const color = categoryColors[key];
+            return (
+              <button
+                key={key}
+                onClick={() => setActiveCategory(isActive ? null : key)}
+                className="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border"
+                style={{
+                  backgroundColor: isActive ? color : color + '15',
+                  color: isActive ? '#fff' : color,
+                  borderColor: isActive ? color : color + '40',
+                }}
+              >
+                {label} ({count})
+              </button>
+            );
+          })}
         </div>
 
         <div className="space-y-3">
@@ -79,17 +131,24 @@ const Faults = () => {
                   className="flex items-center gap-3 w-full px-4 py-3 text-left hover:bg-secondary/30 transition-colors"
                 >
                   <AlertTriangle className="w-4 h-4 text-safety-yellow flex-shrink-0" />
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-foreground">{fault.name}</div>
                     <div className="text-[10px] font-mono text-muted-foreground">{fault.nameEn}</div>
                   </div>
-                  <span className={`safety-badge border ${severityColors[fault.difficulty]}`}>
+                  <span className={`safety-badge border flex-shrink-0 ${severityColors[fault.difficulty]}`}>
                     {severityLabels[fault.difficulty]}
                   </span>
-                  <span className="safety-badge bg-secondary text-muted-foreground">
+                  <span
+                    className="safety-badge flex-shrink-0 border"
+                    style={{
+                      backgroundColor: categoryColors[fault.category] + '15',
+                      color: categoryColors[fault.category],
+                      borderColor: categoryColors[fault.category] + '40',
+                    }}
+                  >
                     {categoryLabels[fault.category]}
                   </span>
-                  <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                  <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform flex-shrink-0 ${isOpen ? 'rotate-90' : ''}`} />
                 </button>
 
                 <AnimatePresence>
@@ -145,6 +204,12 @@ const Faults = () => {
             );
           })}
         </div>
+
+        {filtered.length === 0 && (
+          <div className="text-center py-12 text-muted-foreground text-sm">
+            Arama kriterinize uygun arıza bulunamadı.
+          </div>
+        )}
       </div>
     </div>
   );
