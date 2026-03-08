@@ -41,12 +41,12 @@ const Index = () => (
             <span className="text-xs font-mono text-primary">DİJİTAL İKİZ SİMÜLATÖRÜ</span>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4 leading-tight">
+          <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-5 leading-tight">
             Gerçek Asansörün<br />
             <span className="text-gradient-primary">Dijital İkizi</span>
           </h1>
 
-          <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto mb-8 leading-relaxed">
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
             Fiziksel asansörün tüm mekanik, elektriksel ve güvenlik bileşenlerini
             3D ortamda keşfedin, arıza senaryolarını çalıştırın, denetim mantığını kavrayın.
           </p>
@@ -89,8 +89,8 @@ const Index = () => (
             transition={{ delay: 0.2 + i * 0.1 }}
             className="text-center"
           >
-            <div className="text-2xl font-bold text-primary">{s.value}</div>
-            <div className="text-xs text-muted-foreground">{s.label}</div>
+            <div className="text-3xl font-bold text-primary">{s.value}</div>
+            <div className="text-sm text-muted-foreground">{s.label}</div>
           </motion.div>
         ))}
       </div>
@@ -98,7 +98,7 @@ const Index = () => (
 
     {/* Features */}
     <section className="max-w-5xl mx-auto px-4 py-16">
-      <h2 className="text-lg font-bold text-foreground mb-6 text-center">Platform Modülleri</h2>
+      <h2 className="text-xl font-bold text-foreground mb-8 text-center">Platform Modülleri</h2>
       <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-3">
         {features.map((f, i) => (
           <Link
@@ -106,9 +106,9 @@ const Index = () => (
             to={f.link}
             className="industrial-panel p-4 hover:bg-secondary/20 transition-colors group"
           >
-            <f.icon className={`w-6 h-6 ${f.color} mb-3`} />
-            <div className="text-sm font-medium text-foreground mb-1">{f.title}</div>
-            <div className="text-[11px] text-muted-foreground">{f.desc}</div>
+            <f.icon className={`w-7 h-7 ${f.color} mb-3`} />
+            <div className="text-sm font-semibold text-foreground mb-1.5">{f.title}</div>
+            <div className="text-xs text-muted-foreground leading-relaxed">{f.desc}</div>
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground mt-2 group-hover:text-primary transition-colors" />
           </Link>
         ))}
@@ -118,8 +118,8 @@ const Index = () => (
     {/* Capabilities */}
     <section className="border-t border-border bg-card/30">
       <div className="max-w-5xl mx-auto px-4 py-16">
-        <h2 className="text-lg font-bold text-foreground mb-8 text-center">Neler Yapabilirsiniz?</h2>
-        <div className="grid md:grid-cols-3 gap-4 text-xs text-muted-foreground">
+        <h2 className="text-xl font-bold text-foreground mb-8 text-center">Neler Yapabilirsiniz?</h2>
+        <div className="grid md:grid-cols-3 gap-6 text-sm text-muted-foreground">
           <div className="space-y-3">
             <div className="flex items-start gap-2"><Cog className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>25+ mekanik ve elektriksel bileşeni 3D ortamda inceleyin</span></div>
             <div className="flex items-start gap-2"><Zap className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Kontaktör, röle ve sürücü mantığını öğrenin</span></div>

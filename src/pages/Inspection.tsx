@@ -54,8 +54,8 @@ const Inspection = () => {
             <Shield className="w-5 h-5 text-safety-blue" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Periyodik Kontrol Eğitimi</h1>
-            <p className="text-xs text-muted-foreground">{checklist.length} madde · Türkiye Asansör Yönetmeliği & TS EN 81 serisi</p>
+            <h1 className="text-xl font-bold text-foreground">Periyodik Kontrol Eğitimi</h1>
+            <p className="text-sm text-muted-foreground">{checklist.length} madde · Türkiye Asansör Yönetmeliği & TS EN 81 serisi</p>
           </div>
         </div>
 
@@ -74,7 +74,7 @@ const Inspection = () => {
         <div className="flex flex-wrap gap-1.5 mb-4">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border ${
+            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
               !activeCategory ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
             }`}
           >
@@ -87,7 +87,7 @@ const Inspection = () => {
               <button
                 key={cat.name}
                 onClick={() => setActiveCategory(isActive ? null : cat.name)}
-                className="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border"
+                className="px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border"
                 style={{
                   backgroundColor: isActive ? cat.color : cat.color + '15',
                   color: isActive ? '#fff' : cat.color,
@@ -103,20 +103,20 @@ const Inspection = () => {
         {/* Summary */}
         <div className="grid grid-cols-4 gap-3 mb-6">
           <div className="industrial-panel p-3 text-center">
-            <div className="text-xl font-bold text-foreground">{total}</div>
-            <div className="text-[10px] text-muted-foreground">Toplam</div>
+            <div className="text-2xl font-bold text-foreground">{total}</div>
+            <div className="text-xs text-muted-foreground">Toplam</div>
           </div>
           <div className="industrial-panel p-3 text-center">
-            <div className="text-xl font-bold text-primary">{checked}</div>
-            <div className="text-[10px] text-muted-foreground">Kontrol Edildi</div>
+            <div className="text-2xl font-bold text-primary">{checked}</div>
+            <div className="text-xs text-muted-foreground">Kontrol Edildi</div>
           </div>
           <div className="industrial-panel p-3 text-center">
-            <div className="text-xl font-bold text-safety-green">{passed}</div>
-            <div className="text-[10px] text-muted-foreground">Uygun</div>
+            <div className="text-2xl font-bold text-safety-green">{passed}</div>
+            <div className="text-xs text-muted-foreground">Uygun</div>
           </div>
           <div className="industrial-panel p-3 text-center">
-            <div className="text-xl font-bold text-safety-red">{failed}</div>
-            <div className="text-[10px] text-muted-foreground">Uygun Değil</div>
+            <div className="text-2xl font-bold text-safety-red">{failed}</div>
+            <div className="text-xs text-muted-foreground">Uygun Değil</div>
           </div>
         </div>
 
@@ -129,8 +129,8 @@ const Inspection = () => {
             <div key={cat.name} className="mb-4">
               <div className="flex items-center gap-2 mb-2 px-1">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: cat.color }} />
-                <h3 className="text-xs font-bold text-foreground flex-1">{cat.name}</h3>
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <h3 className="text-sm font-bold text-foreground flex-1">{cat.name}</h3>
+                <span className="text-xs font-mono text-muted-foreground">
                   {items.length} madde
                   {catPassed > 0 && <span className="text-safety-green ml-2">✓{catPassed}</span>}
                   {catFailed > 0 && <span className="text-safety-red ml-2">✗{catFailed}</span>}
@@ -150,10 +150,10 @@ const Inspection = () => {
                     ) : (
                       <Circle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                     )}
-                    <span className={`text-xs flex-1 ${item.status === 'fail' ? 'text-safety-red' : 'text-foreground'}`}>
+                    <span className={`text-sm flex-1 ${item.status === 'fail' ? 'text-safety-red' : 'text-foreground'}`}>
                       {item.item}
                     </span>
-                    <span className="text-[10px] font-mono text-muted-foreground flex-shrink-0">{item.standard}</span>
+                    <span className="text-xs font-mono text-muted-foreground flex-shrink-0">{item.standard}</span>
                   </button>
                 ))}
               </div>

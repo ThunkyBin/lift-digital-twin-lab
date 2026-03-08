@@ -74,8 +74,8 @@ const Faults = () => {
             <AlertTriangle className="w-5 h-5 text-safety-red" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Arıza Laboratuvarı</h1>
-            <p className="text-xs text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
+            <h1 className="text-xl font-bold text-foreground">Arıza Laboratuvarı</h1>
+            <p className="text-sm text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
           </div>
         </div>
 
@@ -93,7 +93,7 @@ const Faults = () => {
         <div className="flex flex-wrap gap-1.5 mb-6">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border ${
+            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
               !activeCategory ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
             }`}
           >
@@ -108,7 +108,7 @@ const Faults = () => {
               <button
                 key={key}
                 onClick={() => setActiveCategory(isActive ? null : key)}
-                className="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium transition-colors border"
+                className="px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border"
                 style={{
                   backgroundColor: isActive ? color : color + '15',
                   color: isActive ? '#fff' : color,
@@ -132,8 +132,8 @@ const Faults = () => {
                 >
                   <AlertTriangle className="w-4 h-4 text-safety-yellow flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-foreground">{fault.name}</div>
-                    <div className="text-[10px] font-mono text-muted-foreground">{fault.nameEn}</div>
+                    <div className="text-sm font-semibold text-foreground">{fault.name}</div>
+                    <div className="text-xs font-mono text-muted-foreground">{fault.nameEn}</div>
                   </div>
                   <span className={`safety-badge border flex-shrink-0 ${severityColors[fault.difficulty]}`}>
                     {severityLabels[fault.difficulty]}
