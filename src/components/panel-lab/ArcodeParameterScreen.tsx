@@ -443,7 +443,7 @@ const ArcodeParameterScreen = () => {
       <div className="bg-secondary/50 px-2 py-1.5 flex items-center justify-between border-t border-border">
         <button
           onClick={handleBack}
-          disabled={menuState === 'groups'}
+          disabled={menuState === 'groups' || menuState === 'faultLog'}
           className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono text-muted-foreground hover:text-foreground hover:bg-secondary disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <ChevronLeft className="w-3 h-3" />
