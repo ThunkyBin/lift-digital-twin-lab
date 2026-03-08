@@ -245,7 +245,6 @@ const PanelLab = () => {
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 text-[10px] font-mono text-muted-foreground/50 pointer-events-none">
                     Sol tık sürükle: Kaydır · Kısa tık: Seç · Tekerlek: Yakınlaştır
                   </div>
-                  </div>
                 )}
                 {/* Mini-map */}
                 {zoom > 1.1 && (
