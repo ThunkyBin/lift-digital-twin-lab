@@ -150,6 +150,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     errorCodes: [],
   },
   infoPanelOpen: false,
+  inspectionMode: false,
 
   animationState: {
     cabinY: 0,
