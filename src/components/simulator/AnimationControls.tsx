@@ -1,9 +1,18 @@
 import { useElevatorStore } from '@/store/elevatorStore';
-import { ArrowUp, ArrowDown, DoorOpen, DoorClosed, Gauge } from 'lucide-react';
+import { ArrowUp, ArrowDown, DoorOpen, DoorClosed, Gauge, Volume2, VolumeX } from 'lucide-react';
+import { soundEngine } from '@/lib/soundEngine';
+import { useState } from 'react';
 
 const AnimationControls = () => {
   const { elevatorStatus, animationState, goToFloor, toggleDoor, toggleMultimeter, multimeter } = useElevatorStore();
+  const [soundOn, setSoundOn] = useState(soundEngine.isEnabled);
   const floors = [-1, 0, 1, 2, 3];
+
+  const handleSoundToggle = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    soundEngine.setEnabled(next);
+  };
 
   return (
     <div className="absolute top-3 right-3 flex flex-col gap-1.5 z-10">
@@ -51,6 +60,21 @@ const AnimationControls = () => {
       >
         <Gauge className={`w-3.5 h-3.5 ${multimeter.isActive ? 'text-primary' : 'text-foreground'}`} />
         <span className="text-[8px] font-mono text-muted-foreground">ÖLÇÜM</span>
+      </button>
+
+      {/* Sound toggle */}
+      <button
+        onClick={handleSoundToggle}
+        className={`bg-card/90 backdrop-blur-sm border rounded-lg p-2 flex items-center justify-center gap-1 transition-colors ${
+          soundOn ? 'border-safety-green/50 bg-safety-green/5' : 'border-border hover:bg-secondary/50'
+        }`}
+      >
+        {soundOn ? (
+          <Volume2 className="w-3.5 h-3.5 text-safety-green" />
+        ) : (
+          <VolumeX className="w-3.5 h-3.5 text-muted-foreground" />
+        )}
+        <span className="text-[8px] font-mono text-muted-foreground">{soundOn ? 'SES' : 'SES'}</span>
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { elevatorComponents, safetyChainLinks, faultScenarios, type ElevatorComponent, type SafetyChainLink, type FaultScenario, type ComponentCategory } from '@/data/elevatorComponents';
+import { soundEngine } from '@/lib/soundEngine';
 
 export interface IOSignal {
   id: string;
@@ -176,11 +177,11 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     if (id) {
       const fault = faultScenarios.find(f => f.id === id);
       if (fault) {
+        soundEngine.alarm(2500);
         const newChain = safetyChainLinks.map(link => ({
           ...link,
           isActive: !fault.affectedComponents.includes(link.componentId),
         }));
-        // Update I/O signals based on fault
         const newSignals = defaultIOSignals.map(sig => {
           if (sig.componentId && fault.affectedComponents.includes(sig.componentId)) {
             if (sig.category === 'digital') return { ...sig, value: !sig.value };
@@ -244,6 +245,11 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     const direction = floor > state.elevatorStatus.floor ? 'up' : floor < state.elevatorStatus.floor ? 'down' : 'idle';
     if (direction === 'idle') return;
 
+    // Sound effects: contactor pull → brake release → motor start
+    soundEngine.contactorPull();
+    setTimeout(() => soundEngine.brakeRelease(), 150);
+    setTimeout(() => soundEngine.startMotor(), 400);
+
     set({
       animationState: {
         ...state.animationState,
@@ -276,6 +282,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     if (state.animationState.isMoving) return;
     const currentDoor = state.elevatorStatus.doorState;
     if (currentDoor === 'open' || currentDoor === 'opening') {
+      soundEngine.doorClose();
       set({
         elevatorStatus: { ...state.elevatorStatus, doorState: 'closing' },
         ioSignals: state.ioSignals.map(sig => {
@@ -285,6 +292,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
         }),
       });
     } else {
+      soundEngine.doorOpen();
       set({
         elevatorStatus: { ...state.elevatorStatus, doorState: 'opening' },
         ioSignals: state.ioSignals.map(sig => {
@@ -311,6 +319,13 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       const step = 0.05;
       
       if (Math.abs(diff) < step) {
+        // Arrival sounds: stop motor → brake engage → contactor release → chime → door open
+        soundEngine.stopMotor();
+        soundEngine.brakeEngage();
+        setTimeout(() => soundEngine.contactorRelease(), 100);
+        setTimeout(() => soundEngine.floorArrival(), 300);
+        setTimeout(() => soundEngine.doorOpen(), 800);
+
         newAnim.cabinY = targetY;
         newAnim.isMoving = false;
         newAnim.brakeOpen = false;
