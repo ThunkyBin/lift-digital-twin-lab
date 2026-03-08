@@ -245,6 +245,11 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     const direction = floor > state.elevatorStatus.floor ? 'up' : floor < state.elevatorStatus.floor ? 'down' : 'idle';
     if (direction === 'idle') return;
 
+    // Sound effects: contactor pull → brake release → motor start
+    soundEngine.contactorPull();
+    setTimeout(() => soundEngine.brakeRelease(), 150);
+    setTimeout(() => soundEngine.startMotor(), 400);
+
     set({
       animationState: {
         ...state.animationState,
