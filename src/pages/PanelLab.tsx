@@ -15,6 +15,7 @@ import PanelFaultSimulator, { panelFaults } from '@/components/panel-lab/PanelFa
 import PanelMultimeter from '@/components/panel-lab/PanelMultimeter';
 import DiagnosticGuide from '@/components/panel-lab/DiagnosticGuide';
 import SoundSettings from '@/components/panel-lab/SoundSettings';
+import SpeedSelector from '@/components/panel-lab/SpeedSelector';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
@@ -131,6 +132,7 @@ const PanelLab = () => {
               <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
             <ElevatorTypeSelector />
+            <SpeedSelector />
             <ControllerBoardSelector />
             <button
               onClick={() => setShowComparison(!showComparison)}

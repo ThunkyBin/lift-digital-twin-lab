@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Settings, RotateCcw } from 'lucide-react';
+import { ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Settings, RotateCcw, Activity } from 'lucide-react';
 
 // ═══════════════════════════════════════
 // ARCODE TFT Parameter Menu Simulator
@@ -135,7 +135,30 @@ const faultLog: FaultLogEntry[] = [
   { code: 'E012', name: 'IGBT Kısa Devre', nameEn: 'IGBT Short Circuit', severity: 'critical', description: 'IGBT modül desatürasyon koruması devreye girdi. Modül hasarlı olabilir.', timestamp: '2025-03-03 09:30:15', count: 1 },
 ];
 
-type MenuState = 'groups' | 'params' | 'edit' | 'faultLog';
+type MenuState = 'groups' | 'params' | 'edit' | 'faultLog' | 'monitor';
+
+interface MonitorValue {
+  id: string;
+  name: string;
+  unit: string;
+  getValue: () => number;
+  min: number;
+  max: number;
+  warning?: number;
+  critical?: number;
+  color: string;
+}
+
+const monitorChannels: MonitorValue[] = [
+  { id: 'motor-current', name: 'Motor Akımı', unit: 'A', getValue: () => 3.2 + Math.sin(Date.now() / 800) * 1.5 + Math.random() * 0.3, min: 0, max: 30, warning: 18, critical: 25, color: '#4a9eff' },
+  { id: 'dc-bus', name: 'DC Bus Gerilimi', unit: 'V', getValue: () => 540 + Math.sin(Date.now() / 2000) * 8 + Math.random() * 3, min: 0, max: 800, warning: 700, critical: 780, color: '#ffa94a' },
+  { id: 'motor-speed', name: 'Motor Hızı', unit: 'rpm', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 1450 * (Math.sin(Date.now() / 5000) > 0 ? 1 : 0.6), min: 0, max: 2000, color: '#4aff9e' },
+  { id: 'encoder-speed', name: 'Encoder Hızı', unit: 'm/s', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 1.6 * (Math.sin(Date.now() / 5000) > 0 ? 1 : 0.5), min: 0, max: 3, color: '#ff6bcb' },
+  { id: 'motor-torque', name: 'Motor Torku', unit: '%', getValue: () => 25 + Math.sin(Date.now() / 1200) * 15 + Math.random() * 5, min: -100, max: 100, color: '#c49eff' },
+  { id: 'heatsink-temp', name: 'Heatsink Sıcaklık', unit: '°C', getValue: () => 42 + Math.sin(Date.now() / 10000) * 8 + Math.random() * 0.5, min: 0, max: 120, warning: 75, critical: 85, color: '#ff4444' },
+  { id: 'output-freq', name: 'Çıkış Frekansı', unit: 'Hz', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 50, min: 0, max: 80, color: '#44ddff' },
+  { id: 'output-voltage', name: 'Çıkış Gerilimi', unit: 'V', getValue: () => Math.abs(Math.sin(Date.now() / 3000)) * 380, min: 0, max: 480, color: '#ffdd44' },
+];
 
 const ArcodeParameterScreen = () => {
   const [menuState, setMenuState] = useState<MenuState>('groups');
@@ -152,6 +175,20 @@ const ArcodeParameterScreen = () => {
   });
 
   const [faultFilter, setFaultFilter] = useState<'all' | 'critical' | 'warning' | 'info'>('all');
+  const [monitorValues, setMonitorValues] = useState<Record<string, number>>({});
+  const monitorRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Monitor live update
+  useEffect(() => {
+    if (menuState === 'monitor') {
+      monitorRef.current = setInterval(() => {
+        const vals: Record<string, number> = {};
+        monitorChannels.forEach(ch => { vals[ch.id] = ch.getValue(); });
+        setMonitorValues(vals);
+      }, 200);
+    }
+    return () => { if (monitorRef.current) clearInterval(monitorRef.current); };
+  }, [menuState]);
 
   const currentGroup = parameterGroups[selectedGroupIdx];
   const currentParam = currentGroup?.params[selectedParamIdx];
@@ -196,6 +233,7 @@ const ArcodeParameterScreen = () => {
     if (menuState === 'edit') setMenuState('params');
     else if (menuState === 'params') setMenuState('groups');
     else if (menuState === 'faultLog') setMenuState('groups');
+    else if (menuState === 'monitor') setMenuState('groups');
   };
 
   const handleReset = () => {
@@ -259,6 +297,17 @@ const ArcodeParameterScreen = () => {
                     <span className="flex-1">Arıza Geçmişi</span>
                     <span className="px-1.5 py-0.5 rounded bg-[#ff6b6b]/20 text-[#ff6b6b] text-[8px] font-bold">{faultLog.length}</span>
                     <ChevronRight className="w-3 h-3 text-[#ff6b6b]/40" />
+                  </button>
+                  {/* Monitor entry */}
+                  <button
+                    onClick={() => setMenuState('monitor')}
+                    className="w-full text-left px-2 py-1.5 rounded text-[10px] font-mono flex items-center gap-2 transition-colors text-[#4aff9e]/70 hover:bg-[#1a3a2a]/50 hover:text-[#4aff9e]"
+                  >
+                    <span className="text-xs">📊</span>
+                    <span className="text-[#4aff9e]/60 w-8">MON</span>
+                    <span className="flex-1">Gerçek Zamanlı İzleme</span>
+                    <span className="w-2 h-2 rounded-full bg-[#4aff9e] animate-pulse" />
+                    <ChevronRight className="w-3 h-3 text-[#4aff9e]/40" />
                   </button>
                 </div>
               </motion.div>
@@ -379,6 +428,56 @@ const ArcodeParameterScreen = () => {
                 </div>
               </motion.div>
             )}
+            {menuState === 'monitor' && (
+              <motion.div
+                key="monitor"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.15 }}
+                className="p-2"
+              >
+                <div className="text-[10px] font-mono text-[#4aff9e] mb-2 border-b border-[#1a3a2a]/50 pb-1 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#4aff9e] animate-pulse" />
+                  GERÇEK ZAMANLI İZLEME
+                </div>
+                <div className="space-y-1 max-h-[220px] overflow-y-auto scrollbar-thin">
+                  {monitorChannels.map(ch => {
+                    const val = monitorValues[ch.id] ?? 0;
+                    const pct = Math.min(100, Math.max(0, ((val - ch.min) / (ch.max - ch.min)) * 100));
+                    const isWarning = ch.warning && val >= ch.warning;
+                    const isCritical = ch.critical && val >= ch.critical;
+                    return (
+                      <div key={ch.id} className="px-1.5 py-1 rounded bg-[#0a1628]/80">
+                        <div className="flex items-center justify-between mb-0.5">
+                          <span className="text-[8px] font-mono" style={{ color: ch.color + 'aa' }}>{ch.name}</span>
+                          <span className={`text-[11px] font-mono font-bold tabular-nums ${
+                            isCritical ? 'text-[#ff4444]' : isWarning ? 'text-[#ffa94a]' : ''
+                          }`} style={!isCritical && !isWarning ? { color: ch.color } : {}}>
+                            {val.toFixed(ch.unit === 'rpm' || ch.unit === 'V' ? 0 : 1)}
+                            <span className="text-[7px] ml-0.5 opacity-50">{ch.unit}</span>
+                          </span>
+                        </div>
+                        <div className="h-1 bg-[#1a3a6a]/30 rounded-full overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: isCritical ? '#ff4444' : isWarning ? '#ffa94a' : ch.color, width: `${pct}%` }}
+                            animate={{ width: `${pct}%` }}
+                            transition={{ duration: 0.15 }}
+                          />
+                        </div>
+                        {(ch.warning || ch.critical) && (
+                          <div className="flex justify-end gap-2 mt-0.5">
+                            {ch.warning && <span className="text-[6px] font-mono text-[#ffa94a]/40">⚠ {ch.warning}{ch.unit}</span>}
+                            {ch.critical && <span className="text-[6px] font-mono text-[#ff4444]/40">✕ {ch.critical}{ch.unit}</span>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
             {menuState === 'faultLog' && (
               <motion.div
                 key="faultLog"
@@ -444,7 +543,7 @@ const ArcodeParameterScreen = () => {
       <div className="bg-secondary/50 px-2 py-1.5 flex items-center justify-between border-t border-border">
         <button
           onClick={handleBack}
-          disabled={menuState === 'groups' || menuState === 'faultLog'}
+          disabled={menuState === 'groups'}
           className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono text-muted-foreground hover:text-foreground hover:bg-secondary disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <ChevronLeft className="w-3 h-3" />
