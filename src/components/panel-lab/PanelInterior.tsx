@@ -909,7 +909,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
       </defs>
 
       {/* Panel back plate with metallic finish */}
-      <rect x={5} y={5} width={710} height={700} rx={5} fill="url(#panel-texture)" stroke="hsl(var(--panel-border))" strokeWidth={2.5} />
+      <rect x={5} y={5} width={710} height={900} rx={5} fill="url(#panel-texture)" stroke="hsl(var(--panel-border))" strokeWidth={2.5} />
       {/* Panel border highlight */}
       <rect x={6} y={6} width={708} height={1.5} rx={1} fill="hsl(200 5% 25%)" opacity={0.4} />
 
