@@ -95,6 +95,7 @@ interface Props {
   showWires?: boolean;
   selectedWireId?: string | null;
   onWireSelect?: (id: string | null) => void;
+  onContactorClick?: (id: string) => void;
 }
 
 interface LiveState {
