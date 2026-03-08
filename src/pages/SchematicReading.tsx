@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, CheckCircle2, XCircle, RotateCcw, ChevronRight, BookOpen, Zap, Eye } from 'lucide-react';
@@ -131,14 +132,17 @@ const SchematicReading = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-14 px-6 py-8 max-w-6xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Eye className="w-6 h-6 text-primary" />
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Eye className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Şema Okuma Pratiği</h1>
+              <p className="text-sm text-muted-foreground">Elektrik şeması sembollerini tanı, devreleri takip et, klemens numaralarını oku</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Şema Okuma Pratiği</h1>
-            <p className="text-sm text-muted-foreground">Elektrik şeması sembollerini tanı, devreleri takip et, klemens numaralarını oku</p>
-          </div>
+          <ModuleCompleteButton moduleId="schematics" />
         </div>
 
         <div className="flex items-center gap-2 flex-wrap mb-6">

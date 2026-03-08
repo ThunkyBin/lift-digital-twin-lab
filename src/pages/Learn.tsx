@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { BookOpen, ChevronRight, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -94,6 +95,10 @@ const Learn = () => (
             </div>
           </Link>
         ))}
+      </div>
+
+      <div className="mt-6 flex justify-end">
+        <ModuleCompleteButton moduleId="learn" />
       </div>
     </div>
   </div>

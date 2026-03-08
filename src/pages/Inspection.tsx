@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { Shield, CheckCircle, Circle, AlertTriangle, Search, Filter } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Input } from '@/components/ui/input';
@@ -49,14 +50,17 @@ const Inspection = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-14 max-w-5xl mx-auto px-4 py-8">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-lg bg-safety-blue/10 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-safety-blue" />
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-safety-blue/10 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-safety-blue" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-foreground">Periyodik Kontrol Eğitimi</h1>
+              <p className="text-sm text-muted-foreground">{checklist.length} madde · Türkiye Asansör Yönetmeliği & TS EN 81 serisi</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">Periyodik Kontrol Eğitimi</h1>
-            <p className="text-sm text-muted-foreground">{checklist.length} madde · Türkiye Asansör Yönetmeliği & TS EN 81 serisi</p>
-          </div>
+          <ModuleCompleteButton moduleId="inspection" />
         </div>
 
         {/* Search */}

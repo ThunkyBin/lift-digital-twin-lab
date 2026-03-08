@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
 import { useState, useRef, useCallback, useMemo } from 'react';
 import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize, Settings, BarChart3 } from 'lucide-react';
@@ -138,6 +139,7 @@ const PanelLab = () => {
               <h1 className="text-lg font-bold text-foreground">{panelConfig.title}</h1>
               <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
+            <ModuleCompleteButton moduleId="panel" />
             <ElevatorTypeSelector />
             <SpeedSelector />
             <ControllerBoardSelector />

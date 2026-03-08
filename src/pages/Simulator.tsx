@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import ElevatorScene from '@/components/simulator/ElevatorScene';
 import ComponentTree from '@/components/simulator/ComponentTree';
 import InfoPanel from '@/components/simulator/InfoPanel';
@@ -93,6 +94,9 @@ const Simulator = () => {
             >
               📊 OSİLOSKOP
             </button>
+            <div className="ml-auto">
+              <ModuleCompleteButton moduleId="simulator" />
+            </div>
           </div>
 
           <div className="flex-1 flex flex-col relative overflow-hidden">

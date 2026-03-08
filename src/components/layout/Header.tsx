@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye } from 'lucide-react';
+import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye, Trophy } from 'lucide-react';
+import { useProgressStore } from '@/store/progressStore';
 
 const navGroups = [
   {
@@ -34,6 +35,19 @@ const navGroups = [
 ];
 
 const allItems = navGroups.flatMap(g => g.items);
+
+const ProgressBadge = () => {
+  const progress = useProgressStore(s => s.getProgress());
+  return (
+    <Link to="/progress" className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-primary/10 hover:bg-primary/20 transition-colors">
+      <Trophy className="w-3.5 h-3.5 text-primary" />
+      <div className="w-12 h-1.5 bg-secondary rounded-full overflow-hidden">
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+      </div>
+      <span className="text-[10px] font-mono text-primary">{progress}%</span>
+    </Link>
+  );
+};
 
 const Header = () => {
   const location = useLocation();
@@ -96,6 +110,7 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ProgressBadge />
           <span className="hidden lg:block text-[10px] font-mono text-muted-foreground">v1.0</span>
           <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden w-8 h-8 flex items-center justify-center">
             {mobileOpen ? <X className="w-5 h-5 text-foreground" /> : <Menu className="w-5 h-5 text-foreground" />}

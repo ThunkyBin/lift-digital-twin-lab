@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, CheckCircle2, XCircle, RotateCcw, ChevronRight, BookOpen } from 'lucide-react';
@@ -52,14 +53,17 @@ const ElectricalBasics = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-14 px-6 py-8 max-w-6xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Zap className="w-6 h-6 text-primary" />
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Zap className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Temel Elektrik Eğitimi</h1>
+              <p className="text-sm text-muted-foreground">Ohm kanunu, AC/DC, 3 faz sistemi ve güç hesabını öğren</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Temel Elektrik Eğitimi</h1>
-            <p className="text-sm text-muted-foreground">Ohm kanunu, AC/DC, 3 faz sistemi ve güç hesabını öğren</p>
-          </div>
+          <ModuleCompleteButton moduleId="electrical" />
         </div>
 
         <div className="flex items-center gap-2 flex-wrap mb-6">
