@@ -23,6 +23,7 @@ const wireTypeLabels: Record<string, { name: string; color: string }> = {
 };
 
 const PanelLab = () => {
+  const elevatorType = useElevatorStore(s => s.elevatorType);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('panel');
