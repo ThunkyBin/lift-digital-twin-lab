@@ -10,9 +10,11 @@ import IOStatusPanel from '@/components/simulator/IOStatusPanel';
 import AnimationControls from '@/components/simulator/AnimationControls';
 import MultimeterPanel from '@/components/simulator/MultimeterPanel';
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
+import OscilloscopePanel from '@/components/simulator/OscilloscopePanel';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { soundEngine } from '@/lib/soundEngine';
 
 const Simulator = () => {
   const { infoPanelOpen, viewMode, setViewMode, tickAnimation } = useElevatorStore();
