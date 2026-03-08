@@ -3,39 +3,39 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug, HelpCircle, Menu, X, Zap, Eye, Trophy, FileText } from 'lucide-react';
 import { useProgressStore } from '@/store/progressStore';
+import { useI18n } from '@/lib/i18n';
+import LanguageSelector from '@/components/LanguageSelector';
 
-const navGroups = [
+const navGroupsDef = [
   {
-    label: 'Simülasyon',
+    labelKey: 'nav.simulation',
     items: [
-      { path: '/', label: 'Ana Sayfa', icon: Box },
-      { path: '/simulator', label: 'Simülatör', icon: Gauge },
-      { path: '/faults', label: 'Arıza Lab', icon: AlertTriangle },
-      { path: '/panel', label: 'Pano Lab', icon: Wrench },
+      { path: '/', labelKey: 'nav.home', icon: Box },
+      { path: '/simulator', labelKey: 'nav.simulator', icon: Gauge },
+      { path: '/faults', labelKey: 'nav.faults', icon: AlertTriangle },
+      { path: '/panel', labelKey: 'nav.panel', icon: Wrench },
     ],
   },
   {
-    label: 'Eğitim',
+    labelKey: 'nav.education',
     items: [
-      { path: '/builder', label: 'Pano Kur', icon: Cable },
-      { path: '/motor', label: 'Motor', icon: Plug },
-      { path: '/electrical', label: 'Elektrik', icon: Zap },
-      { path: '/schematics', label: 'Şema Oku', icon: Eye },
+      { path: '/builder', labelKey: 'nav.builder', icon: Cable },
+      { path: '/motor', labelKey: 'nav.motor', icon: Plug },
+      { path: '/electrical', labelKey: 'nav.electrical', icon: Zap },
+      { path: '/schematics', labelKey: 'nav.schematics', icon: Eye },
     ],
   },
   {
-    label: 'Referans',
+    labelKey: 'nav.reference',
     items: [
-      { path: '/tools', label: 'Aletler', icon: Wrench },
-      { path: '/troubleshoot', label: 'Sorun Gider', icon: HelpCircle },
-      { path: '/encyclopedia', label: 'Ansiklopedi', icon: Library },
-      { path: '/inspection', label: 'Denetim', icon: Shield },
-      { path: '/cards', label: 'Kartlar', icon: FileText },
+      { path: '/tools', labelKey: 'nav.tools', icon: Wrench },
+      { path: '/troubleshoot', labelKey: 'nav.troubleshoot', icon: HelpCircle },
+      { path: '/encyclopedia', labelKey: 'nav.encyclopedia', icon: Library },
+      { path: '/inspection', labelKey: 'nav.inspection', icon: Shield },
+      { path: '/cards', labelKey: 'nav.cards', icon: FileText },
     ],
   },
 ];
-
-const allItems = navGroups.flatMap(g => g.items);
 
 const ProgressBadge = () => {
   const progress = useProgressStore(s => s.getProgress());
@@ -53,6 +53,9 @@ const ProgressBadge = () => {
 const Header = () => {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { t } = useI18n();
+
+  const allItems = navGroupsDef.flatMap(g => g.items);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
@@ -69,16 +72,16 @@ const Header = () => {
 
         {/* Desktop nav - grouped */}
         <nav className="hidden xl:flex items-center gap-0.5">
-          {navGroups.map((group, gi) => (
-            <div key={group.label} className="flex items-center">
+          {navGroupsDef.map((group, gi) => (
+            <div key={group.labelKey} className="flex items-center">
               {gi > 0 && <div className="w-px h-5 bg-border mx-1.5" />}
-              {group.items.map(({ path, label, icon: Icon }) => {
+              {group.items.map(({ path, labelKey, icon: Icon }) => {
                 const isActive = location.pathname === path;
                 return (
                   <Link key={path} to={path} className="relative px-2 py-1.5 text-[11px] font-medium transition-colors">
                     <span className={`flex items-center gap-1 ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
                       <Icon className="w-3 h-3" />
-                      {label}
+                      {t(labelKey)}
                     </span>
                     {isActive && (
                       <motion.div layoutId="nav-indicator" className="absolute bottom-0 left-1 right-1 h-0.5 bg-primary rounded-full"
@@ -93,13 +96,13 @@ const Header = () => {
 
         {/* Tablet nav - compact */}
         <nav className="hidden lg:flex xl:hidden items-center gap-0.5">
-          {allItems.map(({ path, label, icon: Icon }) => {
+          {allItems.map(({ path, labelKey, icon: Icon }) => {
             const isActive = location.pathname === path;
             return (
               <Link key={path} to={path} className="relative px-1.5 py-1.5 text-[10px] font-medium transition-colors">
                 <span className={`flex items-center gap-0.5 ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
                   <Icon className="w-3 h-3" />
-                  {label}
+                  {t(labelKey)}
                 </span>
                 {isActive && (
                   <motion.div layoutId="nav-indicator-sm" className="absolute bottom-0 left-1 right-1 h-0.5 bg-primary rounded-full"
@@ -111,6 +114,7 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSelector />
           <ProgressBadge />
           <span className="hidden lg:block text-[10px] font-mono text-muted-foreground">v1.0</span>
           <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden w-8 h-8 flex items-center justify-center">
@@ -122,11 +126,11 @@ const Header = () => {
       {/* Mobile dropdown */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-border bg-background px-4 py-3 space-y-3">
-          {navGroups.map(group => (
-            <div key={group.label}>
-              <div className="text-[9px] font-mono font-bold text-muted-foreground mb-1.5 px-1">{group.label.toUpperCase()}</div>
+          {navGroupsDef.map(group => (
+            <div key={group.labelKey}>
+              <div className="text-[9px] font-mono font-bold text-muted-foreground mb-1.5 px-1">{t(group.labelKey).toUpperCase()}</div>
               <div className="grid grid-cols-4 gap-1.5">
-                {group.items.map(({ path, label, icon: Icon }) => {
+                {group.items.map(({ path, labelKey, icon: Icon }) => {
                   const isActive = location.pathname === path;
                   return (
                     <Link key={path} to={path} onClick={() => setMobileOpen(false)}
@@ -134,7 +138,7 @@ const Header = () => {
                         isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'
                       }`}>
                       <Icon className="w-4 h-4" />
-                      <span className="text-[9px] font-mono leading-tight">{label}</span>
+                      <span className="text-[9px] font-mono leading-tight">{t(labelKey)}</span>
                     </Link>
                   );
                 })}
