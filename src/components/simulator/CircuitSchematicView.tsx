@@ -10,6 +10,7 @@ import SchematicMultimeter from './schematics/SchematicMultimeter';
 import SchematicTooltip from './schematics/SchematicTooltip';
 import WireDetailPanel from './schematics/WireDetailPanel';
 import SchematicSearch from './schematics/SchematicSearch';
+import SchematicPrintExport from './schematics/SchematicPrintExport';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 
