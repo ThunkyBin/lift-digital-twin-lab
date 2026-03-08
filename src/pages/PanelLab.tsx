@@ -11,6 +11,7 @@ import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
 import ArcodeParameterScreen from '@/components/panel-lab/ArcodeParameterScreen';
 import ControllerComparisonTable from '@/components/panel-lab/ControllerComparisonTable';
+import PanelFaultSimulator, { panelFaults } from '@/components/panel-lab/PanelFaultSimulator';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
@@ -35,6 +36,7 @@ const PanelLab = () => {
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [showParamScreen, setShowParamScreen] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
+  const [activePanelFaultId, setActivePanelFaultId] = useState<string | null>(null);
 
   // Zoom & Pan state
   const [zoom, setZoom] = useState(1);
@@ -134,6 +136,9 @@ const PanelLab = () => {
               <BarChart3 className="w-3.5 h-3.5" />
               KARŞILAŞTIR
             </button>
+            {viewMode === 'panel' && (
+              <PanelFaultSimulator activeFaultId={activePanelFaultId} onActivate={setActivePanelFaultId} />
+            )}
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button
@@ -266,6 +271,8 @@ const PanelLab = () => {
                       onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
                       customItems={currentItems}
                       customWires={currentWires}
+                      panelFaultIds={activePanelFaultId ? (panelFaults.find(f => f.id === activePanelFaultId)?.affectedItemIds || []) : []}
+                      panelFaultType={activePanelFaultId ? (panelFaults.find(f => f.id === activePanelFaultId)?.faultType || '') : ''}
                     />
                   </div>
                 </div>

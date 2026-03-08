@@ -108,6 +108,8 @@ interface Props {
   onContactorClick?: (id: string) => void;
   customItems?: PanelItem[];
   customWires?: WireRoute[];
+  panelFaultIds?: string[];       // panel item IDs that are faulted
+  panelFaultType?: string;        // type of current fault
 }
 
 interface LiveState {
@@ -122,6 +124,9 @@ interface LiveState {
   hasFault: boolean;
   affectedComponents: string[];
   faultName: string;
+  // Panel-specific fault overlay
+  panelFaultIds: string[];
+  panelFaultType: string;
 }
 
 // === Realistic Screw SVG ===
@@ -134,11 +139,15 @@ const Screw = ({ cx, cy, r = 3 }: { cx: number; cy: number; r?: number }) => (
 
 // === CONTACTOR — Schneider TeSys LC1-D style ===
 const ContactorSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isPulled = item.id === 'km1' ? live.contactorPulled
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isStuckOn = isPanelFaulted && live.panelFaultType === 'stuck-on';
+  const isStuckOff = isPanelFaulted && live.panelFaultType === 'stuck-off';
+  const isPulled = isStuckOn ? true : isStuckOff ? false :
+    item.id === 'km1' ? live.contactorPulled
     : item.id === 'km2' ? (live.isMoving && live.direction === 'up')
     : item.id === 'km3' ? (live.isMoving && live.direction === 'down')
     : item.id === 'km4' ? live.brakeOpen : false;
-  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isFaulted = isPanelFaulted || live.affectedComponents.includes(item.componentId || '');
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
@@ -195,7 +204,18 @@ const ContactorSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {isPulled && <motion.circle cx={x + w - 10} cy={y + 13} r={6} fill="none" stroke="hsl(var(--safety-green))" strokeWidth={0.5}
         animate={{ r: [6, 10, 6], opacity: [0.5, 0, 0.5] }} transition={{ duration: 1.5, repeat: Infinity }} />}
       {isFaulted && <motion.rect x={x} y={y} width={w} height={h} rx={3} fill="hsl(var(--safety-red))"
-        animate={{ opacity: [0.03, 0.12, 0.03] }} transition={{ duration: 1, repeat: Infinity }} />}
+        animate={{ opacity: [0.03, 0.15, 0.03] }} transition={{ duration: 0.8, repeat: Infinity }} />}
+
+      {/* Panel fault label */}
+      {isPanelFaulted && (
+        <g>
+          <rect x={x + 2} y={y + h / 2 - 8} width={w - 4} height={16} rx={2} fill="hsl(var(--safety-red))" opacity={0.9} />
+          <motion.text x={x + w / 2} y={y + h / 2 + 3} textAnchor="middle" fill="white" fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 0.6, repeat: Infinity }}>
+            {isStuckOn ? '⚠ YAPIŞIK' : isStuckOff ? '⚠ ÇEKMİYOR' : '⚠ ARIZA'}
+          </motion.text>
+        </g>
+      )}
 
       {/* Model label */}
       <text x={x + w / 2} y={y + h - 42} textAnchor="middle" fill="hsl(0 0% 70%)" fontSize="6.5" fontFamily="JetBrains Mono" fontWeight="600">
@@ -208,7 +228,8 @@ const ContactorSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === FUSE — Siemens 3NA / cylindrical type ===
 const FuseSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isBlown = live.hasFault && live.faultName.toLowerCase().includes('sigorta');
+  const isPanelBlown = live.panelFaultIds.includes(item.id) && (live.panelFaultType === 'blown' || live.panelFaultType === 'short-circuit');
+  const isBlown = isPanelBlown || (live.hasFault && live.faultName.toLowerCase().includes('sigorta'));
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
@@ -252,8 +273,10 @@ const FuseSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === BREAKER — ABB Tmax style ===
 const BreakerSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isOn = live.safetyChainOk;
-  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isTripped = isPanelFaulted && live.panelFaultType === 'blown';
+  const isOn = isTripped ? false : live.safetyChainOk;
+  const isFaulted = isPanelFaulted || live.affectedComponents.includes(item.componentId || '');
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
@@ -304,9 +327,12 @@ const BreakerSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === VFD — Yaskawa/Danfoss style ===
 const DriveSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const freq = live.driveFreq;
-  const isRunning = live.isMoving;
-  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isOverheat = isPanelFaulted && live.panelFaultType === 'overheat';
+  const isShort = isPanelFaulted && live.panelFaultType === 'short-circuit';
+  const freq = (isOverheat || isShort) ? 0 : live.driveFreq;
+  const isRunning = (isOverheat || isShort) ? false : live.isMoving;
+  const isFaulted = isPanelFaulted || live.affectedComponents.includes(item.componentId || '');
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
@@ -386,6 +412,19 @@ const DriveSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {/* Model label */}
       <text x={x + w / 2} y={y + h - 4} textAnchor="middle" fill="hsl(0 0% 40%)" fontSize="5" fontFamily="JetBrains Mono">GA500 {item.rating}</text>
       <text x={x + w / 2} y={y - 6} textAnchor="middle" fill={isRunning ? 'hsl(142 70% 50%)' : 'hsl(var(--foreground))'} fontSize="8" fontFamily="JetBrains Mono" fontWeight="bold">VFD</text>
+
+      {/* Panel fault overlay */}
+      {isPanelFaulted && (
+        <g>
+          <motion.rect x={x} y={y} width={w} height={h} rx={4} fill="hsl(var(--safety-red))"
+            animate={{ opacity: [0.03, 0.12, 0.03] }} transition={{ duration: 0.6, repeat: Infinity }} />
+          <rect x={x + 4} y={y + h / 2 - 10} width={w - 8} height={20} rx={3} fill="hsl(var(--safety-red))" opacity={0.9} />
+          <motion.text x={x + w / 2} y={y + h / 2 + 4} textAnchor="middle" fill="white" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 0.5, repeat: Infinity }}>
+            {isOverheat ? '⚠ OH FAULT' : isShort ? '⚠ SC FAULT' : '⚠ FAULT'}
+          </motion.text>
+        </g>
+      )}
     </g>
   );
 };
@@ -455,8 +494,10 @@ const PLCSvg = ({ item, live }: { item: PanelItem; live: LiveState }) => {
 
 // === RELAY — Pilz / Schneider style ===
 const RelaySVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
-  const isActive = item.id === 'k1' ? live.safetyChainOk : true;
+  const isPanelFaulted = live.panelFaultIds.includes(item.id);
+  const isActive = isPanelFaulted ? (live.panelFaultType === 'stuck-on') : (item.id === 'k1' ? live.safetyChainOk : true);
   const isOL = item.id === 'ol1';
+  const isOverloaded = isPanelFaulted && live.panelFaultType === 'overload';
   const x = item.x, y = item.y, w = item.w, h = item.h;
 
   return (
@@ -492,6 +533,19 @@ const RelaySVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
           <Screw cx={x + 9 + i * 14} cy={y + h - 8.5} r={2} />
         </g>
       ))}
+
+      {/* Panel fault overlay */}
+      {isPanelFaulted && (
+        <g>
+          <motion.rect x={x} y={y} width={w} height={h} rx={2} fill="hsl(var(--safety-red))"
+            animate={{ opacity: [0.05, 0.18, 0.05] }} transition={{ duration: 0.7, repeat: Infinity }} />
+          <rect x={x + 1} y={y + h / 2 - 7} width={w - 2} height={14} rx={2} fill="hsl(var(--safety-red))" opacity={0.9} />
+          <motion.text x={x + w / 2} y={y + h / 2 + 2} textAnchor="middle" fill="white" fontSize="5" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 0.5, repeat: Infinity }}>
+            {isOverloaded ? 'TRIP' : '⚠'}
+          </motion.text>
+        </g>
+      )}
     </g>
   );
 };
@@ -1231,7 +1285,7 @@ const renderItem = (item: PanelItem, live: LiveState) => {
   }
 };
 
-const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect, customItems, customWires }: Props) => {
+const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId = null, onWireSelect, customItems, customWires, panelFaultIds = [], panelFaultType = '' }: Props) => {
   const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
   const prevContactorStates = useRef<Record<string, boolean>>({});
 
@@ -1243,18 +1297,24 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
     return Number(sig?.value || 0);
   };
 
+  // Panel fault overrides contactor states
+  const hasPanelFault = panelFaultIds.length > 0;
+  const isPanelFaulted = (itemId: string) => panelFaultIds.includes(itemId);
+
   const live: LiveState = {
-    contactorPulled: animationState.contactorPulled,
+    contactorPulled: hasPanelFault && panelFaultType === 'stuck-on' && isPanelFaulted('km1') ? true : animationState.contactorPulled,
     isMoving: animationState.isMoving,
-    brakeOpen: animationState.brakeOpen,
+    brakeOpen: hasPanelFault && panelFaultType === 'stuck-off' && isPanelFaulted('km4') ? false : animationState.brakeOpen,
     direction: elevatorStatus.direction,
-    driveFreq: getSignalValue('ao-drive-freq'),
+    driveFreq: hasPanelFault && (panelFaultType === 'overheat' || panelFaultType === 'short-circuit') && isPanelFaulted('vfd') ? 0 : getSignalValue('ao-drive-freq'),
     driveVoltage: getSignalValue('ao-drive-voltage'),
     motorCurrent: getSignalValue('ai-motor-current'),
-    safetyChainOk: elevatorStatus.safetyChainOk,
-    hasFault: activeFaultId !== null,
-    affectedComponents: affected,
-    faultName: activeFault?.name || '',
+    safetyChainOk: hasPanelFault && isPanelFaulted('k1') ? false : elevatorStatus.safetyChainOk,
+    hasFault: activeFaultId !== null || hasPanelFault,
+    affectedComponents: [...affected, ...panelFaultIds],
+    faultName: activeFault?.name || (hasPanelFault ? panelFaultType : ''),
+    panelFaultIds,
+    panelFaultType,
   };
 
   const activeItems = customItems || panelItems;
