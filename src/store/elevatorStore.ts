@@ -52,6 +52,9 @@ interface ElevatorState {
   // Info panel
   infoPanelOpen: boolean;
 
+  // Inspection mode (car-top revision)
+  inspectionMode: boolean;
+
   // Animation state
   animationState: {
     cabinY: number;
