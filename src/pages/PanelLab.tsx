@@ -1,4 +1,5 @@
 import Header from '@/components/layout/Header';
+import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
 import { useState, useRef, useCallback, useMemo } from 'react';
 import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize, Settings, BarChart3 } from 'lucide-react';
