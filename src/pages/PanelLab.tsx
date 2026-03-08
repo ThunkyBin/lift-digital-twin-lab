@@ -139,6 +139,7 @@ const PanelLab = () => {
               <h1 className="text-lg font-bold text-foreground">{panelConfig.title}</h1>
               <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
+            <ModuleCompleteButton moduleId="panel" />
             <ElevatorTypeSelector />
             <SpeedSelector />
             <ControllerBoardSelector />
