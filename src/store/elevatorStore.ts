@@ -260,6 +260,9 @@ interface ElevatorState {
   // Inspection mode (car-top revision)
   inspectionMode: boolean;
 
+  // Rated speed setting
+  ratedSpeed: number;
+
   // Animation state
   animationState: {
     cabinY: number;
