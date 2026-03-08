@@ -704,4 +704,307 @@ export const soundEngine = {
   setVolume(v: number) {
     if (masterGain) masterGain.gain.value = Math.max(0, Math.min(1, v));
   },
+
+  // ===== Panel Lab Sound Effects =====
+
+  /** Multimetre süreklilik bip sesi — kısa keskin beep */
+  multimeterBeep() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 2400;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.2, t);
+    g.gain.setValueAtTime(0.2, t + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.22);
+  },
+
+  /** Multimetre "açık devre" sesi — kısa düşük ton */
+  multimeterOpen() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 400;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.1);
+  },
+
+  /** Multimetre kademe tıklaması — mod değiştirirken */
+  multimeterClick() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    const buf = createNoiseBuffer(ctx, 0.012, (p) => Math.exp(-p * 30));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 5000;
+    bp.Q.value = 12;
+    const g = ctx.createGain();
+    g.gain.value = 0.25;
+    src.connect(bp).connect(g).connect(master);
+    src.start(t);
+  },
+
+  /** Multimetre prob bağlantı sesi — metal temas tıkı */
+  multimeterProbeTouch() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(3500, t);
+    osc.frequency.exponentialRampToValueAtTime(1500, t + 0.02);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.04);
+
+    // Metallic scratch
+    const buf = createNoiseBuffer(ctx, 0.025, (p) => Math.exp(-p * 20) * 0.08);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 4000;
+    src.connect(hp).connect(master);
+    src.start(t);
+  },
+
+  /** Sigorta atma sesi — patlama + ark */
+  fuseBlown() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    // Sharp pop
+    const buf = createNoiseBuffer(ctx, 0.06, (p) => p < 0.05 ? 1 : Math.exp(-(p - 0.05) * 15));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = 0.5;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 3000;
+    bp.Q.value = 2;
+    src.connect(bp).connect(g).connect(master);
+    src.start(t);
+
+    // Electric crackle after
+    const crk = ctx.createOscillator();
+    crk.type = 'sawtooth';
+    crk.frequency.value = 80;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.08, t + 0.05);
+    cg.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    crk.connect(cg).connect(master);
+    crk.start(t + 0.05);
+    crk.stop(t + 0.2);
+  },
+
+  /** Termik röle trip sesi — mekanik snap */
+  thermalTrip() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    // Mechanical snap
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(600, t);
+    osc.frequency.exponentialRampToValueAtTime(200, t + 0.04);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.08);
+
+    // Plastic click
+    const buf = createNoiseBuffer(ctx, 0.03, (p) => Math.exp(-p * 25));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 6000;
+    bp.Q.value = 8;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.2;
+    src.connect(bp).connect(ng).connect(master);
+    src.start(t + 0.01);
+  },
+
+  /** Şalter açma/kapama sesi — ağır mekanik geçiş */
+  breakerToggle() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    // Heavy mechanical thunk
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(250, t);
+    osc.frequency.exponentialRampToValueAtTime(50, t + 0.08);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.45, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.15);
+
+    // Impact noise
+    const buf = createNoiseBuffer(ctx, 0.06, (p) => Math.exp(-p * 10));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 2000;
+    bp.Q.value = 3;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.3;
+    src.connect(bp).connect(ng).connect(master);
+    src.start(t);
+
+    // Metallic ring-out
+    const ring = ctx.createOscillator();
+    ring.type = 'sine';
+    ring.frequency.value = 3800;
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.05, t + 0.02);
+    rg.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    ring.connect(rg).connect(master);
+    ring.start(t + 0.02);
+    ring.stop(t + 0.35);
+  },
+
+  /** VFD fan sesi — sürekli cooling fan */
+  vfdFanBurst(durationMs = 1500) {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+    const dur = durationMs / 1000;
+
+    const buf = createNoiseBuffer(ctx, dur, (p) => {
+      const env = Math.sin(p * Math.PI);
+      return env * 0.06;
+    });
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1500;
+    bp.Q.value = 1.5;
+    src.connect(bp).connect(master);
+    src.start(t);
+
+    // Fan motor whine
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, t);
+    osc.frequency.linearRampToValueAtTime(320, t + dur * 0.3);
+    osc.frequency.linearRampToValueAtTime(280, t + dur);
+    const fg = ctx.createGain();
+    fg.gain.setValueAtTime(0, t);
+    fg.gain.linearRampToValueAtTime(0.025, t + 0.2);
+    fg.gain.setValueAtTime(0.025, t + dur - 0.2);
+    fg.gain.linearRampToValueAtTime(0, t + dur);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 600;
+    osc.connect(lp).connect(fg).connect(master);
+    osc.start(t);
+    osc.stop(t + dur);
+  },
+
+  /** Pano arıza alarmı — sürekli uyarı sireni */
+  panelFaultAlarm(durationMs = 3000) {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+    const dur = durationMs / 1000;
+
+    // Two-tone siren
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    // Alternate between 800Hz and 1200Hz
+    const lfo = ctx.createOscillator();
+    lfo.type = 'square';
+    lfo.frequency.value = 3; // 3 Hz switching
+    const lfoG = ctx.createGain();
+    lfoG.gain.value = 200; // ±200Hz modulation
+    lfo.connect(lfoG).connect(osc.frequency);
+    osc.frequency.value = 1000;
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.1);
+    g.gain.setValueAtTime(0.1, t + dur - 0.2);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2500;
+
+    osc.connect(lp).connect(g).connect(master);
+    osc.start(t);
+    lfo.start(t);
+    osc.stop(t + dur);
+    lfo.stop(t + dur);
+  },
+
+  /** Teşhis tamamlama sesi — başarı melodisi */
+  diagnosticComplete() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    // Rising success tones: C5 → E5 → G5
+    [523, 659, 784].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const g = ctx.createGain();
+      const start = t + i * 0.12;
+      g.gain.setValueAtTime(0.18, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+      osc.connect(g).connect(master);
+      osc.start(start);
+      osc.stop(start + 0.3);
+    });
+  },
+
+  /** Ölçüm tamamlama sesi — kısa onay tonu */
+  measurementDone() {
+    if (!enabled) return;
+    const { ctx, master } = getCtx();
+    const t = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.1, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  },
 };
