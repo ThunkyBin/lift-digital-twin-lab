@@ -280,78 +280,18 @@ const GearedAssembly = () => {
   );
 };
 
-// ─── Hydraulic: Piston, pump unit, tank ───
+// ─── Hydraulic: PBR Assembly ───
 const HydraulicAssembly = () => {
-  const pistonRef = useRef<THREE.Group>(null);
-
-  // Animate piston with cabin
-  useFrame(() => {
-    const cabinY = useElevatorStore.getState().animationState.cabinY;
-    if (pistonRef.current) pistonRef.current.scale.y = 1 + cabinY * 0.15;
-  });
-
-  const staticIds = ['speed-governor', 'guide-rails', 'buffers', 'main-switch', 'control-board',
-    'main-contactor', 'brake-contactor'];
+  const staticIds = ['speed-governor', 'guide-rails', 'buffers', 'control-board'];
   const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
 
   return (
     <>
       {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
-
-      {/* ── Hydraulic Cylinder (fixed) ── */}
-      <CustomPart position={[-1.3, 1, 0]} scale={[0.35, 8, 0.35]} color="#6b7280" label="Hidrolik Silindir" meshType="cylinder" metalness={0.8} roughness={0.2} />
-      
-      {/* ── Piston rod (extends with cabin) ── */}
-      <group ref={pistonRef} position={[-1.3, -1.5, 0]}>
-        <mesh>
-          <cylinderGeometry args={[0.08, 0.08, 5, 12]} />
-          <meshStandardMaterial color="#d1d5db" metalness={0.9} roughness={0.1} />
-        </mesh>
-      </group>
-
-      {/* ── Piston head (chrome) ── */}
-      <mesh position={[-1.3, 4.8, 0]}>
-        <cylinderGeometry args={[0.16, 0.16, 0.12, 16]} />
-        <meshStandardMaterial color="#e5e7eb" metalness={0.95} roughness={0.05} />
-      </mesh>
-
-      {/* ── Hydraulic Pump Unit (at ground level) ── */}
-      <group position={[-2.5, -4.2, 1]}>
-        {/* Tank */}
-        <CustomPart position={[0, 0, 0]} scale={[1.0, 0.8, 0.6]} color="#1f2937" label="Hidrolik Tank" metalness={0.7} roughness={0.3} />
-        {/* Pump motor */}
-        <CustomPart position={[0.7, 0.2, 0]} scale={[0.5, 0.5, 0.5]} color="#1e40af" label="Pompa Motoru" meshType="cylinder" metalness={0.65} roughness={0.35} />
-        {/* Pump body */}
-        <CustomPart position={[0.35, -0.1, 0]} scale={[0.3, 0.3, 0.3]} color="#4b5563" label="Hidrolik Pompa" meshType="cylinder" metalness={0.75} roughness={0.25} />
-        {/* Oil level sight glass */}
-        <mesh position={[-0.51, 0.1, 0]}>
-          <boxGeometry args={[0.02, 0.4, 0.08]} />
-          <meshStandardMaterial color="#fbbf24" transparent opacity={0.6} metalness={0.3} roughness={0.1} />
-        </mesh>
-        {/* Pressure gauge */}
-        <mesh position={[0.2, 0.45, 0.31]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.08, 0.08, 0.03, 16]} />
-          <meshStandardMaterial color="#f8fafc" metalness={0.4} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* ── Valve block ── */}
-      <CustomPart position={[-1.8, -3.5, 0]} scale={[0.4, 0.5, 0.3]} color="#374151" label="Valf Bloğu" metalness={0.7} roughness={0.3} />
-
-      {/* ── Hydraulic hoses ── */}
-      {[0, 0.15].map((z, i) => (
-        <mesh key={`hose-${i}`} position={[-1.8, -1.5, z]}>
-          <cylinderGeometry args={[0.03, 0.03, 4, 8]} />
-          <meshStandardMaterial color="#111827" metalness={0.3} roughness={0.8} />
-        </mesh>
-      ))}
-
-      {/* ── Manual lowering valve ── */}
-      <CustomPart position={[-2.2, -3.8, 0.5]} scale={[0.15, 0.25, 0.15]} color="#dc2626" label="Manuel İniş Valfi" meshType="cylinder" metalness={0.5} roughness={0.5} />
-
+      <HydraulicPBRAssembly />
       <Html position={[0, 6, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          🛢️ HİDROLİK ASANSÖR
+          🛢️ HİDROLİK ASANSÖR (PBR)
         </div>
       </Html>
     </>
