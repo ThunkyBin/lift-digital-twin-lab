@@ -223,6 +223,7 @@ const defaultIOSignals: IOSignal[] = [
 
 export const useElevatorStore = create<ElevatorState>((set, get) => ({
   elevatorType: 'mrl-gearless',
+  controllerBoard: 'arl-200s' as ControllerBoardId,
   selectedComponentId: null,
   hoveredComponentId: null,
   visibleCategories: [...allCategories],
