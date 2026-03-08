@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion';
+import { useElevatorStore } from '@/store/elevatorStore';
+import { faultScenarios } from '@/data/elevatorComponents';
 
 export interface PanelItem {
   id: string;
@@ -9,12 +11,11 @@ export interface PanelItem {
   y: number;
   w: number;
   h: number;
-  componentId?: string; // links to elevatorComponents
+  componentId?: string;
   status?: 'on' | 'off' | 'fault';
   rating?: string;
 }
 
-// Realistic control panel layout - items positioned on DIN rails
 export const panelItems: PanelItem[] = [
   // === TOP ROW - Main power section (DIN Rail 1) ===
   { id: 'q1', label: 'Ana Şalter', labelEn: 'Q1 - Main Switch', type: 'breaker', x: 60, y: 80, w: 50, h: 80, componentId: 'main-switch', status: 'on', rating: '3x63A' },
@@ -26,7 +27,6 @@ export const panelItems: PanelItem[] = [
   { id: 'f5', label: 'Aydınlatma Sigortası', labelEn: 'F5 - Lighting Fuse', type: 'fuse', x: 334, y: 80, w: 24, h: 80, rating: '10A gG' },
   { id: 'tr1', label: 'Trafo', labelEn: 'TR1 - Transformer', type: 'transformer', x: 378, y: 80, w: 55, h: 80, rating: '400/24V 100VA' },
   { id: 'f6', label: 'Fren Sigortası', labelEn: 'F6 - Brake Fuse', type: 'fuse', x: 453, y: 80, w: 24, h: 80, rating: '10A gG' },
-
   // === MIDDLE ROW - Motor control (DIN Rail 2) ===
   { id: 'km1', label: 'Ana Kontaktör', labelEn: 'KM1 - Main Contactor', type: 'contactor', x: 60, y: 230, w: 55, h: 90, componentId: 'main-contactor', status: 'off', rating: 'LC1-D25' },
   { id: 'km2', label: 'Yukarı Kontaktör', labelEn: 'KM2 - Up Contactor', type: 'contactor', x: 130, y: 230, w: 55, h: 90, componentId: 'main-contactor', status: 'off', rating: 'LC1-D18' },
@@ -34,7 +34,6 @@ export const panelItems: PanelItem[] = [
   { id: 'km4', label: 'Fren Kontaktörü', labelEn: 'KM4 - Brake Contactor', type: 'contactor', x: 270, y: 230, w: 55, h: 90, componentId: 'brake', status: 'off', rating: 'LC1-D09' },
   { id: 'ol1', label: 'Termik Röle', labelEn: 'OL1 - Thermal Overload', type: 'relay', x: 340, y: 230, w: 50, h: 90, rating: '12-18A' },
   { id: 'vfd', label: 'VVVF Sürücü', labelEn: 'VFD - Variable Freq Drive', type: 'drive', x: 410, y: 210, w: 90, h: 130, componentId: 'vvvf-drive', status: 'on', rating: '7.5kW' },
-
   // === BOTTOM ROW - Control & I/O (DIN Rail 3) ===
   { id: 'plc1', label: 'Kumanda Kartı', labelEn: 'PLC - Main Controller', type: 'plc', x: 60, y: 410, w: 100, h: 90, componentId: 'control-board', status: 'on' },
   { id: 'k1', label: 'Emniyet Rölesi', labelEn: 'K1 - Safety Relay', type: 'relay', x: 175, y: 410, w: 40, h: 70, rating: 'PNOZ X3' },
@@ -42,21 +41,18 @@ export const panelItems: PanelItem[] = [
   { id: 'k3', label: 'Deprem Rölesi', labelEn: 'K3 - Seismic Relay', type: 'relay', x: 275, y: 410, w: 40, h: 70, rating: '24VDC' },
   { id: 'ard', label: 'Kurtarıcı (ARD)', labelEn: 'ARD - Rescue Device', type: 'plc', x: 335, y: 410, w: 70, h: 90, componentId: 'rescue-device', status: 'on', rating: '24V/7Ah' },
   { id: 'tb1', label: 'Klemens Barası', labelEn: 'TB1 - Terminal Block', type: 'terminal', x: 425, y: 410, w: 80, h: 60 },
-
   // === Cable channels ===
   { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 40, y: 170, w: 475, h: 20 },
   { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 40, y: 345, w: 475, h: 20 },
   { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 40, y: 510, w: 475, h: 20 },
   { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 20, y: 60, w: 20, h: 475 },
   { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 520, y: 60, w: 20, h: 475 },
-
   // === DIN Rails ===
   { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 45, y: 74, w: 465, h: 6 },
   { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 45, y: 224, w: 465, h: 6 },
   { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 45, y: 404, w: 465, h: 6 },
 ];
 
-// Type-based color mapping
 const typeColors: Record<PanelItem['type'], { fill: string; stroke: string; accent: string }> = {
   contactor: { fill: 'hsl(var(--card))', stroke: 'hsl(var(--steel))', accent: 'hsl(var(--safety-blue))' },
   fuse: { fill: 'hsl(220 14% 14%)', stroke: 'hsl(var(--steel))', accent: 'hsl(var(--safety-yellow))' },
@@ -76,132 +72,304 @@ interface Props {
   onSelect: (id: string | null) => void;
 }
 
-// Individual renderers per type
-const ContactorSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['contactor'] }) => (
-  <g>
-    <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2} fill={colors.fill} stroke={colors.stroke} strokeWidth={1} />
-    {/* Coil symbol */}
-    <rect x={item.x + 5} y={item.y + item.h - 28} width={item.w - 10} height={18} rx={1} fill="none" stroke={colors.accent} strokeWidth={0.8} />
-    <text x={item.x + item.w / 2} y={item.y + item.h - 16} textAnchor="middle" fill={colors.accent} fontSize="7" fontFamily="JetBrains Mono">A1-A2</text>
-    {/* Contact indicators */}
-    {[0, 1, 2].map(i => (
-      <g key={i}>
-        <circle cx={item.x + 12 + i * 14} cy={item.y + 14} r={3} fill="none" stroke={colors.accent} strokeWidth={0.7} />
-        <line x1={item.x + 12 + i * 14} y1={item.y + 20} x2={item.x + 12 + i * 14} y2={item.y + 30}
-          stroke={item.status === 'on' ? 'hsl(var(--safety-green))' : 'hsl(var(--steel))'} strokeWidth={1.2} />
-      </g>
-    ))}
-    {/* Status LED */}
-    <circle cx={item.x + item.w - 8} cy={item.y + 8} r={3}
-      fill={item.status === 'on' ? 'hsl(var(--safety-green))' : item.status === 'fault' ? 'hsl(var(--safety-red))' : 'hsl(var(--steel-dark))'} />
-    {/* Label */}
-    <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 2} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="500">{item.labelEn.split(' - ')[0]}</text>
-    {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 14} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">{item.rating}</text>}
-  </g>
-);
+// === Live state helper type ===
+interface LiveState {
+  contactorPulled: boolean;
+  isMoving: boolean;
+  brakeOpen: boolean;
+  direction: 'up' | 'down' | 'idle';
+  driveFreq: number;
+  driveVoltage: number;
+  motorCurrent: number;
+  safetyChainOk: boolean;
+  hasFault: boolean;
+  affectedComponents: string[];
+  faultName: string;
+}
 
-const FuseSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['fuse'] }) => (
-  <g>
-    <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={1} fill={colors.fill} stroke={colors.stroke} strokeWidth={0.8} />
-    {/* Fuse body */}
-    <rect x={item.x + 4} y={item.y + 18} width={item.w - 8} height={item.h - 36} rx={3} fill="none" stroke={colors.accent} strokeWidth={1} />
-    <line x1={item.x + item.w / 2} y1={item.y + 22} x2={item.x + item.w / 2} y2={item.y + item.h - 22}
-      stroke={colors.accent} strokeWidth={0.8} strokeDasharray="2,2" />
-    {/* Terminal dots */}
-    <circle cx={item.x + item.w / 2} cy={item.y + 8} r={2.5} fill="hsl(var(--copper))" />
-    <circle cx={item.x + item.w / 2} cy={item.y + item.h - 8} r={2.5} fill="hsl(var(--copper))" />
-    {/* Rating */}
-    {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
-    <text x={item.x + item.w / 2} y={item.y - 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono">{item.labelEn.split(' - ')[0] || item.id.toUpperCase()}</text>
-  </g>
-);
+// === ANIMATED COMPONENT RENDERERS ===
 
-const BreakerSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['breaker'] }) => (
-  <g>
-    <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2} fill={colors.fill} stroke={colors.stroke} strokeWidth={1.2} />
-    {/* Handle */}
-    <rect x={item.x + 10} y={item.y + 15} width={item.w - 20} height={25} rx={3} fill={item.status === 'on' ? 'hsl(var(--safety-green))' : colors.accent} />
-    <text x={item.x + item.w / 2} y={item.y + 32} textAnchor="middle" fill="hsl(var(--background))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
-      {item.status === 'on' ? 'ON' : 'OFF'}
-    </text>
-    {/* Phase labels */}
-    {['L1', 'L2', 'L3'].map((p, i) => (
-      <text key={p} x={item.x + 10 + i * 14} y={item.y + 56} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="5" fontFamily="JetBrains Mono">{p}</text>
-    ))}
-    {/* Terminals */}
-    {[0, 1, 2].map(i => (
-      <g key={i}>
-        <circle cx={item.x + 10 + i * 14} cy={item.y + 8} r={2.5} fill="hsl(var(--copper))" />
-        <circle cx={item.x + 10 + i * 14} cy={item.y + item.h - 8} r={2.5} fill="hsl(var(--copper))" />
-      </g>
-    ))}
-    <text x={item.x + item.w / 2} y={item.y - 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">Q1</text>
-    {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
-  </g>
-);
+const ContactorSVG = ({ item, colors, live }: { item: PanelItem; colors: typeof typeColors['contactor']; live: LiveState }) => {
+  // Determine if THIS contactor is pulled based on its role
+  const isPulled = item.id === 'km1' ? live.contactorPulled
+    : item.id === 'km2' ? (live.isMoving && live.direction === 'up')
+    : item.id === 'km3' ? (live.isMoving && live.direction === 'down')
+    : item.id === 'km4' ? live.brakeOpen
+    : false;
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
 
-const DriveSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['drive'] }) => (
-  <g>
-    <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={3} fill={colors.fill} stroke={colors.stroke} strokeWidth={1.5} />
-    {/* Display area */}
-    <rect x={item.x + 8} y={item.y + 12} width={item.w - 16} height={28} rx={2} fill="hsl(220 20% 6%)" stroke={colors.accent} strokeWidth={0.5} />
-    <text x={item.x + item.w / 2} y={item.y + 28} textAnchor="middle" fill={colors.accent} fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold">0.0 Hz</text>
-    {/* Brand area */}
-    <text x={item.x + item.w / 2} y={item.y + 55} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono">VVVF</text>
-    <text x={item.x + item.w / 2} y={item.y + 67} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">{item.rating}</text>
-    {/* Status LEDs */}
-    {['RUN', 'FLT', 'PWR'].map((l, i) => (
-      <g key={l}>
-        <circle cx={item.x + 18 + i * 22} cy={item.y + item.h - 25} r={3}
-          fill={l === 'PWR' && item.status === 'on' ? 'hsl(var(--safety-green))' : l === 'FLT' && item.status === 'fault' ? 'hsl(var(--safety-red))' : 'hsl(var(--steel-dark))'} />
-        <text x={item.x + 18 + i * 22} y={item.y + item.h - 16} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{l}</text>
-      </g>
-    ))}
-    {/* Terminal screws bottom */}
-    {[0, 1, 2, 3, 4, 5].map(i => (
-      <circle key={i} cx={item.x + 10 + i * 13} cy={item.y + item.h - 6} r={2} fill="hsl(var(--copper))" />
-    ))}
-    <text x={item.x + item.w / 2} y={item.y - 4} textAnchor="middle" fill={colors.accent} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">VFD</text>
-  </g>
-);
+  return (
+    <g>
+      <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2}
+        fill={isFaulted ? 'hsl(var(--safety-red) / 0.1)' : colors.fill}
+        stroke={isFaulted ? 'hsl(var(--safety-red))' : isPulled ? 'hsl(var(--safety-green))' : colors.stroke}
+        strokeWidth={isFaulted ? 2 : isPulled ? 1.5 : 1} />
 
-const PLCSvg = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['plc'] }) => (
-  <g>
-    <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2} fill={colors.fill} stroke={colors.stroke} strokeWidth={1.2} />
-    {/* Top LED row */}
-    {Array.from({ length: Math.min(8, Math.floor((item.w - 10) / 8)) }).map((_, i) => (
-      <circle key={i} cx={item.x + 8 + i * 8} cy={item.y + 12} r={2}
-        fill={i % 3 === 0 ? 'hsl(var(--safety-green))' : 'hsl(var(--steel-dark))'} />
-    ))}
-    {/* Label */}
-    <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="500">
-      {item.id === 'plc1' ? 'MAIN CPU' : item.id === 'ard' ? 'ARD' : item.label}
-    </text>
-    {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 16} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
-    {/* Terminal screws */}
-    {Array.from({ length: Math.floor((item.w - 10) / 10) }).map((_, i) => (
-      <circle key={i} cx={item.x + 8 + i * 10} cy={item.y + item.h - 7} r={1.8} fill="hsl(var(--copper))" />
-    ))}
-    {/* Status LED */}
-    <circle cx={item.x + item.w - 10} cy={item.y + 12} r={3}
-      fill={item.status === 'on' ? 'hsl(var(--safety-green))' : item.status === 'fault' ? 'hsl(var(--safety-red))' : 'hsl(var(--steel-dark))'} />
-  </g>
-);
+      {/* Animated armature / moving part */}
+      <motion.rect
+        x={item.x + 5} y={item.y + item.h - 28} width={item.w - 10} height={18} rx={1}
+        fill={isPulled ? 'hsl(var(--safety-blue) / 0.15)' : 'none'}
+        stroke={isPulled ? 'hsl(var(--safety-green))' : colors.accent}
+        strokeWidth={isPulled ? 1.2 : 0.8}
+        animate={{ y: isPulled ? item.y + item.h - 30 : item.y + item.h - 28 }}
+        transition={{ type: 'spring', stiffness: 800, damping: 15 }}
+      />
+      <text x={item.x + item.w / 2} y={item.y + item.h - 16} textAnchor="middle" fill={isPulled ? 'hsl(var(--safety-green))' : colors.accent} fontSize="7" fontFamily="JetBrains Mono">A1-A2</text>
 
-const RelaySVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['relay'] }) => (
-  <g>
-    <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={1.5} fill={colors.fill} stroke={colors.stroke} strokeWidth={0.8} />
-    <circle cx={item.x + item.w / 2} cy={item.y + 18} r={6} fill="none" stroke={colors.accent} strokeWidth={0.8} />
-    <text x={item.x + item.w / 2} y={item.y + 20} textAnchor="middle" fill={colors.accent} fontSize="6" fontFamily="JetBrains Mono">K</text>
-    <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 10} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="5.5" fontFamily="JetBrains Mono">{item.id.toUpperCase()}</text>
-    {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h - 8} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="4.5" fontFamily="JetBrains Mono">{item.rating}</text>}
-  </g>
-);
+      {/* Contact indicators with animation */}
+      {[0, 1, 2].map(i => (
+        <g key={i}>
+          <circle cx={item.x + 12 + i * 14} cy={item.y + 14} r={3} fill="none" stroke={isPulled ? 'hsl(var(--safety-green))' : colors.accent} strokeWidth={0.7} />
+          <motion.line
+            x1={item.x + 12 + i * 14} y1={item.y + 20}
+            x2={item.x + 12 + i * 14}
+            animate={{ y2: isPulled ? item.y + 30 : item.y + 26, x2: isPulled ? item.x + 12 + i * 14 : item.x + 15 + i * 14 }}
+            transition={{ type: 'spring', stiffness: 600, damping: 20 }}
+            stroke={isPulled ? 'hsl(var(--safety-green))' : 'hsl(var(--steel))'}
+            strokeWidth={1.5}
+          />
+        </g>
+      ))}
+
+      {/* Status LED - animated */}
+      <motion.circle cx={item.x + item.w - 8} cy={item.y + 8} r={3}
+        animate={{
+          fill: isFaulted ? 'hsl(var(--safety-red))' : isPulled ? 'hsl(var(--safety-green))' : 'hsl(var(--steel-dark))',
+        }}
+      />
+      {isPulled && (
+        <motion.circle cx={item.x + item.w - 8} cy={item.y + 8} r={5} fill="none"
+          stroke="hsl(var(--safety-green))" strokeWidth={0.5}
+          animate={{ r: [5, 8, 5], opacity: [0.6, 0, 0.6] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        />
+      )}
+      {isFaulted && (
+        <motion.rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2}
+          fill="hsl(var(--safety-red))" 
+          animate={{ opacity: [0.05, 0.15, 0.05] }}
+          transition={{ duration: 1, repeat: Infinity }}
+        />
+      )}
+
+      <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 2} textAnchor="middle"
+        fill={isFaulted ? 'hsl(var(--safety-red))' : isPulled ? 'hsl(var(--safety-green))' : 'hsl(var(--foreground))'}
+        fontSize="7" fontFamily="JetBrains Mono" fontWeight="500">{item.labelEn.split(' - ')[0]}</text>
+      {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 14} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">{item.rating}</text>}
+    </g>
+  );
+};
+
+const FuseSVG = ({ item, colors, live }: { item: PanelItem; colors: typeof typeColors['fuse']; live: LiveState }) => {
+  // Fuse blown if there's a fuse fault active
+  const isBlown = live.hasFault && live.faultName.toLowerCase().includes('sigorta');
+  return (
+    <g>
+      <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={1}
+        fill={isBlown ? 'hsl(var(--safety-red) / 0.08)' : colors.fill}
+        stroke={isBlown ? 'hsl(var(--safety-red))' : colors.stroke}
+        strokeWidth={isBlown ? 1.5 : 0.8} />
+
+      {/* Fuse body - changes color when blown */}
+      <motion.rect x={item.x + 4} y={item.y + 18} width={item.w - 8} height={item.h - 36} rx={3}
+        fill={isBlown ? 'hsl(var(--safety-red) / 0.2)' : 'none'}
+        stroke={isBlown ? 'hsl(var(--safety-red))' : colors.accent}
+        strokeWidth={1}
+        animate={isBlown ? { opacity: [0.6, 1, 0.6] } : { opacity: 1 }}
+        transition={isBlown ? { duration: 1.2, repeat: Infinity } : {}}
+      />
+      {/* Fuse wire — broken when blown */}
+      {isBlown ? (
+        <>
+          <line x1={item.x + item.w / 2} y1={item.y + 22} x2={item.x + item.w / 2} y2={item.y + item.h / 2 - 4}
+            stroke="hsl(var(--safety-red))" strokeWidth={0.8} />
+          <line x1={item.x + item.w / 2} y1={item.y + item.h / 2 + 4} x2={item.x + item.w / 2} y2={item.y + item.h - 22}
+            stroke="hsl(var(--safety-red))" strokeWidth={0.8} />
+          {/* Break indicator */}
+          <motion.text x={item.x + item.w / 2} y={item.y + item.h / 2 + 3} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="8" fontFamily="JetBrains Mono"
+            animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 0.8, repeat: Infinity }}>✕</motion.text>
+        </>
+      ) : (
+        <line x1={item.x + item.w / 2} y1={item.y + 22} x2={item.x + item.w / 2} y2={item.y + item.h - 22}
+          stroke={colors.accent} strokeWidth={0.8} strokeDasharray="2,2" />
+      )}
+
+      <circle cx={item.x + item.w / 2} cy={item.y + 8} r={2.5} fill={isBlown ? 'hsl(var(--steel))' : 'hsl(var(--copper))'} />
+      <circle cx={item.x + item.w / 2} cy={item.y + item.h - 8} r={2.5} fill={isBlown ? 'hsl(var(--steel))' : 'hsl(var(--copper))'} />
+      {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h + 10} textAnchor="middle" fill={isBlown ? 'hsl(var(--safety-red))' : 'hsl(var(--muted-foreground))'} fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
+      <text x={item.x + item.w / 2} y={item.y - 4} textAnchor="middle" fill={isBlown ? 'hsl(var(--safety-red))' : 'hsl(var(--foreground))'} fontSize="6" fontFamily="JetBrains Mono">{item.labelEn.split(' - ')[0] || item.id.toUpperCase()}</text>
+    </g>
+  );
+};
+
+const BreakerSVG = ({ item, colors, live }: { item: PanelItem; colors: typeof typeColors['breaker']; live: LiveState }) => {
+  const isOn = live.safetyChainOk;
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  return (
+    <g>
+      <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2}
+        fill={isFaulted ? 'hsl(var(--safety-red) / 0.1)' : colors.fill}
+        stroke={isFaulted ? 'hsl(var(--safety-red))' : colors.stroke} strokeWidth={1.2} />
+      {/* Animated handle */}
+      <motion.rect x={item.x + 10} width={item.w - 20} height={25} rx={3}
+        animate={{
+          y: isOn ? item.y + 15 : item.y + 40,
+          fill: isFaulted ? 'hsl(var(--safety-red))' : isOn ? 'hsl(var(--safety-green))' : 'hsl(var(--steel))',
+        }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      />
+      <motion.text x={item.x + item.w / 2} textAnchor="middle" fill="hsl(var(--background))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold"
+        animate={{ y: isOn ? item.y + 32 : item.y + 57 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      >
+        {isFaulted ? 'TRIP' : isOn ? 'ON' : 'OFF'}
+      </motion.text>
+      {['L1', 'L2', 'L3'].map((p, i) => (
+        <text key={p} x={item.x + 10 + i * 14} y={item.y + 56} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="5" fontFamily="JetBrains Mono">{p}</text>
+      ))}
+      {[0, 1, 2].map(i => (
+        <g key={i}>
+          <circle cx={item.x + 10 + i * 14} cy={item.y + 8} r={2.5} fill="hsl(var(--copper))" />
+          <circle cx={item.x + 10 + i * 14} cy={item.y + item.h - 8} r={2.5} fill="hsl(var(--copper))" />
+        </g>
+      ))}
+      <text x={item.x + item.w / 2} y={item.y - 4} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">Q1</text>
+      {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
+    </g>
+  );
+};
+
+const DriveSVG = ({ item, colors, live }: { item: PanelItem; colors: typeof typeColors['drive']; live: LiveState }) => {
+  const freq = live.driveFreq;
+  const isRunning = live.isMoving;
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+
+  return (
+    <g>
+      <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={3}
+        fill={colors.fill}
+        stroke={isFaulted ? 'hsl(var(--safety-red))' : isRunning ? 'hsl(var(--safety-green))' : colors.stroke}
+        strokeWidth={isFaulted ? 2 : isRunning ? 1.8 : 1.5} />
+
+      {/* Live display area */}
+      <rect x={item.x + 8} y={item.y + 12} width={item.w - 16} height={28} rx={2}
+        fill={isFaulted ? 'hsl(0 70% 8%)' : 'hsl(220 20% 6%)'}
+        stroke={isFaulted ? 'hsl(var(--safety-red))' : isRunning ? 'hsl(var(--safety-green))' : colors.accent} strokeWidth={0.5} />
+      
+      {/* Live frequency display */}
+      <motion.text x={item.x + item.w / 2} y={item.y + 28} textAnchor="middle"
+        fill={isFaulted ? 'hsl(var(--safety-red))' : isRunning ? 'hsl(var(--safety-green))' : colors.accent}
+        fontSize="10" fontFamily="JetBrains Mono" fontWeight="bold"
+        animate={isRunning ? { opacity: [1, 0.7, 1] } : { opacity: 1 }}
+        transition={isRunning ? { duration: 0.5, repeat: Infinity } : {}}
+      >
+        {isFaulted ? 'ERR' : `${freq.toFixed(1)} Hz`}
+      </motion.text>
+
+      {/* Voltage line */}
+      <text x={item.x + item.w / 2} y={item.y + 48} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">
+        {isFaulted ? 'FAULT' : `${live.driveVoltage.toFixed(0)} V  ${live.motorCurrent.toFixed(1)} A`}
+      </text>
+
+      <text x={item.x + item.w / 2} y={item.y + 62} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono">VVVF</text>
+      <text x={item.x + item.w / 2} y={item.y + 74} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="6" fontFamily="JetBrains Mono">{item.rating}</text>
+
+      {/* Animated Status LEDs */}
+      {['RUN', 'FLT', 'PWR'].map((l, i) => {
+        const ledColor = l === 'RUN' && isRunning ? 'hsl(var(--safety-green))'
+          : l === 'FLT' && isFaulted ? 'hsl(var(--safety-red))'
+          : l === 'PWR' && !isFaulted ? 'hsl(var(--safety-green))'
+          : 'hsl(var(--steel-dark))';
+        const shouldPulse = (l === 'RUN' && isRunning) || (l === 'FLT' && isFaulted);
+        return (
+          <g key={l}>
+            <motion.circle cx={item.x + 18 + i * 22} cy={item.y + item.h - 25} r={3}
+              fill={ledColor}
+              animate={shouldPulse ? { opacity: [1, 0.3, 1] } : { opacity: 1 }}
+              transition={shouldPulse ? { duration: l === 'FLT' ? 0.5 : 1, repeat: Infinity } : {}}
+            />
+            {shouldPulse && (
+              <motion.circle cx={item.x + 18 + i * 22} cy={item.y + item.h - 25} r={5}
+                fill="none" stroke={ledColor} strokeWidth={0.5}
+                animate={{ r: [5, 8], opacity: [0.5, 0] }}
+                transition={{ duration: 1, repeat: Infinity }}
+              />
+            )}
+            <text x={item.x + 18 + i * 22} y={item.y + item.h - 16} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{l}</text>
+          </g>
+        );
+      })}
+
+      {[0, 1, 2, 3, 4, 5].map(i => (
+        <circle key={i} cx={item.x + 10 + i * 13} cy={item.y + item.h - 6} r={2} fill="hsl(var(--copper))" />
+      ))}
+      <text x={item.x + item.w / 2} y={item.y - 4} textAnchor="middle" fill={isRunning ? 'hsl(var(--safety-green))' : colors.accent} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">VFD</text>
+    </g>
+  );
+};
+
+const PLCSvg = ({ item, colors, live }: { item: PanelItem; colors: typeof typeColors['plc']; live: LiveState }) => {
+  const isFaulted = live.affectedComponents.includes(item.componentId || '');
+  const isActive = !isFaulted;
+
+  return (
+    <g>
+      <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2}
+        fill={isFaulted ? 'hsl(var(--safety-red) / 0.08)' : colors.fill}
+        stroke={isFaulted ? 'hsl(var(--safety-red))' : colors.stroke} strokeWidth={1.2} />
+      {/* Animated LED row — simulates I/O activity */}
+      {Array.from({ length: Math.min(8, Math.floor((item.w - 10) / 8)) }).map((_, i) => {
+        const isIO = i < 6;
+        const ledActive = isActive && isIO && (live.isMoving ? true : i % 2 === 0);
+        return (
+          <motion.circle key={i} cx={item.x + 8 + i * 8} cy={item.y + 12} r={2}
+            fill={isFaulted ? 'hsl(var(--safety-red))' : ledActive ? 'hsl(var(--safety-green))' : 'hsl(var(--steel-dark))'}
+            animate={live.isMoving && ledActive ? { opacity: [1, 0.2, 1] } : { opacity: 1 }}
+            transition={live.isMoving && ledActive ? { duration: 0.3 + i * 0.1, repeat: Infinity } : {}}
+          />
+        );
+      })}
+      <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 4} textAnchor="middle"
+        fill={isFaulted ? 'hsl(var(--safety-red))' : 'hsl(var(--foreground))'}
+        fontSize="7" fontFamily="JetBrains Mono" fontWeight="500">
+        {item.id === 'plc1' ? (isFaulted ? '⚠ FAULT' : 'MAIN CPU') : item.id === 'ard' ? 'ARD' : item.label}
+      </text>
+      {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 16} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
+      {Array.from({ length: Math.floor((item.w - 10) / 10) }).map((_, i) => (
+        <circle key={i} cx={item.x + 8 + i * 10} cy={item.y + item.h - 7} r={1.8} fill="hsl(var(--copper))" />
+      ))}
+      {/* Status LED */}
+      <motion.circle cx={item.x + item.w - 10} cy={item.y + 12} r={3}
+        fill={isFaulted ? 'hsl(var(--safety-red))' : 'hsl(var(--safety-green))'}
+        animate={isFaulted ? { opacity: [1, 0.3, 1] } : {}}
+        transition={isFaulted ? { duration: 0.5, repeat: Infinity } : {}}
+      />
+    </g>
+  );
+};
+
+const RelaySVG = ({ item, colors, live }: { item: PanelItem; colors: typeof typeColors['relay']; live: LiveState }) => {
+  // K1 = safety relay, active when chain is OK
+  const isActive = item.id === 'k1' ? live.safetyChainOk : true;
+  return (
+    <g>
+      <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={1.5} fill={colors.fill} stroke={colors.stroke} strokeWidth={0.8} />
+      <motion.circle cx={item.x + item.w / 2} cy={item.y + 18} r={6} fill="none"
+        stroke={isActive ? 'hsl(var(--safety-green))' : 'hsl(var(--safety-red))'}
+        strokeWidth={0.8}
+        animate={!isActive ? { opacity: [1, 0.4, 1] } : {}}
+        transition={!isActive ? { duration: 0.8, repeat: Infinity } : {}}
+      />
+      <text x={item.x + item.w / 2} y={item.y + 20} textAnchor="middle" fill={isActive ? 'hsl(var(--safety-green))' : 'hsl(var(--safety-red))'} fontSize="6" fontFamily="JetBrains Mono">K</text>
+      <text x={item.x + item.w / 2} y={item.y + item.h / 2 + 10} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="5.5" fontFamily="JetBrains Mono">{item.id.toUpperCase()}</text>
+      {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h - 8} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="4.5" fontFamily="JetBrains Mono">{item.rating}</text>}
+    </g>
+  );
+};
 
 const TransformerSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['transformer'] }) => (
   <g>
     <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2} fill={colors.fill} stroke={colors.stroke} strokeWidth={1} />
-    {/* Coil symbols */}
     <circle cx={item.x + item.w / 2 - 8} cy={item.y + 35} r={10} fill="none" stroke={colors.accent} strokeWidth={1} />
     <circle cx={item.x + item.w / 2 + 8} cy={item.y + 35} r={10} fill="none" stroke={colors.accent} strokeWidth={1} />
     <text x={item.x + item.w / 2} y={item.y + 60} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono">TR1</text>
@@ -212,7 +380,6 @@ const TransformerSVG = ({ item, colors }: { item: PanelItem; colors: typeof type
 const SurgeSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['surge'] }) => (
   <g>
     <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={2} fill={colors.fill} stroke={colors.stroke} strokeWidth={0.8} />
-    {/* Lightning symbol */}
     <text x={item.x + item.w / 2} y={item.y + 36} textAnchor="middle" fill={colors.accent} fontSize="16">⚡</text>
     <text x={item.x + item.w / 2} y={item.y + 55} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="6" fontFamily="JetBrains Mono">SPD</text>
     {item.rating && <text x={item.x + item.w / 2} y={item.y + item.h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>}
@@ -222,7 +389,6 @@ const SurgeSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors
 const TerminalSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeColors['terminal'] }) => (
   <g>
     <rect x={item.x} y={item.y} width={item.w} height={item.h} rx={1} fill={colors.fill} stroke={colors.stroke} strokeWidth={0.8} />
-    {/* Terminal blocks */}
     {Array.from({ length: 8 }).map((_, i) => (
       <g key={i}>
         <rect x={item.x + 4 + i * 9} y={item.y + 8} width={7} height={item.h - 16} rx={1}
@@ -234,15 +400,15 @@ const TerminalSVG = ({ item, colors }: { item: PanelItem; colors: typeof typeCol
   </g>
 );
 
-const renderItem = (item: PanelItem) => {
+const renderItem = (item: PanelItem, live: LiveState) => {
   const colors = typeColors[item.type];
   switch (item.type) {
-    case 'contactor': return <ContactorSVG item={item} colors={colors} />;
-    case 'fuse': return <FuseSVG item={item} colors={colors} />;
-    case 'breaker': return <BreakerSVG item={item} colors={colors} />;
-    case 'drive': return <DriveSVG item={item} colors={colors} />;
-    case 'plc': return <PLCSvg item={item} colors={colors} />;
-    case 'relay': return <RelaySVG item={item} colors={colors} />;
+    case 'contactor': return <ContactorSVG item={item} colors={colors} live={live} />;
+    case 'fuse': return <FuseSVG item={item} colors={colors} live={live} />;
+    case 'breaker': return <BreakerSVG item={item} colors={colors} live={live} />;
+    case 'drive': return <DriveSVG item={item} colors={colors} live={live} />;
+    case 'plc': return <PLCSvg item={item} colors={colors} live={live} />;
+    case 'relay': return <RelaySVG item={item} colors={colors} live={live} />;
     case 'transformer': return <TransformerSVG item={item} colors={colors} />;
     case 'surge': return <SurgeSVG item={item} colors={colors} />;
     case 'terminal': return <TerminalSVG item={item} colors={colors} />;
@@ -251,6 +417,30 @@ const renderItem = (item: PanelItem) => {
 };
 
 const PanelInterior = ({ selectedId, onSelect }: Props) => {
+  const { animationState, elevatorStatus, ioSignals, activeFaultId } = useElevatorStore();
+
+  const activeFault = faultScenarios.find(f => f.id === activeFaultId);
+  const affected = activeFault?.affectedComponents || [];
+
+  const getSignalValue = (id: string) => {
+    const sig = ioSignals.find(s => s.id === id);
+    return Number(sig?.value || 0);
+  };
+
+  const live: LiveState = {
+    contactorPulled: animationState.contactorPulled,
+    isMoving: animationState.isMoving,
+    brakeOpen: animationState.brakeOpen,
+    direction: elevatorStatus.direction,
+    driveFreq: getSignalValue('ao-drive-freq'),
+    driveVoltage: getSignalValue('ao-drive-voltage'),
+    motorCurrent: getSignalValue('ai-motor-current'),
+    safetyChainOk: elevatorStatus.safetyChainOk,
+    hasFault: activeFaultId !== null,
+    affectedComponents: affected,
+    faultName: activeFault?.name || '',
+  };
+
   const interactiveItems = panelItems.filter(i => i.type !== 'din-rail' && i.type !== 'cable-channel');
   const dinRails = panelItems.filter(i => i.type === 'din-rail');
   const cableChannels = panelItems.filter(i => i.type === 'cable-channel');
@@ -290,11 +480,21 @@ const PanelInterior = ({ selectedId, onSelect }: Props) => {
         <circle key={i} cx={p.x} cy={p.y} r={4} fill="hsl(var(--steel-dark))" stroke="hsl(var(--steel))" strokeWidth={0.5} />
       ))}
 
+      {/* Fault banner inside SVG */}
+      {activeFault && (
+        <g>
+          <rect x={45} y={535} width={465} height={18} rx={2} fill="hsl(var(--safety-red) / 0.15)" stroke="hsl(var(--safety-red) / 0.4)" strokeWidth={0.5} />
+          <motion.text x={280} y={547} textAnchor="middle" fill="hsl(var(--safety-red))" fontSize="6" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 1, repeat: Infinity }}>
+            ⚠ ARIZA: {activeFault.name} — Etkilenen: {affected.length} bileşen
+          </motion.text>
+        </g>
+      )}
+
       {/* Cable channels */}
       {cableChannels.map(ch => (
         <g key={ch.id}>
           <rect x={ch.x} y={ch.y} width={ch.w} height={ch.h} rx={1} fill="url(#cable-ch-grad)" stroke="hsl(220 8% 25%)" strokeWidth={0.8} />
-          {/* Slots pattern */}
           {ch.w > ch.h
             ? Array.from({ length: Math.floor(ch.w / 12) }).map((_, i) => (
               <rect key={i} x={ch.x + 6 + i * 12} y={ch.y + 4} width={2} height={ch.h - 8} rx={0.5} fill="hsl(220 8% 12%)" opacity={0.5} />
@@ -310,7 +510,6 @@ const PanelInterior = ({ selectedId, onSelect }: Props) => {
       {dinRails.map(rail => (
         <g key={rail.id}>
           <rect x={rail.x} y={rail.y} width={rail.w} height={rail.h} rx={0.5} fill="url(#din-rail-grad)" />
-          {/* DIN rail lip detail */}
           <line x1={rail.x} y1={rail.y + 1} x2={rail.x + rail.w} y2={rail.y + 1} stroke="hsl(200 5% 75%)" strokeWidth={0.5} />
           <line x1={rail.x} y1={rail.y + rail.h - 1} x2={rail.x + rail.w} y2={rail.y + rail.h - 1} stroke="hsl(200 5% 42%)" strokeWidth={0.5} />
         </g>
@@ -321,7 +520,7 @@ const PanelInterior = ({ selectedId, onSelect }: Props) => {
       <text x={280} y={218} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="7" fontFamily="JetBrains Mono" opacity={0.6}>MOTOR KONTROL</text>
       <text x={280} y={398} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="7" fontFamily="JetBrains Mono" opacity={0.6}>KUMANDA & I/O</text>
 
-      {/* Interactive items */}
+      {/* Interactive items with live state */}
       {interactiveItems.map(item => {
         const isSelected = selectedId === item.id;
         return (
@@ -330,8 +529,7 @@ const PanelInterior = ({ selectedId, onSelect }: Props) => {
             className="cursor-pointer"
             filter={isSelected ? 'url(#selected-glow)' : undefined}
           >
-            {renderItem(item)}
-            {/* Hover overlay */}
+            {renderItem(item, live)}
             <motion.rect
               x={item.x - 1} y={item.y - 1}
               width={item.w + 2} height={item.h + 2}
@@ -344,11 +542,9 @@ const PanelInterior = ({ selectedId, onSelect }: Props) => {
         );
       })}
 
-      {/* Wire runs (simplified) */}
-      {/* Main power bus */}
+      {/* Wire runs */}
       <line x1={85} y1={160} x2={85} y2={170} stroke="hsl(var(--safety-red))" strokeWidth={1} opacity={0.5} />
       <line x1={85} y1={190} x2={85} y2={230} stroke="hsl(var(--safety-red))" strokeWidth={1} opacity={0.5} />
-      {/* Control wires */}
       <line x1={110} y1={500} x2={110} y2={510} stroke="hsl(var(--accent))" strokeWidth={0.6} opacity={0.4} />
       <line x1={350} y1={340} x2={350} y2={345} stroke="hsl(var(--safety-green))" strokeWidth={0.6} opacity={0.4} />
     </svg>
