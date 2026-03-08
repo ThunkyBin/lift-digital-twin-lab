@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Settings, RotateCcw } from 'lucide-react';
+import { ChevronRight, ChevronLeft, ChevronUp, ChevronDown, Settings, RotateCcw, Activity } from 'lucide-react';
 
 // ═══════════════════════════════════════
 // ARCODE TFT Parameter Menu Simulator
