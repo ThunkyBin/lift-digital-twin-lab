@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
 import { useElevatorStore } from '@/store/elevatorStore';
+import ControllerBoardSelector from '@/components/panel-lab/ControllerBoardSelector';
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
 
@@ -24,6 +25,7 @@ const wireTypeLabels: Record<string, { name: string; color: string }> = {
 
 const PanelLab = () => {
   const elevatorType = useElevatorStore(s => s.elevatorType);
+  const controllerBoard = useElevatorStore(s => s.controllerBoard);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('panel');
@@ -69,7 +71,7 @@ const PanelLab = () => {
   }, []);
 
   // Get type-specific panel config
-  const panelConfig = useMemo(() => getPanelConfig(elevatorType), [elevatorType]);
+  const panelConfig = useMemo(() => getPanelConfig(elevatorType, controllerBoard), [elevatorType, controllerBoard]);
   const currentItems = panelConfig.items;
   const currentWires = panelConfig.wires;
 
@@ -120,6 +122,7 @@ const PanelLab = () => {
               <p className="text-xs text-muted-foreground">{panelConfig.subtitle}</p>
             </div>
             <ElevatorTypeSelector />
+            <ControllerBoardSelector />
             {/* Wire toggle */}
             {viewMode === 'panel' && (
               <button

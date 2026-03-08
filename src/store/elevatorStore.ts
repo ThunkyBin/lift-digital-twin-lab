@@ -3,6 +3,86 @@ import { elevatorComponents, safetyChainLinks, faultScenarios, type ElevatorComp
 import { soundEngine } from '@/lib/soundEngine';
 import { type ElevatorTypeId } from '@/data/elevatorTypes';
 
+export type ControllerBoardId = 'arl-200s' | 'arl-300' | 'arcode' | 'step-220' | 'dmg-frig' | 'generic-plc';
+
+export interface ControllerBoardSpec {
+  id: ControllerBoardId;
+  name: string;
+  brand: string;
+  description: string;
+  lcdLines: number;
+  hasSevenSegment: boolean;
+  leds: string[];
+  topTerminals: string[];
+  bottomTerminals: string[];
+  flatCables: string[];
+  potCount: number;
+  sideRelays: string[];
+}
+
+export const controllerBoards: ControllerBoardSpec[] = [
+  {
+    id: 'arl-200s', name: 'ARL-200S', brand: 'ARKEL',
+    description: 'ARKEL ARL-200S — Klasik dişlili/dişlisiz kumanda kartı. 2 satır LCD, 7-segment gösterge.',
+    lcdLines: 2, hasSevenSegment: true,
+    leds: ['RU1', 'RU2', 'RH', 'RF', 'RP', 'RKL', 'RLIR'],
+    topTerminals: ['10A', '120', '130', '140', '10B'],
+    bottomTerminals: ['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804'],
+    flatCables: ['XK1', 'XK3'],
+    potCount: 4, sideRelays: ['RSD', 'R12', 'R32', 'R31', '100'],
+  },
+  {
+    id: 'arl-300', name: 'ARL-300', brand: 'ARKEL',
+    description: 'ARKEL ARL-300 — Gelişmiş kumanda kartı. 4 satır LCD, CAN bus haberleşme, genişletilmiş I/O.',
+    lcdLines: 4, hasSevenSegment: true,
+    leds: ['RU1', 'RU2', 'RH', 'RF', 'RP', 'RKL', 'RLIR', 'CAN'],
+    topTerminals: ['10A', '120', '130', '140', '150', '10B'],
+    bottomTerminals: ['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804', '805'],
+    flatCables: ['XK1', 'XK2', 'XK3'],
+    potCount: 6, sideRelays: ['RSD', 'R12', 'R32', 'R31', 'R41', '100'],
+  },
+  {
+    id: 'arcode', name: 'ARCODE', brand: 'ARKEL',
+    description: 'ARKEL ARCODE — Yüksek performans VVVF sürücü entegreli kumanda kartı. Renkli TFT ekran, USB port.',
+    lcdLines: 4, hasSevenSegment: true,
+    leds: ['RU1', 'RU2', 'RH', 'RF', 'RP', 'RKL', 'STO1', 'STO2', 'CAN'],
+    topTerminals: ['10A', '120', '130', '140', '150', '160', '10B'],
+    bottomTerminals: ['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804', '805', 'USB'],
+    flatCables: ['XK1', 'XK2', 'XK3', 'XK4'],
+    potCount: 2, sideRelays: ['RSD', 'R12', 'R32', 'R31', 'R41', 'R51', '100'],
+  },
+  {
+    id: 'step-220', name: 'SM-220', brand: 'STEP',
+    description: 'STEP SM-220 — Ekonomik kumanda kartı. Basit LCD, standart I/O.',
+    lcdLines: 2, hasSevenSegment: true,
+    leds: ['UP', 'DN', 'RUN', 'BRK', 'SFT', 'ERR'],
+    topTerminals: ['L1', 'L2', 'N', '24V', '0V'],
+    bottomTerminals: ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08'],
+    flatCables: ['CN1', 'CN2'],
+    potCount: 3, sideRelays: ['K1', 'K2', 'K3', '24V'],
+  },
+  {
+    id: 'dmg-frig', name: 'DMG-200', brand: 'DMG',
+    description: 'DMG DMG-200 — İtalyan yapımı kumanda kartı. Kompakt tasarım.',
+    lcdLines: 2, hasSevenSegment: true,
+    leds: ['U', 'D', 'R', 'B', 'S', 'F'],
+    topTerminals: ['P1', 'P2', 'P3', 'N', '0V'],
+    bottomTerminals: ['I1', 'I2', 'I3', 'I4', 'I5', 'O1', 'O2', 'O3'],
+    flatCables: ['J1', 'J2'],
+    potCount: 3, sideRelays: ['RL1', 'RL2', 'RL3', 'RL4'],
+  },
+  {
+    id: 'generic-plc', name: 'PLC (Genel)', brand: 'Mitsubishi/Omron',
+    description: 'Genel PLC tabanlı kumanda — Mitsubishi FX5U veya Omron CP1L. Programlanabilir mantık.',
+    lcdLines: 0, hasSevenSegment: false,
+    leds: ['X0', 'X1', 'X2', 'X3', 'Y0', 'Y1', 'Y2', 'Y3'],
+    topTerminals: ['L', 'N', '24V', '0V', 'COM'],
+    bottomTerminals: ['X0', 'X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'Y0', 'Y1', 'Y2', 'Y3'],
+    flatCables: [],
+    potCount: 0, sideRelays: [],
+  },
+];
+
 export interface IOSignal {
   id: string;
   name: string;
@@ -25,6 +105,7 @@ export interface MultimeterState {
 interface ElevatorState {
   // Elevator type
   elevatorType: ElevatorTypeId;
+  controllerBoard: ControllerBoardId;
 
   // Selection
   selectedComponentId: string | null;
@@ -100,6 +181,7 @@ interface ElevatorState {
   inspectionStop: () => void;
   setDriveFreq: (freq: number) => void;
   setElevatorType: (type: ElevatorTypeId) => void;
+  setControllerBoard: (board: ControllerBoardId) => void;
 
   // Multimeter actions
   toggleMultimeter: () => void;
@@ -141,6 +223,7 @@ const defaultIOSignals: IOSignal[] = [
 
 export const useElevatorStore = create<ElevatorState>((set, get) => ({
   elevatorType: 'mrl-gearless',
+  controllerBoard: 'arl-200s' as ControllerBoardId,
   selectedComponentId: null,
   hoveredComponentId: null,
   visibleCategories: [...allCategories],
@@ -622,4 +705,5 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
     }));
   },
   setElevatorType: (type: ElevatorTypeId) => set({ elevatorType: type }),
+  setControllerBoard: (board: ControllerBoardId) => set({ controllerBoard: board }),
 }));

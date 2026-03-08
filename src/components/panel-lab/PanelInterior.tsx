@@ -51,6 +51,7 @@ export interface PanelItem {
   rating?: string;
   terminalNumbers?: string[];
   terminalColors?: string[];
+  boardModel?: string;
 }
 
 // Larger, more spaced layout for realism
@@ -909,47 +910,98 @@ const DoorCardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
   );
 };
 
-// === ARKEL ARL-200S MAIN BOARD ===
+// === ARKEL / STEP / DMG MAIN BOARD — Dynamic based on boardModel ===
 const ArkelBoardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
   const x = item.x, y = item.y, w = item.w, h = item.h;
   const isFaulted = live.affectedComponents.includes(item.componentId || '');
   const floor = useElevatorStore(s => s.elevatorStatus.floor);
+  const boardId = item.boardModel || 'arl-200s';
+
+  // Board-specific config
+  const isArcode = boardId === 'arcode';
+  const isArl300 = boardId === 'arl-300';
+  const isStep = boardId === 'step-220';
+  const isDMG = boardId === 'dmg-frig';
+  const brandName = isStep ? 'STEP' : isDMG ? 'DMG' : 'ARKEL';
+  const modelName = isArcode ? 'ARCODE' : isArl300 ? 'ARL-300' : isStep ? 'SM-220' : isDMG ? 'DMG-200' : 'ARL-200S';
+  const pcbColor = isArcode ? 'hsl(200 50% 20%)' : isStep ? 'hsl(120 30% 18%)' : isDMG ? 'hsl(30 30% 18%)' : 'hsl(210 60% 18%)';
+  const brandBarColor = isArcode ? 'hsl(200 70% 35%)' : isStep ? 'hsl(120 50% 30%)' : isDMG ? 'hsl(25 70% 35%)' : 'hsl(210 60% 28%)';
+
+  const topTerminals = isArcode ? ['10A', '120', '130', '140', '150', '160', '10B'] 
+    : isArl300 ? ['10A', '120', '130', '140', '150', '10B']
+    : isStep ? ['L1', 'L2', 'N', '24V', '0V']
+    : isDMG ? ['P1', 'P2', 'P3', 'N', '0V']
+    : ['10A', '120', '130', '140', '10B'];
+  
+  const leds = isArcode ? ['RU1', 'RU2', 'RH', 'RF', 'RP', 'STO1', 'STO2', 'CAN']
+    : isArl300 ? ['RU1', 'RU2', 'RH', 'RF', 'RP', 'RKL', 'RLIR', 'CAN']
+    : isStep ? ['UP', 'DN', 'RUN', 'BRK', 'SFT', 'ERR']
+    : isDMG ? ['U', 'D', 'R', 'B', 'S', 'F']
+    : ['RU1', 'RU2', 'RH', 'RF', 'RP', 'RKL', 'RLIR'];
+
+  const bottomTerminals = isArcode ? ['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804', '805', 'USB']
+    : isArl300 ? ['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804', '805']
+    : isStep ? ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08']
+    : isDMG ? ['I1', 'I2', 'I3', 'I4', 'I5', 'O1', 'O2', 'O3']
+    : ['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804'];
+
+  const flatCables = isArcode ? ['XK1', 'XK2', 'XK3', 'XK4'] 
+    : isArl300 ? ['XK1', 'XK2', 'XK3']
+    : isStep ? ['CN1', 'CN2']
+    : isDMG ? ['J1', 'J2']
+    : ['XK1', 'XK3'];
+
+  const sideRelays = isArcode ? ['RSD', 'R12', 'R32', 'R31', 'R41', 'R51', '100']
+    : isArl300 ? ['RSD', 'R12', 'R32', 'R31', 'R41', '100']
+    : isStep ? ['K1', 'K2', 'K3', '24V']
+    : isDMG ? ['RL1', 'RL2', 'RL3', 'RL4']
+    : ['RSD', 'R12', 'R32', 'R31', '100'];
+
+  const potCount = isArcode ? 2 : isArl300 ? 6 : isStep ? 3 : isDMG ? 3 : 4;
+  const hasLCD = true;
+  const has7Seg = !isDMG || true; // all have 7-seg
+
+  const topTermW = Math.min(24, (w - 20) / topTerminals.length);
+  const botTermW = Math.min(14, (w - 8) / bottomTerminals.length);
 
   return (
     <g>
       {/* Metal enclosure frame */}
       <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={2} fill="hsl(200 5% 50%)" stroke="hsl(200 5% 60%)" strokeWidth={1} />
-      {/* PCB board - blue with transparent cover */}
-      <rect x={x} y={y} width={w} height={h} rx={2} fill="hsl(210 60% 18%)" stroke="hsl(210 40% 30%)" strokeWidth={0.8} />
+      {/* PCB board */}
+      <rect x={x} y={y} width={w} height={h} rx={2} fill={pcbColor} stroke="hsl(210 40% 30%)" strokeWidth={0.8} />
       {/* Transparent acrylic cover effect */}
       <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx={2} fill="hsl(210 30% 40%)" opacity={0.08} />
-      {/* ARKEL brand and model */}
-      <text x={x + 14} y={y + 16} fill="hsl(0 0% 95%)" fontSize="10" fontFamily="Arial, sans-serif" fontWeight="bold">ARKEL</text>
-      <text x={x + 65} y={y + 16} fill="hsl(0 0% 90%)" fontSize="12" fontFamily="Arial, sans-serif" fontWeight="bold">ARL-200S</text>
+      {/* Brand and model */}
+      <text x={x + 14} y={y + 16} fill="hsl(0 0% 95%)" fontSize="10" fontFamily="Arial, sans-serif" fontWeight="bold">{brandName}</text>
+      <text x={x + 65} y={y + 16} fill="hsl(0 0% 90%)" fontSize="12" fontFamily="Arial, sans-serif" fontWeight="bold">{modelName}</text>
       <text x={x + w - 8} y={y + 12} textAnchor="end" fill="hsl(0 0% 70%)" fontSize="7">CE</text>
-      {/* Top terminal row (10A, 120, 130, 140, 10B) */}
-      {['10A', '120', '130', '140', '10B'].map((num, i) => (
+      {/* Top terminal row */}
+      {topTerminals.map((num, i) => (
         <g key={num}>
-          <rect x={x + 6 + i * 24} y={y + 22} width={18} height={10} rx={1} fill="hsl(50 70% 40%)" stroke="hsl(50 50% 50%)" strokeWidth={0.4} />
-          <Screw cx={x + 15 + i * 24} cy={y + 27} r={2.5} />
-          <text x={x + 15 + i * 24} y={y + 38} textAnchor="middle" fill="hsl(0 0% 75%)" fontSize="4" fontFamily="JetBrains Mono">{num}</text>
+          <rect x={x + 6 + i * topTermW} y={y + 22} width={topTermW - 4} height={10} rx={1} fill="hsl(50 70% 40%)" stroke="hsl(50 50% 50%)" strokeWidth={0.4} />
+          <Screw cx={x + 6 + i * topTermW + (topTermW - 4) / 2} cy={y + 27} r={2.5} />
+          <text x={x + 6 + i * topTermW + (topTermW - 4) / 2} y={y + 38} textAnchor="middle" fill="hsl(0 0% 75%)" fontSize="3.5" fontFamily="JetBrains Mono">{num}</text>
         </g>
       ))}
-      {/* Relay indicator LEDs: RU1, RU2, RH, RF, RP, RKL, RLIR */}
-      {['RU1', 'RU2', 'RH', 'RF', 'RP', '', 'RKL', 'RLIR'].map((label, i) => {
-        if (!label) return null;
-        const ledOn = label === 'RU1' ? live.direction === 'up'
-          : label === 'RU2' ? live.direction === 'down'
-          : label === 'RH' ? live.isMoving
-          : label === 'RF' ? live.brakeOpen
-          : label === 'RP' ? live.contactorPulled
-          : label === 'RKL' ? live.safetyChainOk
+      {/* Relay indicator LEDs */}
+      {leds.map((label, i) => {
+        const ledOn = label === 'RU1' || label === 'UP' || label === 'U' ? live.direction === 'up'
+          : label === 'RU2' || label === 'DN' || label === 'D' ? live.direction === 'down'
+          : label === 'RH' || label === 'RUN' || label === 'R' ? live.isMoving
+          : label === 'RF' || label === 'BRK' || label === 'B' ? live.brakeOpen
+          : label === 'RP' || label === 'SFT' || label === 'S' ? live.contactorPulled
+          : label === 'RKL' || label === 'STO1' || label === 'STO2' ? live.safetyChainOk
+          : label === 'ERR' || label === 'F' ? isFaulted
+          : label === 'CAN' ? !isFaulted
           : true;
+        const ledColor = (label === 'ERR' || label === 'F') && isFaulted ? 'hsl(0 80% 50%)' : ledOn ? 'hsl(142 80% 50%)' : 'hsl(200 5% 12%)';
+        const ledSpacing = Math.min(16, (w - 16) / leds.length);
         return (
           <g key={label}>
-            <text x={x + 10 + i * 16} y={y + 50} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="3.5" fontFamily="JetBrains Mono">{label}</text>
-            <motion.rect x={x + 7 + i * 16} y={y + 52} width={6} height={3} rx={0.5}
-              fill={isFaulted && label === 'RKL' ? 'hsl(0 80% 50%)' : ledOn ? 'hsl(142 80% 50%)' : 'hsl(200 5% 12%)'}
+            <text x={x + 8 + i * ledSpacing} y={y + 50} textAnchor="middle" fill="hsl(0 0% 60%)" fontSize="3" fontFamily="JetBrains Mono">{label}</text>
+            <motion.rect x={x + 5 + i * ledSpacing} y={y + 52} width={6} height={3} rx={0.5}
+              fill={ledColor}
               animate={ledOn && live.isMoving ? { opacity: [1, 0.3, 1] } : {}}
               transition={{ duration: 0.3 + i * 0.05, repeat: Infinity }}
             />
@@ -957,36 +1009,50 @@ const ArkelBoardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => 
         );
       })}
       {/* 7-segment floor display (red) */}
-      <rect x={x + 8} y={y + 60} width={35} height={28} rx={2} fill="hsl(0 0% 3%)" stroke="hsl(0 0% 20%)" strokeWidth={0.5} />
-      <motion.text x={x + 25} y={y + 82} textAnchor="middle" fill="hsl(0 85% 55%)" fontSize="18" fontFamily="JetBrains Mono" fontWeight="bold"
-        animate={isFaulted ? { opacity: [1, 0, 1] } : {}}
-        transition={isFaulted ? { duration: 0.5, repeat: Infinity } : {}}
-      >
-        {isFaulted ? 'E4' : floor}
-      </motion.text>
-      {/* LCD display (green backlit) */}
-      <rect x={x + 50} y={y + 60} width={70} height={28} rx={2} fill="hsl(80 30% 8%)" stroke="hsl(80 20% 25%)" strokeWidth={0.5} />
-      <text x={x + 55} y={y + 73} fill="hsl(80 90% 55%)" fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="bold">
-        {isFaulted ? 'ARIZA TESPIT' : 'KAYIT BEKLENIYOR'}
-      </text>
-      <text x={x + 55} y={y + 83} fill="hsl(80 70% 45%)" fontSize="5" fontFamily="JetBrains Mono">
-        {isFaulted ? `HATA: ${live.faultName.substring(0, 14)}` : `DURAK: ${floor}  100:220`}
-      </text>
-      {/* Potentiometers (white knobs) */}
-      {[0, 1, 2, 3].map(i => (
+      {has7Seg && (
+        <>
+          <rect x={x + 8} y={y + 60} width={35} height={28} rx={2} fill="hsl(0 0% 3%)" stroke="hsl(0 0% 20%)" strokeWidth={0.5} />
+          <motion.text x={x + 25} y={y + 82} textAnchor="middle" fill="hsl(0 85% 55%)" fontSize="18" fontFamily="JetBrains Mono" fontWeight="bold"
+            animate={isFaulted ? { opacity: [1, 0, 1] } : {}}
+            transition={isFaulted ? { duration: 0.5, repeat: Infinity } : {}}
+          >
+            {isFaulted ? 'E4' : floor}
+          </motion.text>
+        </>
+      )}
+      {/* LCD display */}
+      {hasLCD && (
+        <>
+          <rect x={x + 50} y={y + 60} width={70} height={28} rx={2}
+            fill={isArcode ? 'hsl(220 20% 6%)' : 'hsl(80 30% 8%)'}
+            stroke={isArcode ? 'hsl(220 30% 25%)' : 'hsl(80 20% 25%)'} strokeWidth={0.5} />
+          <text x={x + 55} y={y + 73}
+            fill={isArcode ? 'hsl(200 90% 60%)' : 'hsl(80 90% 55%)'}
+            fontSize="5.5" fontFamily="JetBrains Mono" fontWeight="bold">
+            {isFaulted ? 'ARIZA TESPIT' : isArcode ? 'ARCODE READY' : 'KAYIT BEKLENIYOR'}
+          </text>
+          <text x={x + 55} y={y + 83}
+            fill={isArcode ? 'hsl(200 70% 45%)' : 'hsl(80 70% 45%)'}
+            fontSize="5" fontFamily="JetBrains Mono">
+            {isFaulted ? `HATA: ${live.faultName.substring(0, 14)}` : `DURAK: ${floor}  100:220`}
+          </text>
+        </>
+      )}
+      {/* Potentiometers */}
+      {Array.from({ length: potCount }).map((_, i) => (
         <g key={`pot-${i}`}>
           <circle cx={x + w - 25} cy={y + 65 + i * 12} r={4} fill="hsl(0 0% 88%)" stroke="hsl(0 0% 60%)" strokeWidth={0.5} />
           <line x1={x + w - 25} y1={y + 63 + i * 12} x2={x + w - 25} y2={y + 61 + i * 12} stroke="hsl(0 0% 30%)" strokeWidth={0.8} />
         </g>
       ))}
-      {/* Right side relay labels: RSD, R12, R32, R31 */}
-      {['RSD', 'R12', 'R32', 'R31', '100'].map((label, i) => (
+      {/* Right side relay labels */}
+      {sideRelays.map((label, i) => (
         <g key={label}>
-          <rect x={x + w - 16} y={y + 22 + i * 14} width={12} height={10} rx={1} fill="hsl(210 50% 22%)" stroke="hsl(210 40% 35%)" strokeWidth={0.4} />
+          <rect x={x + w - 16} y={y + 22 + i * 14} width={12} height={10} rx={1} fill={brandBarColor} stroke="hsl(210 40% 35%)" strokeWidth={0.4} />
           <text x={x + w - 10} y={y + 29 + i * 14} textAnchor="middle" fill="hsl(0 0% 65%)" fontSize="3.5" fontFamily="JetBrains Mono">{label}</text>
         </g>
       ))}
-      {/* Lower LED indicators (green/red dots) */}
+      {/* Lower LED indicators */}
       {Array.from({ length: 8 }).map((_, i) => {
         const on = i < 4 ? live.safetyChainOk : live.isMoving;
         return (
@@ -995,18 +1061,27 @@ const ArkelBoardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => 
           />
         );
       })}
-      {/* Bottom connectors: XK1, XK3 */}
-      {['VAT', '818', '817', 'I42', 'DEP', 'YAN', 'S00', 'S01', '804'].map((label, i) => (
+      {/* Bottom connectors */}
+      {bottomTerminals.map((label, i) => (
         <g key={label}>
-          <rect x={x + 4 + i * 14} y={y + h - 18} width={10} height={8} rx={0.5} fill="hsl(142 40% 25%)" stroke="hsl(142 30% 40%)" strokeWidth={0.3} />
-          <text x={x + 9 + i * 14} y={y + h - 6} textAnchor="middle" fill="hsl(0 0% 55%)" fontSize="2.5" fontFamily="JetBrains Mono">{label}</text>
+          <rect x={x + 4 + i * botTermW} y={y + h - 18} width={botTermW - 2} height={8} rx={0.5} fill="hsl(142 40% 25%)" stroke="hsl(142 30% 40%)" strokeWidth={0.3} />
+          <text x={x + 4 + i * botTermW + (botTermW - 2) / 2} y={y + h - 6} textAnchor="middle" fill="hsl(0 0% 55%)" fontSize="2.5" fontFamily="JetBrains Mono">{label}</text>
         </g>
       ))}
       {/* Flat cable connectors */}
-      <rect x={x + 10} y={y + h - 25} width={22} height={5} rx={1} fill="hsl(200 5% 15%)" stroke="hsl(200 5% 30%)" strokeWidth={0.4} />
-      <text x={x + 21} y={y + h - 27} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3.5" fontFamily="JetBrains Mono">XK1</text>
-      <rect x={x + 50} y={y + h - 25} width={22} height={5} rx={1} fill="hsl(200 5% 15%)" stroke="hsl(200 5% 30%)" strokeWidth={0.4} />
-      <text x={x + 61} y={y + h - 27} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3.5" fontFamily="JetBrains Mono">XK3</text>
+      {flatCables.map((cable, i) => (
+        <g key={cable}>
+          <rect x={x + 10 + i * 35} y={y + h - 25} width={22} height={5} rx={1} fill="hsl(200 5% 15%)" stroke="hsl(200 5% 30%)" strokeWidth={0.4} />
+          <text x={x + 21 + i * 35} y={y + h - 27} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3.5" fontFamily="JetBrains Mono">{cable}</text>
+        </g>
+      ))}
+      {/* ARCODE USB port */}
+      {isArcode && (
+        <g>
+          <rect x={x + w - 30} y={y + h - 25} width={14} height={7} rx={1} fill="hsl(200 5% 8%)" stroke="hsl(200 5% 35%)" strokeWidth={0.4} />
+          <text x={x + w - 23} y={y + h - 27} textAnchor="middle" fill="hsl(0 0% 50%)" fontSize="3" fontFamily="JetBrains Mono">USB</text>
+        </g>
+      )}
       {/* Red LED (bottom right) */}
       <motion.circle cx={x + w - 12} cy={y + h - 18} r={3}
         fill={isFaulted ? 'hsl(0 80% 55%)' : 'hsl(0 30% 15%)'}
@@ -1019,10 +1094,9 @@ const ArkelBoardSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => 
       ))}
       {/* Label */}
       <text x={x + w / 2} y={y - 8} textAnchor="middle" fill="hsl(var(--foreground))" fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">KUMANDA KARTI</text>
-      {/* "FREN" label left side */}
+      {/* Side labels */}
       <rect x={x - 30} y={y + 30} width={25} height={14} rx={1} fill="hsl(48 80% 35%)" />
       <text x={x - 18} y={y + 40} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5" fontFamily="JetBrains Mono" fontWeight="bold">FREN</text>
-      {/* "24V" label left bottom */}
       <rect x={x - 30} y={y + h - 20} width={25} height={14} rx={1} fill="hsl(48 80% 35%)" />
       <text x={x - 18} y={y + h - 10} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5" fontFamily="JetBrains Mono" fontWeight="bold">24V</text>
     </g>
