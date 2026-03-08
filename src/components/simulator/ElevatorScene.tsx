@@ -4,6 +4,11 @@ import { Suspense, useRef, useState } from 'react';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { elevatorComponents } from '@/data/elevatorComponents';
 import * as THREE from 'three';
+import {
+  PBR_PMSM_Motor, PBR_Contactor, PBR_Brake, PBR_VVVFDrive,
+  PBR_Encoder, PBR_CircuitBreaker, PBR_CableBundle,
+  PBR_SpeedGovernor, PBR_RescueDevice
+} from './PBRComponents';
 
 // ─── Reusable clickable part ───
 const ElevatorPart = ({ component }: { component: typeof elevatorComponents[0] }) => {
@@ -208,26 +213,46 @@ const AnimatedSheave = () => {
 
 // ─── MRL Gearless: Compact motor at shaft top ───
 const MRLAssembly = () => {
-  const staticIds = ['ropes', 'counterweight', 'traction-machine', 'brake', 'motor', 'encoder',
-    'vvvf-drive', 'speed-governor', 'guide-rails', 'main-contactor', 'brake-contactor',
-    'control-board', 'buffers', 'main-switch', 'rescue-device'];
-  const staticComps = elevatorComponents.filter(c => staticIds.includes(c.id));
+  const { animationState, ioSignals } = useElevatorStore();
+  const contactorPulled = animationState.contactorPulled;
+
+  // Keep non-PBR components for structural parts
+  const structuralIds = ['ropes', 'counterweight', 'guide-rails', 'buffers'];
+  const structuralComps = elevatorComponents.filter(c => structuralIds.includes(c.id));
 
   return (
     <>
-      {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
+      {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-      {/* MRL label */}
+
+      {/* PBR Components */}
+      <PBR_PMSM_Motor position={[0, 7.3, 0.6]} />
+      <PBR_Brake position={[0, 7.0, 0.6]} />
+      <PBR_Encoder position={[0.4, 7.3, 0.6]} />
+      <PBR_VVVFDrive position={[-1.5, 6.8, 0.5]} />
+      <PBR_CircuitBreaker position={[-1.5, 7.5, 0.5]} />
+      <PBR_Contactor position={[-1.2, 7.2, 0.5]} componentId="main-contactor" label="Ana Kontaktör KM1" isPulled={contactorPulled} />
+      <PBR_Contactor position={[-1.2, 7.0, 0.5]} componentId="brake-contactor" label="Fren Kontaktörü KM2" isPulled={animationState.brakeOpen} />
+      <PBR_SpeedGovernor position={[1.5, 7.5, 0]} />
+      <PBR_RescueDevice position={[-1.5, 6.3, 0.5]} />
+
+      {/* PBR Cable bundles */}
+      <PBR_CableBundle
+        points={[[-1.5, 7.4, 0.5], [-1.2, 7.35, 0.55], [-0.5, 7.35, 0.6], [0, 7.3, 0.6]]}
+        colors={['#cc2222', '#222', '#888']}
+        thickness={0.012}
+      />
+      <PBR_CableBundle
+        points={[[-1.5, 6.9, 0.5], [-0.8, 6.95, 0.55], [0, 7.0, 0.6]]}
+        colors={['#dc2626', '#222']}
+        thickness={0.01}
+      />
+
       <Html position={[0, 8.5, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
-          ⚡ MRL – DİŞLİSİZ
+          ⚡ MRL – DİŞLİSİZ (PBR)
         </div>
       </Html>
-      {/* Compact PMSM motor housing */}
-      <mesh position={[0, 7.3, 0.6]}>
-        <boxGeometry args={[0.3, 0.25, 0.2]} />
-        <meshStandardMaterial color="#1e40af" metalness={0.7} roughness={0.3} />
-      </mesh>
     </>
   );
 };
