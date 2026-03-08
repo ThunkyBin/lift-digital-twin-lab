@@ -246,6 +246,8 @@ const PanelLab = () => {
                       showWires={showWires}
                       selectedWireId={selectedWireId}
                       onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
+                      customItems={currentItems}
+                      customWires={currentWires}
                     />
                   </div>
                 </div>
