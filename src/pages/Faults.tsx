@@ -74,8 +74,8 @@ const Faults = () => {
             <AlertTriangle className="w-5 h-5 text-safety-red" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Arıza Laboratuvarı</h1>
-            <p className="text-xs text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
+            <h1 className="text-xl font-bold text-foreground">Arıza Laboratuvarı</h1>
+            <p className="text-sm text-muted-foreground">{faultScenarios.length} arıza senaryosu — teşhis ve çözüm</p>
           </div>
         </div>
 
