@@ -35,7 +35,37 @@ export const wireRoutes: WireRoute[] = [
   { id: 'w-k2-plc', from: 'k2', to: 'plc1', signal: 'Yangın Sinyali', signalEn: 'Fire Signal', description: 'Yangın rölesinden PLC\'ye alarm sinyali.', color: 'hsl(var(--safety-red))', type: 'safety', voltage: '24V DC', points: [[310, 600], [240, 600], [190, 590]] },
   { id: 'w-k3-plc', from: 'k3', to: 'plc1', signal: 'Deprem Sinyali', signalEn: 'Seismic Signal', description: 'Deprem rölesinden PLC\'ye alarm sinyali.', color: 'hsl(var(--safety-yellow))', type: 'safety', voltage: '24V DC', points: [[380, 600], [260, 600], [190, 585]] },
   { id: 'w-ard-km4', from: 'ard', to: 'km4', signal: 'Kurtarma Sinyali', signalEn: 'Rescue Signal', description: 'Kurtarıcıdan fren kontaktörüne kurtarma sinyali.', color: 'hsl(var(--safety-yellow))', type: 'safety', voltage: '24V DC', points: [[470, 520], [470, 480], [370, 480], [370, 440]] },
+  // === Encoder → VFD (motor feedback) ===
+  { id: 'w-enc-vfd-a', from: 'encoder', to: 'vfd', signal: 'Encoder A', signalEn: 'Encoder Ch.A', description: 'Encoder A fazı. Motor dönüş hızı ve yönü geri beslemesi. VFD kapalı çevrim hız kontrolü için kritik.', color: 'hsl(160 70% 45%)', type: 'signal', voltage: '5V TTL', points: [[670, 340], [660, 340], [660, 345]] },
+  { id: 'w-enc-vfd-b', from: 'encoder', to: 'vfd', signal: 'Encoder B', signalEn: 'Encoder Ch.B', description: 'Encoder B fazı. A fazına göre 90° faz farkı ile yön algılama sağlar.', color: 'hsl(180 70% 45%)', type: 'signal', voltage: '5V TTL', points: [[670, 350], [660, 350], [660, 355]] },
+  { id: 'w-enc-vfd-z', from: 'encoder', to: 'vfd', signal: 'Encoder Z', signalEn: 'Encoder Ch.Z (Index)', description: 'Encoder Z (index) pals sinyali. Her devir bir kez üretilir, pozisyon referansı için kullanılır.', color: 'hsl(200 70% 50%)', type: 'signal', voltage: '5V TTL', points: [[670, 360], [660, 360], [660, 365]] },
+  { id: 'w-enc-5v', from: 'vfd', to: 'encoder', signal: 'Encoder +5V', signalEn: 'Encoder Supply', description: 'VFD\'den encoder\'a 5V DC besleme. Encoder bu gerilimle çalışır.', color: 'hsl(0 70% 50%)', type: 'power', voltage: '5V DC', points: [[660, 330], [670, 330]] },
+  { id: 'w-enc-gnd', from: 'vfd', to: 'encoder', signal: 'Encoder GND', signalEn: 'Encoder Ground', description: 'Encoder sinyal referans (toprak) hattı. Ekranlı kablo kullanılmalıdır.', color: 'hsl(0 0% 35%)', type: 'signal', voltage: '0V', points: [[660, 370], [670, 370]] },
+  // === Denser power wiring (parallel conductors L1/L2/L3) ===
+  { id: 'w-q1-f2-par', from: 'q1', to: 'f2', signal: 'L2 Paralel', signalEn: 'L2 Parallel', description: 'L2 faz hattı ikinci iletken — yüksek akım için çift kablo kullanılır.', color: 'hsl(var(--safety-yellow))', type: 'power', voltage: '400V AC', points: [[120, 222], [120, 242], [217, 242], [217, 222]] },
+  { id: 'w-q1-f3-par', from: 'q1', to: 'f3', signal: 'L3 Paralel', signalEn: 'L3 Parallel', description: 'L3 faz hattı ikinci iletken.', color: 'hsl(var(--safety-blue))', type: 'power', voltage: '400V AC', points: [[128, 222], [128, 248], [257, 248], [257, 222]] },
+  // === Nötr ve PE hatları ===
+  { id: 'w-n-bar', from: 'q1', to: 'tb1', signal: 'Nötr Hattı (N)', signalEn: 'Neutral Line', description: 'Nötr iletken. Tüm tek fazlı devreler için ortak geri dönüş yolu. Mavi kablo.', color: 'hsl(210 80% 55%)', type: 'power', voltage: '0V', points: [[100, 220], [100, 256], [695, 256], [695, 560], [655, 560]] },
+  { id: 'w-pe-bar', from: 'q1', to: 'tb1', signal: 'Koruma Toprak (PE)', signalEn: 'Protective Earth', description: 'Topraklama iletken. Yeşil-sarı. Tüm metal aksam ve pano gövdesi bu hatta bağlıdır.', color: 'hsl(80 70% 45%)', type: 'safety', voltage: 'PE', points: [[95, 220], [95, 253], [700, 253], [700, 570], [655, 570]] },
+  // === VFD → Motor güç kablosu (U V W) ===
+  { id: 'w-vfd-motor-u', from: 'vfd', to: 'tb1', signal: 'Motor U', signalEn: 'Motor Phase U', description: 'VFD çıkışı U fazı → Motor U1 klemensine. Frekans ve gerilim VFD tarafından kontrol edilir.', color: 'hsl(0 70% 50%)', type: 'power', voltage: 'VAR', points: [[660, 380], [690, 380], [690, 540], [655, 540]] },
+  { id: 'w-vfd-motor-v', from: 'vfd', to: 'tb1', signal: 'Motor V', signalEn: 'Motor Phase V', description: 'VFD çıkışı V fazı → Motor V1 klemensine.', color: 'hsl(var(--safety-yellow))', type: 'power', voltage: 'VAR', points: [[660, 388], [685, 388], [685, 545], [655, 545]] },
+  { id: 'w-vfd-motor-w', from: 'vfd', to: 'tb1', signal: 'Motor W', signalEn: 'Motor Phase W', description: 'VFD çıkışı W fazı → Motor W1 klemensine.', color: 'hsl(var(--safety-blue))', type: 'power', voltage: 'VAR', points: [[660, 396], [680, 396], [680, 550], [655, 550]] },
+  // === Kontrol devresi ek hatları ===
+  { id: 'w-plc-km1', from: 'plc1', to: 'km1', signal: 'KM1 Sürme', signalEn: 'KM1 Drive', description: 'PLC dijital çıkışı → Ana kontaktör bobini. KM1 çekildiğinde motor devresi enerji alır.', color: 'hsl(var(--copper))', type: 'control', voltage: '24V DC', points: [[130, 530], [130, 490], [33, 490], [33, 370], [70, 370]] },
+  { id: 'w-plc-km2', from: 'plc1', to: 'km2', signal: 'KM2 Sürme (Yukarı)', signalEn: 'KM2 Drive (Up)', description: 'PLC → Yukarı kontaktör bobini. Faz sırasını değiştirmeden motor çalıştırır.', color: 'hsl(var(--copper))', type: 'control', voltage: '24V DC', points: [[140, 530], [140, 485], [37, 485], [37, 380], [160, 380]] },
+  { id: 'w-plc-km3', from: 'plc1', to: 'km3', signal: 'KM3 Sürme (Aşağı)', signalEn: 'KM3 Drive (Down)', description: 'PLC → Aşağı kontaktör bobini. Faz sırasını ters çevirerek motorun ters dönmesini sağlar.', color: 'hsl(var(--copper))', type: 'control', voltage: '24V DC', points: [[150, 530], [150, 480], [41, 480], [41, 390], [250, 390]] },
+  { id: 'w-plc-km4', from: 'plc1', to: 'km4', signal: 'KM4 Sürme (Fren)', signalEn: 'KM4 Drive (Brake)', description: 'PLC → Fren kontaktör bobini. KM4 çekildiğinde fren açılır, motor dönebilir.', color: 'hsl(var(--copper))', type: 'control', voltage: '24V DC', points: [[160, 530], [160, 475], [45, 475], [45, 400], [340, 400]] },
+  // === VFD kontrol sinyalleri ===
+  { id: 'w-vfd-run', from: 'plc1', to: 'vfd', signal: 'VFD RUN Komutu', signalEn: 'VFD Run Command', description: 'PLC\'den VFD\'ye çalıştır/durdur dijital sinyali.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[190, 540], [530, 540], [530, 410], [540, 410]] },
+  { id: 'w-vfd-fault', from: 'vfd', to: 'plc1', signal: 'VFD Arıza', signalEn: 'VFD Fault Output', description: 'VFD arıza çıkışı → PLC girişi. Aşırı akım, aşırı gerilim, aşırı sıcaklık gibi hatalarda aktif olur.', color: 'hsl(var(--safety-red))', type: 'signal', voltage: '24V DC', points: [[540, 420], [530, 420], [530, 550], [190, 550]] },
+  // === Kapı kartı bağlantıları ===
+  { id: 'w-plc-door', from: 'plc1', to: 'door-card', signal: 'Kapı Aç/Kapa', signalEn: 'Door Open/Close', description: 'PLC → Kapı kartı. Kapı açma ve kapama komutları.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[170, 560], [170, 680], [400, 680], [400, 720]] },
+  { id: 'w-door-fb', from: 'door-card', to: 'plc1', signal: 'Kapı Geri Besleme', signalEn: 'Door Feedback', description: 'Kapı kartı → PLC. Kapı tam açık/tam kapalı durum sinyalleri.', color: 'hsl(var(--accent))', type: 'signal', voltage: '24V DC', points: [[410, 720], [410, 685], [180, 685], [180, 565]] },
+  // === Revizyon kutusu bağlantısı ===
+  { id: 'w-plc-cartop', from: 'plc1', to: 'car-top', signal: 'Revizyon Sinyali', signalEn: 'Revision Signal', description: 'PLC → Revizyon kutusu. Normal/revizyon mod sinyali ve yukarı/aşağı komutları.', color: 'hsl(var(--safety-yellow))', type: 'control', voltage: '24V DC', points: [[100, 560], [100, 690], [230, 690], [230, 720]] },
 ];
+
 
 export interface PanelItem {
   id: string;
@@ -82,21 +112,23 @@ export const panelItems: PanelItem[] = [
   { id: 'tb1', label: 'Klemens Barası', labelEn: 'TB1 - Terminal Block', type: 'terminal', x: 545, y: 530, w: 110, h: 80 },
   // === 4th ROW - Field devices (DIN Rail 4) ===
   { id: 'speed-ctrl', label: 'Hız Kontrol Paneli', labelEn: 'Speed Controller', type: 'speed-ctrl', x: 70, y: 720, w: 140, h: 110, componentId: 'vvvf-drive', status: 'on', rating: '0-50Hz / 0-1.6m/s' },
-  { id: 'car-top', label: 'Kabin Üstü Kumanda', labelEn: 'Car Top Station', type: 'car-top', x: 230, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
+  { id: 'car-top', label: 'Revizyon Kutusu', labelEn: 'Revision Box (Car Top)', type: 'car-top', x: 230, y: 720, w: 150, h: 110, componentId: 'cabin', status: 'on', rating: 'EN 81-20' },
   { id: 'door-card', label: 'İç Kapı Kartı', labelEn: 'Door Controller Card', type: 'door-card', x: 400, y: 720, w: 140, h: 110, componentId: 'door-operator', status: 'on', rating: 'VVVF Door' },
   { id: 'io-exp', label: 'I/O Genişletme', labelEn: 'I/O Expansion', type: 'plc', x: 560, y: 720, w: 100, h: 110, componentId: 'control-board', status: 'on', rating: '16DI/8DO' },
+  // === Encoder (mounted near motor/VFD) ===
+  { id: 'encoder', label: 'Encoder', labelEn: 'Encoder (Motor Feedback)', type: 'encoder-card', x: 670, y: 310, w: 50, h: 80, componentId: 'encoder', status: 'on', rating: '1024 PPR' },
   // === Cable channels ===
-  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 630, h: 28 },
-  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 630, h: 28 },
-  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 650, w: 630, h: 28 },
-  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 850, w: 630, h: 28 },
+  { id: 'cc-top', label: 'Kablo Kanalı (Üst)', labelEn: 'Cable Channel Top', type: 'cable-channel', x: 45, y: 225, w: 660, h: 28 },
+  { id: 'cc-mid', label: 'Kablo Kanalı (Orta)', labelEn: 'Cable Channel Mid', type: 'cable-channel', x: 45, y: 460, w: 660, h: 28 },
+  { id: 'cc-bot', label: 'Kablo Kanalı (Alt)', labelEn: 'Cable Channel Bottom', type: 'cable-channel', x: 45, y: 650, w: 660, h: 28 },
+  { id: 'cc-bot2', label: 'Kablo Kanalı (Alt 2)', labelEn: 'Cable Channel Bottom 2', type: 'cable-channel', x: 45, y: 850, w: 660, h: 28 },
   { id: 'cc-left', label: 'Kablo Kanalı (Sol)', labelEn: 'Cable Channel Left', type: 'cable-channel', x: 22, y: 70, w: 22, h: 815 },
-  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 676, y: 70, w: 22, h: 815 },
+  { id: 'cc-right', label: 'Kablo Kanalı (Sağ)', labelEn: 'Cable Channel Right', type: 'cable-channel', x: 706, y: 70, w: 22, h: 815 },
   // === DIN Rails ===
-  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 620, h: 8 },
-  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 620, h: 8 },
-  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 514, w: 620, h: 8 },
-  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 712, w: 620, h: 8 },
+  { id: 'din1', label: 'DIN Ray 1', labelEn: 'DIN Rail 1', type: 'din-rail', x: 50, y: 84, w: 650, h: 8 },
+  { id: 'din2', label: 'DIN Ray 2', labelEn: 'DIN Rail 2', type: 'din-rail', x: 50, y: 302, w: 650, h: 8 },
+  { id: 'din3', label: 'DIN Ray 3', labelEn: 'DIN Rail 3', type: 'din-rail', x: 50, y: 514, w: 650, h: 8 },
+  { id: 'din4', label: 'DIN Ray 4', labelEn: 'DIN Rail 4', type: 'din-rail', x: 50, y: 712, w: 650, h: 8 },
 ];
 
 interface Props {
@@ -809,7 +841,7 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       {[0, 1, 2, 3, 4, 5].map(i => (
         <rect key={i} x={x + 6 + i * 24} y={y + 5} width={12} height={14} fill="hsl(0 0% 10%)" opacity={0.6} />
       ))}
-      <text x={x + w / 2} y={y + 15} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5.5" fontFamily="Arial, sans-serif" fontWeight="bold">⚠ KABİN ÜSTÜ</text>
+      <text x={x + w / 2} y={y + 15} textAnchor="middle" fill="hsl(0 0% 5%)" fontSize="5.5" fontFamily="Arial, sans-serif" fontWeight="bold">⚠ REVİZYON KUTUSU</text>
       {/* Key switch */}
       <circle cx={x + 30} cy={y + 36} r={8} fill="hsl(200 5% 12%)" stroke="hsl(200 5% 40%)" strokeWidth={1} />
       <circle cx={x + 30} cy={y + 36} r={5} fill="url(#screw-grad)" />
@@ -855,7 +887,7 @@ const CarTopSVG = ({ item, live }: { item: PanelItem; live: LiveState }) => {
       ))}
       {/* Mode indicator label */}
       <text x={x + w / 2} y={y - 5} textAnchor="middle" fill={inspectionMode ? 'hsl(48 90% 60%)' : 'hsl(48 80% 55%)'} fontSize="7" fontFamily="JetBrains Mono" fontWeight="bold">
-        {inspectionMode ? '🔧 REVİZYON MODU' : 'KABİN ÜSTÜ'}
+        {inspectionMode ? '🔧 REVİZYON MODU' : 'REVİZYON KUTUSU'}
       </text>
       <text x={x + w / 2} y={y + h + 10} textAnchor="middle" fill="hsl(var(--muted-foreground))" fontSize="5" fontFamily="JetBrains Mono">{item.rating}</text>
     </g>
@@ -1487,7 +1519,7 @@ const PanelInterior = ({ selectedId, onSelect, showWires = false, selectedWireId
   const cableChannels = activeItems.filter(i => i.type === 'cable-channel');
 
   return (
-    <svg viewBox="0 0 720 910" className="w-full h-full" style={{ minHeight: 550 }}>
+    <svg viewBox="0 0 740 910" className="w-full h-full" style={{ minHeight: 550 }}>
       <defs>
         {/* Metallic screw gradient */}
         <radialGradient id="screw-grad">
