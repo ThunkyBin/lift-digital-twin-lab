@@ -4,11 +4,25 @@ import ComponentTree from '@/components/simulator/ComponentTree';
 import InfoPanel from '@/components/simulator/InfoPanel';
 import SafetyChainPanel from '@/components/simulator/SafetyChainPanel';
 import StatusBar from '@/components/simulator/StatusBar';
+import CircuitSchematicView from '@/components/simulator/CircuitSchematicView';
+import LogicalFlowView from '@/components/simulator/LogicalFlowView';
+import IOStatusPanel from '@/components/simulator/IOStatusPanel';
+import AnimationControls from '@/components/simulator/AnimationControls';
+import MultimeterPanel from '@/components/simulator/MultimeterPanel';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useEffect } from 'react';
 
 const Simulator = () => {
-  const { infoPanelOpen } = useElevatorStore();
+  const { infoPanelOpen, viewMode, setViewMode, tickAnimation } = useElevatorStore();
+
+  // Animation loop
+  useEffect(() => {
+    const interval = setInterval(() => {
+      tickAnimation();
+    }, 1000 / 30); // 30fps
+    return () => clearInterval(interval);
+  }, [tickAnimation]);
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -20,6 +34,7 @@ const Simulator = () => {
             <TabsList className="mx-2 mt-2 bg-secondary h-8">
               <TabsTrigger value="tree" className="text-[11px] h-6">Bileşenler</TabsTrigger>
               <TabsTrigger value="safety" className="text-[11px] h-6">Emniyet</TabsTrigger>
+              <TabsTrigger value="io" className="text-[11px] h-6">I/O</TabsTrigger>
             </TabsList>
             <TabsContent value="tree" className="flex-1 overflow-hidden mt-0">
               <ComponentTree />
@@ -27,22 +42,49 @@ const Simulator = () => {
             <TabsContent value="safety" className="flex-1 overflow-y-auto mt-0 p-2">
               <SafetyChainPanel />
             </TabsContent>
+            <TabsContent value="io" className="flex-1 overflow-hidden mt-0">
+              <IOStatusPanel />
+            </TabsContent>
           </Tabs>
         </div>
 
-        {/* Center - 3D View */}
+        {/* Center - View area */}
         <div className="flex-1 flex flex-col overflow-hidden">
+          {/* View mode selector */}
+          <div className="flex items-center gap-1 px-3 py-1.5 bg-card/50 border-b border-border">
+            <span className="text-[9px] font-mono text-muted-foreground mr-2">GÖRÜNÜM:</span>
+            {([
+              { key: 'physical' as const, label: '3D FİZİKSEL' },
+              { key: 'schematic' as const, label: 'ŞEMATİK' },
+              { key: 'logical' as const, label: 'MANTIKSAL' },
+            ]).map(v => (
+              <button
+                key={v.key}
+                onClick={() => setViewMode(v.key)}
+                className={`px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-colors ${
+                  viewMode === v.key
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+
           <div className="flex-1 relative">
-            <ElevatorScene />
-            {/* View mode indicator */}
-            <div className="absolute top-3 left-3 flex items-center gap-2">
-              <span className="text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
-                3D FİZİKSEL GÖRÜNÜM
-              </span>
-            </div>
-            <div className="absolute bottom-3 right-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
-              Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
-            </div>
+            {viewMode === 'physical' && (
+              <>
+                <ElevatorScene />
+                <AnimationControls />
+                <MultimeterPanel />
+                <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
+                  Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
+                </div>
+              </>
+            )}
+            {viewMode === 'schematic' && <CircuitSchematicView />}
+            {viewMode === 'logical' && <LogicalFlowView />}
           </div>
           <StatusBar />
         </div>
