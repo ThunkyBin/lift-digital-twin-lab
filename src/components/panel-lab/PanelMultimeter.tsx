@@ -344,6 +344,7 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
                       if (probe === 'A') setProbeA(e.target.value || null);
                       else setProbeB(e.target.value || null);
                       setReading(null);
+                      if (e.target.value) soundEngine.multimeterProbeTouch();
                     }}
                     className="w-full bg-secondary border border-border rounded px-2 py-1 text-[10px] font-mono text-foreground"
                   >
