@@ -106,6 +106,30 @@ const exercises: DiagnosticExercise[] = [
       { id: 's3', instruction: 'K1 kontağını kontrol edin', mode: 'continuity', probeA: 'k1-coil', probeB: 'k1-contact', expectedNormal: 'BİP', expectedFault: 'AÇIK ✗', hint: 'Emniyet zinciri kopuk — kapı kilitleri, regülatör vb. kontrol edin.', isCritical: false },
     ],
   },
+  {
+    faultId: 'pf-canbus-loss',
+    title: 'CAN Bus Haberleşme Kaybı Teşhisi',
+    description: 'Kumanda kartı kat bilgisini kaybetti, ekranda haberleşme hatası.',
+    steps: [
+      { id: 's1', instruction: 'Kumanda kartı besleme gerilimini kontrol edin', mode: 'dc-voltage', probeA: 'plc1-24v', probeB: 'plc1-gnd', expectedNormal: '~24V', expectedFault: '~24V', hint: 'Besleme sağlam, sorun haberleşme hattında.', isCritical: false },
+      { id: 's2', instruction: 'CAN-H ve CAN-L arası gerilim ölçün', mode: 'dc-voltage', probeA: 'can-h', probeB: 'can-l', expectedNormal: '~2.5V (diferansiyel)', expectedFault: '~0V (hat kopuk)', hint: 'CAN bus diferansiyel gerilim yok — hat kopuk veya terminal direnci eksik!', isCritical: true },
+      { id: 's3', instruction: 'CAN-H ile GND arası gerilim kontrol edin', mode: 'dc-voltage', probeA: 'can-h', probeB: 'plc1-gnd', expectedNormal: '~3.5V', expectedFault: '~0V veya ~5V (hatalı)', hint: 'CAN-H seviyesi anormal — kablo veya transceiver arızalı.', isCritical: false },
+      { id: 's4', instruction: 'CAN bus terminal direncini ölçün (120Ω)', mode: 'resistance', probeA: 'can-h', probeB: 'can-l', expectedNormal: '~60Ω (2x120Ω paralel)', expectedFault: 'OL (sonsuz — terminal direnç yok)', hint: 'Terminal dirençleri eksik veya bağlantı kopuk!', isCritical: true },
+      { id: 's5', instruction: 'CAN kablo ekranlamasını kontrol edin', mode: 'continuity', probeA: 'can-shield', probeB: 'plc1-gnd', expectedNormal: 'BİP (ekran toprakta)', expectedFault: 'AÇIK ✗ (ekran kopuk)', hint: 'Ekranlama topraklanmamış — EMI paraziti haberleşme kaybına neden olabilir.', isCritical: false },
+    ],
+  },
+  {
+    faultId: 'pf-vfd-shortcircuit',
+    title: 'VFD Kısa Devre Teşhisi',
+    description: 'Sürücü "SC" hatası veriyor, motor çalışmıyor.',
+    steps: [
+      { id: 's1', instruction: 'VFD giriş sigortalarını kontrol edin', mode: 'continuity', probeA: 'f1-in', probeB: 'f1-out', expectedNormal: 'BİP (sürekli)', expectedFault: 'AÇIK ✗ (sigorta atmış)', hint: 'Giriş sigortası atmış — aşırı akım çekilmiş!', isCritical: false },
+      { id: 's2', instruction: 'VFD çıkış fazları arası direnç ölçün (U-V)', mode: 'resistance', probeA: 'vfd-u', probeB: 'vfd-v', expectedNormal: '~5-15Ω (motor sargısı)', expectedFault: '~0.05Ω (kısa devre)', hint: 'Faz arası direnç çok düşük — motor sargısı veya kabloda kısa devre!', isCritical: true },
+      { id: 's3', instruction: 'Motor U fazı ile toprak arası direnç ölçün', mode: 'resistance', probeA: 'vfd-u', probeB: 'plc1-gnd', expectedNormal: '>1MΩ (izolasyon sağlam)', expectedFault: '~2.5Ω (toprak kaçağı)', hint: 'Faz-toprak izolasyonu bozulmuş — motor sargısı nemlenmiş veya yanmış!', isCritical: true },
+      { id: 's4', instruction: 'VFD DC bus gerilimini kontrol edin', mode: 'dc-voltage', probeA: 'vfd-dc-plus', probeB: 'vfd-dc-minus', expectedNormal: '~540V (380×√2)', expectedFault: '~0V (kısa devre sonrası)', hint: 'DC bus gerilim yok — IGBT modülü veya şarj direnci arızalı olabilir.', isCritical: false },
+      { id: 's5', instruction: 'VFD heatsink sıcaklığını kontrol edin', mode: 'resistance', probeA: 'vfd-ntc', probeB: 'plc1-gnd', expectedNormal: '~10kΩ (25°C)', expectedFault: '~1.2kΩ (aşırı sıcak ~85°C)', hint: 'Sürücü aşırı ısınmış — kısa devre akımı IGBT\'leri hasar vermiş olabilir.', isCritical: false },
+    ],
+  },
 ];
 
 // Scoring constants

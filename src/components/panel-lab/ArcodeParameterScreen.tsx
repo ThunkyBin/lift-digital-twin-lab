@@ -110,7 +110,32 @@ const parameterGroups: ParamGroup[] = [
   },
 ];
 
-type MenuState = 'groups' | 'params' | 'edit';
+interface FaultLogEntry {
+  code: string;
+  name: string;
+  nameEn: string;
+  severity: 'critical' | 'warning' | 'info';
+  description: string;
+  timestamp: string;
+  count: number;
+}
+
+const faultLog: FaultLogEntry[] = [
+  { code: 'E001', name: 'Aşırı Akım (OC)', nameEn: 'Over Current', severity: 'critical', description: 'Motor fazında anlık aşırı akım tespit edildi. IGBT koruma devreye girdi.', timestamp: '2025-03-08 14:23:05', count: 3 },
+  { code: 'E002', name: 'DC Bus Aşırı Gerilim', nameEn: 'DC Bus OV', severity: 'critical', description: 'DC bus gerilimi 780V limitini aştı. Rejeneratif enerji boşaltılamıyor.', timestamp: '2025-03-08 14:22:48', count: 1 },
+  { code: 'E003', name: 'DC Bus Düşük Gerilim', nameEn: 'DC Bus UV', severity: 'warning', description: 'DC bus gerilimi 380V altına düştü. Şebeke dalgalanması olabilir.', timestamp: '2025-03-07 09:15:33', count: 2 },
+  { code: 'E004', name: 'Motor Faz Kaybı', nameEn: 'Motor Phase Loss', severity: 'critical', description: 'Motor çıkış fazlarından biri algılanamıyor. Kablo veya motor bağlantı kontrolü yapın.', timestamp: '2025-03-07 08:44:12', count: 1 },
+  { code: 'E005', name: 'Encoder Hatası', nameEn: 'Encoder Error', severity: 'critical', description: 'Encoder sinyali kayboldu veya tutarsız. Encoder bağlantısı ve kabloyu kontrol edin.', timestamp: '2025-03-06 16:30:00', count: 5 },
+  { code: 'E006', name: 'Heatsink Aşırı Sıcaklık', nameEn: 'Heatsink OT', severity: 'warning', description: 'Soğutucu sıcaklığı 85°C eşiğini aştı. Fan çalışmasını kontrol edin.', timestamp: '2025-03-06 15:12:45', count: 2 },
+  { code: 'E007', name: 'STO Aktif', nameEn: 'STO Active', severity: 'info', description: 'Safe Torque Off giriş sinyali algılandı. Emniyet zinciri kontrol edin.', timestamp: '2025-03-06 14:55:20', count: 8 },
+  { code: 'E008', name: 'Fren Hatası', nameEn: 'Brake Fault', severity: 'critical', description: 'Fren açma/kapama süresi beklenen değerin dışında. Fren mekanik kontrolü yapın.', timestamp: '2025-03-05 11:08:33', count: 1 },
+  { code: 'E009', name: 'İç Haberleşme Hatası', nameEn: 'Internal Comm Error', severity: 'warning', description: 'CPU-DSP arası SPI haberleşme zaman aşımı. Firmware güncellemesi gerekebilir.', timestamp: '2025-03-05 10:55:00', count: 3 },
+  { code: 'E010', name: 'Aşırı Yük', nameEn: 'Overload', severity: 'warning', description: 'Motor akımı nominal değerin %120 üzerinde uzun süre kaldı (I²t koruma).', timestamp: '2025-03-04 17:22:11', count: 4 },
+  { code: 'E011', name: 'CAN Bus Timeout', nameEn: 'CAN Bus Timeout', severity: 'warning', description: 'CAN haberleşme 500ms içinde yanıt alınamadı. Kablo ve terminal direncini kontrol edin.', timestamp: '2025-03-04 16:00:00', count: 6 },
+  { code: 'E012', name: 'IGBT Kısa Devre', nameEn: 'IGBT Short Circuit', severity: 'critical', description: 'IGBT modül desatürasyon koruması devreye girdi. Modül hasarlı olabilir.', timestamp: '2025-03-03 09:30:15', count: 1 },
+];
+
+type MenuState = 'groups' | 'params' | 'edit' | 'faultLog';
 
 const ArcodeParameterScreen = () => {
   const [menuState, setMenuState] = useState<MenuState>('groups');
@@ -126,8 +151,12 @@ const ArcodeParameterScreen = () => {
     return () => clearInterval(interval);
   });
 
+  const [faultFilter, setFaultFilter] = useState<'all' | 'critical' | 'warning' | 'info'>('all');
+
   const currentGroup = parameterGroups[selectedGroupIdx];
   const currentParam = currentGroup?.params[selectedParamIdx];
+
+  const filteredFaults = faultLog.filter(f => faultFilter === 'all' || f.severity === faultFilter);
 
   const getParamValue = useCallback((param: ParamValue) => {
     return paramValues[param.id] ?? param.value;
@@ -166,6 +195,7 @@ const ArcodeParameterScreen = () => {
   const handleBack = () => {
     if (menuState === 'edit') setMenuState('params');
     else if (menuState === 'params') setMenuState('groups');
+    else if (menuState === 'faultLog') setMenuState('groups');
   };
 
   const handleReset = () => {
@@ -219,6 +249,17 @@ const ArcodeParameterScreen = () => {
                       <ChevronRight className="w-3 h-3 text-[#4a9eff]/40" />
                     </button>
                   ))}
+                  {/* Fault Log entry */}
+                  <button
+                    onClick={() => setMenuState('faultLog')}
+                    className="w-full text-left px-2 py-1.5 rounded text-[10px] font-mono flex items-center gap-2 transition-colors text-[#ff6b6b]/70 hover:bg-[#3a1a1a]/50 hover:text-[#ff6b6b]"
+                  >
+                    <span className="text-xs">⚠️</span>
+                    <span className="text-[#ff6b6b]/60 w-8">LOG</span>
+                    <span className="flex-1">Arıza Geçmişi</span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#ff6b6b]/20 text-[#ff6b6b] text-[8px] font-bold">{faultLog.length}</span>
+                    <ChevronRight className="w-3 h-3 text-[#ff6b6b]/40" />
+                  </button>
                 </div>
               </motion.div>
             )}
@@ -338,6 +379,63 @@ const ArcodeParameterScreen = () => {
                 </div>
               </motion.div>
             )}
+            {menuState === 'faultLog' && (
+              <motion.div
+                key="faultLog"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.15 }}
+                className="p-2"
+              >
+                <div className="text-[10px] font-mono text-[#ff6b6b] mb-2 border-b border-[#3a1a1a]/50 pb-1 flex items-center gap-2">
+                  <span className="text-xs">⚠️</span>
+                  ARIZA GEÇMİŞİ — {filteredFaults.length} kayıt
+                </div>
+                {/* Severity filter */}
+                <div className="flex gap-1 mb-2">
+                  {(['all', 'critical', 'warning', 'info'] as const).map(f => (
+                    <button
+                      key={f}
+                      onClick={() => setFaultFilter(f)}
+                      className={`px-1.5 py-0.5 rounded text-[8px] font-mono transition-colors ${
+                        faultFilter === f
+                          ? f === 'critical' ? 'bg-[#ff4444]/20 text-[#ff4444]'
+                            : f === 'warning' ? 'bg-[#ffa94a]/20 text-[#ffa94a]'
+                            : f === 'info' ? 'bg-[#4a9eff]/20 text-[#4a9eff]'
+                            : 'bg-[#1a3a6a] text-[#7ab8ff]'
+                          : 'text-[#7ab8ff]/40 hover:text-[#7ab8ff]/70'
+                      }`}
+                    >
+                      {f === 'all' ? 'TÜMÜ' : f === 'critical' ? 'KRİTİK' : f === 'warning' ? 'UYARI' : 'BİLGİ'}
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-0.5 max-h-[200px] overflow-y-auto scrollbar-thin">
+                  {filteredFaults.map((fault) => (
+                    <div
+                      key={fault.code}
+                      className={`px-2 py-1.5 rounded text-[9px] font-mono border-l-2 ${
+                        fault.severity === 'critical' ? 'border-l-[#ff4444] bg-[#ff4444]/5' :
+                        fault.severity === 'warning' ? 'border-l-[#ffa94a] bg-[#ffa94a]/5' :
+                        'border-l-[#4a9eff] bg-[#4a9eff]/5'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={`font-bold ${
+                          fault.severity === 'critical' ? 'text-[#ff4444]' :
+                          fault.severity === 'warning' ? 'text-[#ffa94a]' : 'text-[#4a9eff]'
+                        }`}>{fault.code}</span>
+                        <span className="text-[#7ab8ff] flex-1 truncate">{fault.name}</span>
+                        <span className="text-[#7ab8ff]/30">×{fault.count}</span>
+                      </div>
+                      <div className="text-[8px] text-[#4a9eff]/40 mt-0.5">{fault.timestamp}</div>
+                      <div className="text-[8px] text-[#7ab8ff]/50 mt-0.5 leading-tight">{fault.description}</div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       </div>
@@ -346,14 +444,14 @@ const ArcodeParameterScreen = () => {
       <div className="bg-secondary/50 px-2 py-1.5 flex items-center justify-between border-t border-border">
         <button
           onClick={handleBack}
-          disabled={menuState === 'groups'}
+          disabled={menuState === 'groups' || menuState === 'faultLog'}
           className="flex items-center gap-1 px-2 py-1 rounded text-[9px] font-mono text-muted-foreground hover:text-foreground hover:bg-secondary disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <ChevronLeft className="w-3 h-3" />
           GERİ
         </button>
         <div className="text-[8px] font-mono text-muted-foreground/50">
-          {menuState === 'groups' ? `${parameterGroups.length} grup` : menuState === 'params' ? `${currentGroup?.params.length} parametre` : 'düzenleme'}
+          {menuState === 'groups' ? `${parameterGroups.length} grup` : menuState === 'params' ? `${currentGroup?.params.length} parametre` : menuState === 'faultLog' ? `${filteredFaults.length} hata kaydı` : 'düzenleme'}
         </div>
         <button
           onClick={handleReset}
