@@ -119,8 +119,8 @@ const Index = () => (
     {/* Capabilities */}
     <section className="border-t border-border bg-card/30">
       <div className="max-w-5xl mx-auto px-4 py-16">
-        <h2 className="text-lg font-bold text-foreground mb-8 text-center">Neler Yapabilirsiniz?</h2>
-        <div className="grid md:grid-cols-3 gap-4 text-xs text-muted-foreground">
+        <h2 className="text-xl font-bold text-foreground mb-8 text-center">Neler Yapabilirsiniz?</h2>
+        <div className="grid md:grid-cols-3 gap-6 text-sm text-muted-foreground">
           <div className="space-y-3">
             <div className="flex items-start gap-2"><Cog className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>25+ mekanik ve elektriksel bileşeni 3D ortamda inceleyin</span></div>
             <div className="flex items-start gap-2"><Zap className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" /><span>Kontaktör, röle ve sürücü mantığını öğrenin</span></div>

@@ -132,8 +132,8 @@ const Faults = () => {
                 >
                   <AlertTriangle className="w-4 h-4 text-safety-yellow flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-foreground">{fault.name}</div>
-                    <div className="text-[10px] font-mono text-muted-foreground">{fault.nameEn}</div>
+                    <div className="text-sm font-semibold text-foreground">{fault.name}</div>
+                    <div className="text-xs font-mono text-muted-foreground">{fault.nameEn}</div>
                   </div>
                   <span className={`safety-badge border flex-shrink-0 ${severityColors[fault.difficulty]}`}>
                     {severityLabels[fault.difficulty]}

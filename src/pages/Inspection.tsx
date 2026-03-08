@@ -150,10 +150,10 @@ const Inspection = () => {
                     ) : (
                       <Circle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                     )}
-                    <span className={`text-xs flex-1 ${item.status === 'fail' ? 'text-safety-red' : 'text-foreground'}`}>
+                    <span className={`text-sm flex-1 ${item.status === 'fail' ? 'text-safety-red' : 'text-foreground'}`}>
                       {item.item}
                     </span>
-                    <span className="text-[10px] font-mono text-muted-foreground flex-shrink-0">{item.standard}</span>
+                    <span className="text-xs font-mono text-muted-foreground flex-shrink-0">{item.standard}</span>
                   </button>
                 ))}
               </div>
