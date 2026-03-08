@@ -9,7 +9,7 @@ import FaultPathOverlay from './schematics/FaultPathOverlay';
 import SchematicMultimeter from './schematics/SchematicMultimeter';
 import SchematicTooltip from './schematics/SchematicTooltip';
 import WireDetailPanel from './schematics/WireDetailPanel';
-import SchematicPrintExport from './schematics/SchematicPrintExport';
+import SchematicSearch from './schematics/SchematicSearch';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { ZoomIn, ZoomOut, Maximize } from 'lucide-react';
 
