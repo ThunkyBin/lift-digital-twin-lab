@@ -1,7 +1,7 @@
 import Header from '@/components/layout/Header';
 import { elevatorComponents, categoryLabels } from '@/data/elevatorComponents';
 import { useState, useRef, useCallback, useMemo } from 'react';
-import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize } from 'lucide-react';
+import { Wrench, Zap, Search, LayoutGrid, Monitor, Cable, ZoomIn, ZoomOut, Maximize, Settings } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import PanelInterior, { panelItems, wireRoutes } from '@/components/panel-lab/PanelInterior';
@@ -9,6 +9,7 @@ import { useElevatorStore, controllerBoards } from '@/store/elevatorStore';
 import ControllerBoardSelector from '@/components/panel-lab/ControllerBoardSelector';
 import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import { getPanelConfig } from '@/data/panelConfigs';
+import ArcodeParameterScreen from '@/components/panel-lab/ArcodeParameterScreen';
 
 const panelComponents = elevatorComponents.filter(c =>
   ['electrical', 'control', 'drive'].includes(c.category)
@@ -31,6 +32,7 @@ const PanelLab = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('panel');
   const [showWires, setShowWires] = useState(false);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
+  const [showParamScreen, setShowParamScreen] = useState(false);
 
   // Zoom & Pan state
   const [zoom, setZoom] = useState(1);
@@ -507,7 +509,24 @@ const PanelLab = () => {
                       );
                     })()}
 
-                    {/* Related wires for panel-only items */}
+                    {/* ARCODE Parameter Screen toggle */}
+                    {controllerBoard === 'arcode' && panelItem?.id === 'plc1' && (
+                      <div className="mt-3">
+                        <button
+                          onClick={() => setShowParamScreen(!showParamScreen)}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded bg-primary/10 border border-primary/20 text-primary text-[11px] font-mono font-bold hover:bg-primary/20 transition-colors"
+                        >
+                          <Settings className="w-3.5 h-3.5" />
+                          {showParamScreen ? 'PARAMETRE MENÜSÜNÜ KAPAT' : 'PARAMETRE MENÜSÜNÜ AÇ'}
+                        </button>
+                        {showParamScreen && (
+                          <div className="mt-2">
+                            <ArcodeParameterScreen />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {showWires && relatedWires.length > 0 && (
                       <div className="p-2 rounded bg-secondary/50 text-xs mt-3">
                         <div className="font-medium text-foreground mb-2">Bağlı Kablolar:</div>
