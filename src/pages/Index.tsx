@@ -99,7 +99,7 @@ const Index = () => (
 
     {/* Features */}
     <section className="max-w-5xl mx-auto px-4 py-16">
-      <h2 className="text-lg font-bold text-foreground mb-6 text-center">Platform Modülleri</h2>
+      <h2 className="text-xl font-bold text-foreground mb-8 text-center">Platform Modülleri</h2>
       <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-3">
         {features.map((f, i) => (
           <Link
