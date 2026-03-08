@@ -451,7 +451,7 @@ const ArcodeParameterScreen = () => {
           GERİ
         </button>
         <div className="text-[8px] font-mono text-muted-foreground/50">
-          {menuState === 'groups' ? `${parameterGroups.length} grup` : menuState === 'params' ? `${currentGroup?.params.length} parametre` : 'düzenleme'}
+          {menuState === 'groups' ? `${parameterGroups.length} grup` : menuState === 'params' ? `${currentGroup?.params.length} parametre` : menuState === 'faultLog' ? `${filteredFaults.length} hata kaydı` : 'düzenleme'}
         </div>
         <button
           onClick={handleReset}
