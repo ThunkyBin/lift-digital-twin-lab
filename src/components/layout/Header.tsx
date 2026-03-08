@@ -115,6 +115,7 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          <GlobalSearch />
           <LanguageSelector />
           <ProgressBadge />
           <span className="hidden lg:block text-[10px] font-mono text-muted-foreground">v1.0</span>
