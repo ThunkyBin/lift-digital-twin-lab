@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Clock, Trash2 } from 'lucide-react';
 import { type PanelFault } from './PanelFaultSimulator';
+import { soundEngine } from '@/lib/soundEngine';
 
 // Panel item → multimeter measurement points
 const panelTerminals: Record<string, { label: string; points: string[] }> = {
@@ -210,6 +211,13 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
     if (!probeA || !probeB) return;
     const result = getMeasurement(mode, probeA, probeB, activeFaultId);
     setReading(result);
+    // Play measurement sound
+    if (mode === 'continuity') {
+      if (result.value === 1) soundEngine.multimeterBeep();
+      else soundEngine.multimeterOpen();
+    } else {
+      soundEngine.measurementDone();
+    }
     // Add to history
     const entry: HistoryEntry = {
       id: historyCounter,
@@ -228,6 +236,7 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
   const handleModeChange = (m: MeterMode) => {
     setMode(m);
     setReading(null);
+    soundEngine.multimeterClick();
   };
 
   const getPointLabel = (pointId: string) => {
@@ -335,6 +344,7 @@ const PanelMultimeter = ({ activeFaultId, selectedItemId, onSelectItem }: Props)
                       if (probe === 'A') setProbeA(e.target.value || null);
                       else setProbeB(e.target.value || null);
                       setReading(null);
+                      if (e.target.value) soundEngine.multimeterProbeTouch();
                     }}
                     className="w-full bg-secondary border border-border rounded px-2 py-1 text-[10px] font-mono text-foreground"
                   >

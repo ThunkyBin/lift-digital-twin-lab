@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, CheckCircle2, Circle, ChevronRight, RotateCcw, Award, X, Trophy, Clock, Star, Eye } from 'lucide-react';
 import { type PanelFault } from './PanelFaultSimulator';
 import { getMeasurement } from './PanelMultimeter';
+import { soundEngine } from '@/lib/soundEngine';
 
 interface DiagnosticStep {
   id: string;
@@ -186,6 +187,13 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
     const result = getMeasurement(currentStep.mode, currentStep.probeA, currentStep.probeB, selectedExercise);
     setStepResult(result);
     setShowHint(true);
+    // Sound feedback
+    soundEngine.multimeterProbeTouch();
+    if (currentStep.mode === 'continuity') {
+      setTimeout(() => result.value === 1 ? soundEngine.multimeterBeep() : soundEngine.multimeterOpen(), 150);
+    } else {
+      setTimeout(() => soundEngine.measurementDone(), 150);
+    }
   };
 
   const completeStep = () => {
@@ -213,6 +221,7 @@ const DiagnosticGuide = ({ activeFaultId, onActivateFault }: Props) => {
       setStepStartTime(Date.now());
     } else {
       setExerciseComplete(true);
+      soundEngine.diagnosticComplete();
       if (timerRef.current) clearInterval(timerRef.current);
       const finalTime = Math.floor((Date.now() - exerciseStartTime) / 1000);
       setElapsedTime(finalTime);
