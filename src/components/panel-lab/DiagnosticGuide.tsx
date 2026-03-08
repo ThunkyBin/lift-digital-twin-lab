@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, CheckCircle2, Circle, ChevronRight, RotateCcw, Award, X, Trophy, Clock, Star, Eye } from 'lucide-react';
 import { type PanelFault } from './PanelFaultSimulator';
 import { getMeasurement } from './PanelMultimeter';
+import { soundEngine } from '@/lib/soundEngine';
 
 interface DiagnosticStep {
   id: string;
