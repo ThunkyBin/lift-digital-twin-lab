@@ -181,6 +181,7 @@ interface ElevatorState {
   inspectionStop: () => void;
   setDriveFreq: (freq: number) => void;
   setElevatorType: (type: ElevatorTypeId) => void;
+  setControllerBoard: (board: ControllerBoardId) => void;
 
   // Multimeter actions
   toggleMultimeter: () => void;
