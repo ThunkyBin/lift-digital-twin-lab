@@ -271,6 +271,8 @@ const PanelLab = () => {
                       onWireSelect={(id) => { setSelectedWireId(id); setSelectedId(null); }}
                       customItems={currentItems}
                       customWires={currentWires}
+                      panelFaultIds={activePanelFaultId ? (panelFaults.find(f => f.id === activePanelFaultId)?.affectedItemIds || []) : []}
+                      panelFaultType={activePanelFaultId ? (panelFaults.find(f => f.id === activePanelFaultId)?.faultType || '') : ''}
                     />
                   </div>
                 </div>
