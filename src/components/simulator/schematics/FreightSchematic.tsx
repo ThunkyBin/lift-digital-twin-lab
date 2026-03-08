@@ -58,6 +58,18 @@ const FreightSchematic = ({ onWireClick }: SchematicProps) => {
       <AnimatedWire points={[[130,317],[130,345]]} color="hsl(var(--primary))" isActive={isFlowing} direction={1} dotCount={2} duration={1.2} />
       <AnimatedWire points={[[120,390],[150,395]]} color="#d69e2e" isActive={isFlowing} direction={1} dotCount={2} duration={1.5} />
 
+      {/* Clickable Wire Hit Areas */}
+      {onWireClick && (
+        <>
+          <rect x={65} y={65} width={60} height={32} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-power-main')} />
+          <rect x={80} y={128} width={25} height={19} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          <rect x={80} y={176} width={25} height={16} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-drive-input')} />
+          <rect x={118} y={320} width={25} height={28} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-motor')} />
+          <rect x={110} y={385} width={45} height={18} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-brake')} />
+          <rect x={633} y={85} width={14} height={safetyChain.length * 36} fill="transparent" className="cursor-pointer hover:fill-primary/5" onClick={() => onWireClick('w-safety-chain')} />
+        </>
+      )}
+
       {/* Power Supply */}
       <text x="55" y="65" fill="hsl(var(--muted-foreground))" fontSize="9" fontFamily="JetBrains Mono">3~ 400V</text>
       {['R', 'S', 'T'].map((p, i) => (
