@@ -19,49 +19,50 @@ const makeInfrastructure = (): PanelItem[] => [
 ];
 
 // Build controller board item from spec
+const integratedDriveBoards: ControllerBoardId[] = ['arcode', 'otis-gecb', 'kone-lcecpu', 'schindler-miconic', 'tk-mc2'];
+
 const makeControllerItem = (boardId: ControllerBoardId, x = 70, y = 500, w = 160, h = 130): PanelItem => {
   const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
-  const isArcode = boardId === 'arcode';
+  const hasIntDrive = integratedDriveBoards.includes(boardId);
   return {
     id: 'plc1',
-    label: isArcode ? `${board.brand} ${board.name} (Entegre Sürücü)` : `${board.brand} ${board.name}`,
-    labelEn: isArcode ? `${board.name} Integrated Drive` : `${board.name} Main Board`,
-    type: boardId === 'generic-plc' ? 'plc' : 'arkel-board',
+    label: hasIntDrive ? `${board.brand} ${board.name} (Entegre Sürücü)` : `${board.brand} ${board.name}`,
+    labelEn: hasIntDrive ? `${board.name} Integrated Drive` : `${board.name} Main Board`,
+    type: boardId === 'generic-plc' ? 'plc' : boardId === 'relay-classic' ? 'plc' : 'arkel-board',
     x, y,
-    w: isArcode ? 200 : w,
-    h: isArcode ? 160 : h,
+    w: hasIntDrive ? 200 : w,
+    h: hasIntDrive ? 160 : h,
     componentId: 'control-board',
     status: 'on',
     boardModel: boardId,
-    rating: isArcode ? 'Entegre VVVF Sürücü' : undefined,
+    rating: hasIntDrive ? 'Entegre VVVF Sürücü' : boardId === 'relay-classic' ? 'Röle Mantığı' : undefined,
   } as PanelItem;
 };
 
-// Filter out separate VFD when ARCODE is selected (it has integrated drive)
-const isArcode = (boardId: ControllerBoardId) => boardId === 'arcode';
+const isIntegratedDrive = (boardId: ControllerBoardId) => integratedDriveBoards.includes(boardId);
 
 const filterArcodeVfd = (items: PanelItem[], boardId: ControllerBoardId): PanelItem[] => {
-  if (!isArcode(boardId)) return items;
-  // Remove separate VFD, speed-ctrl references to VFD
+  if (!isIntegratedDrive(boardId)) return items;
   return items.map(item => {
-    if (item.id === 'vfd') return null; // Remove separate VFD
+    if (item.id === 'vfd') return null;
     if (item.id === 'speed-ctrl') {
-      return { ...item, label: 'Hız Kontrol (ARCODE)', labelEn: 'Speed Ctrl (Integrated)', rating: 'ARCODE Entegre' };
+      const board = controllerBoards.find(b => b.id === boardId);
+      return { ...item, label: `Hız Kontrol (${board?.name || 'Entegre'})`, labelEn: 'Speed Ctrl (Integrated)', rating: 'Entegre Sürücü' };
     }
     return item;
   }).filter(Boolean) as PanelItem[];
 };
 
 const filterArcodeWires = (wires: WireRoute[], boardId: ControllerBoardId): WireRoute[] => {
-  if (!isArcode(boardId)) return wires;
+  if (!isIntegratedDrive(boardId)) return wires;
+  const boardName = controllerBoards.find(b => b.id === boardId)?.name || 'Entegre';
   return wires.map(w => {
-    // Redirect VFD wires to plc1 (ARCODE board)
     if (w.from === 'vfd' || w.to === 'vfd') {
       if (w.id === 'w-ol1-vfd') {
-        return { ...w, to: 'plc1', signal: 'Motor Besleme (Entegre)', signalEn: 'Motor Feed (Integrated)', description: 'Termik röleden ARCODE entegre sürücüye.', points: [[480, 380], [480, 460], [80, 460], [80, 500]] };
+        return { ...w, to: 'plc1', signal: `Motor Besleme (${boardName})`, signalEn: 'Motor Feed (Integrated)', description: `Termik röleden ${boardName} entegre sürücüye.`, points: [[480, 380], [480, 460], [80, 460], [80, 500]] };
       }
       if (w.id === 'w-plc-vfd') {
-        return null; // No need — PLC IS the VFD
+        return null;
       }
       return { ...w, from: w.from === 'vfd' ? 'plc1' : w.from, to: w.to === 'vfd' ? 'plc1' : w.to };
     }
@@ -356,7 +357,7 @@ export interface PanelConfig {
 export const getPanelConfig = (type: ElevatorTypeId, boardId: ControllerBoardId = 'arl-200s'): PanelConfig => {
   const board = controllerBoards.find(b => b.id === boardId) || controllerBoards[0];
   const boardLabel = `${board.brand} ${board.name}`;
-  const arcodeNote = isArcode(boardId) ? ' (Entegre Sürücü)' : '';
+  const arcodeNote = isIntegratedDrive(boardId) ? ' (Entegre Sürücü)' : '';
 
   switch (type) {
     case 'mrl-gearless':

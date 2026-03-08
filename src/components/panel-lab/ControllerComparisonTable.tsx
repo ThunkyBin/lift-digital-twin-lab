@@ -11,6 +11,11 @@ const priceRanges: Record<ControllerBoardId, string> = {
   'step-220': '₺5.000 – ₺8.000',
   'dmg-frig': '₺12.000 – ₺18.000',
   'generic-plc': '₺6.000 – ₺25.000',
+  'otis-gecb': '€8.000 – €15.000',
+  'kone-lcecpu': '€10.000 – €18.000',
+  'schindler-miconic': '€9.000 – €16.000',
+  'tk-mc2': '€7.000 – €14.000',
+  'relay-classic': '₺2.000 – ₺5.000',
 };
 
 const segments: Record<ControllerBoardId, string> = {
@@ -20,6 +25,11 @@ const segments: Record<ControllerBoardId, string> = {
   'step-220': 'Ekonomik',
   'dmg-frig': 'Üst Segment',
   'generic-plc': 'Özel Proje',
+  'otis-gecb': 'Global Premium',
+  'kone-lcecpu': 'Global Premium',
+  'schindler-miconic': 'Global Premium',
+  'tk-mc2': 'Global Üst',
+  'relay-classic': 'Eski Tip / Basit',
 };
 
 interface Props {
