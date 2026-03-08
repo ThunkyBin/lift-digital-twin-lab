@@ -428,6 +428,56 @@ const ArcodeParameterScreen = () => {
                 </div>
               </motion.div>
             )}
+            {menuState === 'monitor' && (
+              <motion.div
+                key="monitor"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.15 }}
+                className="p-2"
+              >
+                <div className="text-[10px] font-mono text-[#4aff9e] mb-2 border-b border-[#1a3a2a]/50 pb-1 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#4aff9e] animate-pulse" />
+                  GERÇEK ZAMANLI İZLEME
+                </div>
+                <div className="space-y-1 max-h-[220px] overflow-y-auto scrollbar-thin">
+                  {monitorChannels.map(ch => {
+                    const val = monitorValues[ch.id] ?? 0;
+                    const pct = Math.min(100, Math.max(0, ((val - ch.min) / (ch.max - ch.min)) * 100));
+                    const isWarning = ch.warning && val >= ch.warning;
+                    const isCritical = ch.critical && val >= ch.critical;
+                    return (
+                      <div key={ch.id} className="px-1.5 py-1 rounded bg-[#0a1628]/80">
+                        <div className="flex items-center justify-between mb-0.5">
+                          <span className="text-[8px] font-mono" style={{ color: ch.color + 'aa' }}>{ch.name}</span>
+                          <span className={`text-[11px] font-mono font-bold tabular-nums ${
+                            isCritical ? 'text-[#ff4444]' : isWarning ? 'text-[#ffa94a]' : ''
+                          }`} style={!isCritical && !isWarning ? { color: ch.color } : {}}>
+                            {val.toFixed(ch.unit === 'rpm' || ch.unit === 'V' ? 0 : 1)}
+                            <span className="text-[7px] ml-0.5 opacity-50">{ch.unit}</span>
+                          </span>
+                        </div>
+                        <div className="h-1 bg-[#1a3a6a]/30 rounded-full overflow-hidden">
+                          <motion.div
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: isCritical ? '#ff4444' : isWarning ? '#ffa94a' : ch.color, width: `${pct}%` }}
+                            animate={{ width: `${pct}%` }}
+                            transition={{ duration: 0.15 }}
+                          />
+                        </div>
+                        {(ch.warning || ch.critical) && (
+                          <div className="flex justify-end gap-2 mt-0.5">
+                            {ch.warning && <span className="text-[6px] font-mono text-[#ffa94a]/40">⚠ {ch.warning}{ch.unit}</span>}
+                            {ch.critical && <span className="text-[6px] font-mono text-[#ff4444]/40">✕ {ch.critical}{ch.unit}</span>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
             {menuState === 'faultLog' && (
               <motion.div
                 key="faultLog"
