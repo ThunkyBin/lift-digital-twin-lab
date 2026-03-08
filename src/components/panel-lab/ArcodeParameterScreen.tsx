@@ -298,6 +298,17 @@ const ArcodeParameterScreen = () => {
                     <span className="px-1.5 py-0.5 rounded bg-[#ff6b6b]/20 text-[#ff6b6b] text-[8px] font-bold">{faultLog.length}</span>
                     <ChevronRight className="w-3 h-3 text-[#ff6b6b]/40" />
                   </button>
+                  {/* Monitor entry */}
+                  <button
+                    onClick={() => setMenuState('monitor')}
+                    className="w-full text-left px-2 py-1.5 rounded text-[10px] font-mono flex items-center gap-2 transition-colors text-[#4aff9e]/70 hover:bg-[#1a3a2a]/50 hover:text-[#4aff9e]"
+                  >
+                    <span className="text-xs">📊</span>
+                    <span className="text-[#4aff9e]/60 w-8">MON</span>
+                    <span className="flex-1">Gerçek Zamanlı İzleme</span>
+                    <span className="w-2 h-2 rounded-full bg-[#4aff9e] animate-pulse" />
+                    <ChevronRight className="w-3 h-3 text-[#4aff9e]/40" />
+                  </button>
                 </div>
               </motion.div>
             )}
