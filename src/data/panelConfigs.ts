@@ -53,28 +53,16 @@ const filterArcodeVfd = (items: PanelItem[], boardId: ControllerBoardId): PanelI
   }).filter(Boolean) as PanelItem[];
 };
 
-const filterArcodeVfd = (items: PanelItem[], boardId: ControllerBoardId): PanelItem[] => {
-  if (!isArcode(boardId)) return items;
-  // Remove separate VFD, speed-ctrl references to VFD
-  return items.map(item => {
-    if (item.id === 'vfd') return null; // Remove separate VFD
-    if (item.id === 'speed-ctrl') {
-      return { ...item, label: 'Hız Kontrol (ARCODE)', labelEn: 'Speed Ctrl (Integrated)', rating: 'ARCODE Entegre' };
-    }
-    return item;
-  }).filter(Boolean) as PanelItem[];
-};
-
 const filterArcodeWires = (wires: WireRoute[], boardId: ControllerBoardId): WireRoute[] => {
-  if (!isArcode(boardId)) return wires;
+  if (!isIntegratedDrive(boardId)) return wires;
+  const boardName = controllerBoards.find(b => b.id === boardId)?.name || 'Entegre';
   return wires.map(w => {
-    // Redirect VFD wires to plc1 (ARCODE board)
     if (w.from === 'vfd' || w.to === 'vfd') {
       if (w.id === 'w-ol1-vfd') {
-        return { ...w, to: 'plc1', signal: 'Motor Besleme (Entegre)', signalEn: 'Motor Feed (Integrated)', description: 'Termik röleden ARCODE entegre sürücüye.', points: [[480, 380], [480, 460], [80, 460], [80, 500]] };
+        return { ...w, to: 'plc1', signal: `Motor Besleme (${boardName})`, signalEn: 'Motor Feed (Integrated)', description: `Termik röleden ${boardName} entegre sürücüye.`, points: [[480, 380], [480, 460], [80, 460], [80, 500]] };
       }
       if (w.id === 'w-plc-vfd') {
-        return null; // No need — PLC IS the VFD
+        return null;
       }
       return { ...w, from: w.from === 'vfd' ? 'plc1' : w.from, to: w.to === 'vfd' ? 'plc1' : w.to };
     }
