@@ -108,6 +108,8 @@ interface Props {
   onContactorClick?: (id: string) => void;
   customItems?: PanelItem[];
   customWires?: WireRoute[];
+  panelFaultIds?: string[];       // panel item IDs that are faulted
+  panelFaultType?: string;        // type of current fault
 }
 
 interface LiveState {
