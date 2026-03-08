@@ -1,6 +1,25 @@
 import { create } from 'zustand';
 import { elevatorComponents, safetyChainLinks, faultScenarios, type ElevatorComponent, type SafetyChainLink, type FaultScenario, type ComponentCategory } from '@/data/elevatorComponents';
 
+export interface IOSignal {
+  id: string;
+  name: string;
+  type: 'input' | 'output';
+  category: 'digital' | 'analog';
+  value: boolean | number;
+  unit?: string;
+  componentId?: string;
+}
+
+export interface MultimeterState {
+  isActive: boolean;
+  mode: 'ac-voltage' | 'dc-voltage' | 'resistance' | 'continuity';
+  probeA: string | null; // terminal id
+  probeB: string | null;
+  reading: number | null;
+  unit: string;
+}
+
 interface ElevatorState {
   // Selection
   selectedComponentId: string | null;
@@ -31,6 +50,23 @@ interface ElevatorState {
   
   // Info panel
   infoPanelOpen: boolean;
+
+  // Animation state
+  animationState: {
+    cabinY: number;
+    targetFloor: number;
+    doorOpenPercent: number; // 0=closed, 100=open
+    sheaveRotation: number;
+    brakeOpen: boolean;
+    contactorPulled: boolean;
+    isMoving: boolean;
+  };
+
+  // I/O Signals
+  ioSignals: IOSignal[];
+
+  // Multimeter
+  multimeter: MultimeterState;
   
   // Actions
   selectComponent: (id: string | null) => void;
@@ -44,9 +80,49 @@ interface ElevatorState {
   getSelectedComponent: () => ElevatorComponent | undefined;
   getActiveFault: () => FaultScenario | undefined;
   getFilteredComponents: () => ElevatorComponent[];
+
+  // Animation actions
+  goToFloor: (floor: number) => void;
+  toggleDoor: () => void;
+  tickAnimation: () => void;
+
+  // Multimeter actions
+  toggleMultimeter: () => void;
+  setMultimeterMode: (mode: MultimeterState['mode']) => void;
+  setProbe: (probe: 'A' | 'B', terminalId: string | null) => void;
+  measureReading: () => void;
 }
 
 const allCategories: ComponentCategory[] = ['mechanical', 'electrical', 'safety', 'door', 'drive', 'control', 'cabin', 'shaft'];
+
+const defaultIOSignals: IOSignal[] = [
+  // Digital Inputs
+  { id: 'di-door-lock', name: 'Kapı Kilidi Kontağı', type: 'input', category: 'digital', value: true, componentId: 'door-lock' },
+  { id: 'di-cabin-door', name: 'Kabin Kapı Kontağı', type: 'input', category: 'digital', value: true, componentId: 'landing-door' },
+  { id: 'di-governor', name: 'Regülatör Kontağı', type: 'input', category: 'digital', value: true, componentId: 'speed-governor' },
+  { id: 'di-safety-gear', name: 'Paraşüt Kontağı', type: 'input', category: 'digital', value: true, componentId: 'safety-gear' },
+  { id: 'di-pit-stop', name: 'Kuyu Dibi Stop', type: 'input', category: 'digital', value: true, componentId: 'buffers' },
+  { id: 'di-car-top-stop', name: 'Kabin Üstü Stop', type: 'input', category: 'digital', value: true, componentId: 'cabin' },
+  { id: 'di-photocell', name: 'Fotosel', type: 'input', category: 'digital', value: false, componentId: 'photocell' },
+  { id: 'di-floor-sensor', name: 'Kat Sensörü', type: 'input', category: 'digital', value: true, componentId: 'floor-sensors' },
+  { id: 'di-up-limit', name: 'Üst Son Kat Kesici', type: 'input', category: 'digital', value: true },
+  { id: 'di-down-limit', name: 'Alt Son Kat Kesici', type: 'input', category: 'digital', value: true },
+  // Digital Outputs
+  { id: 'do-main-contactor', name: 'Ana Kontaktör', type: 'output', category: 'digital', value: false, componentId: 'main-contactor' },
+  { id: 'do-brake-contactor', name: 'Fren Kontaktörü', type: 'output', category: 'digital', value: false, componentId: 'brake-contactor' },
+  { id: 'do-door-open', name: 'Kapı Aç Komutu', type: 'output', category: 'digital', value: false, componentId: 'door-operator' },
+  { id: 'do-door-close', name: 'Kapı Kapa Komutu', type: 'output', category: 'digital', value: false, componentId: 'door-operator' },
+  { id: 'do-up-direction', name: 'Yukarı Yön', type: 'output', category: 'digital', value: false },
+  { id: 'do-down-direction', name: 'Aşağı Yön', type: 'output', category: 'digital', value: false },
+  // Analog Inputs
+  { id: 'ai-motor-current', name: 'Motor Akımı', type: 'input', category: 'analog', value: 0, unit: 'A', componentId: 'motor' },
+  { id: 'ai-motor-temp', name: 'Motor Sıcaklığı', type: 'input', category: 'analog', value: 35, unit: '°C', componentId: 'motor' },
+  { id: 'ai-speed', name: 'Hız', type: 'input', category: 'analog', value: 0, unit: 'm/s', componentId: 'encoder' },
+  { id: 'ai-load', name: 'Yük', type: 'input', category: 'analog', value: 320, unit: 'kg' },
+  // Analog Outputs
+  { id: 'ao-drive-freq', name: 'Sürücü Frekansı', type: 'output', category: 'analog', value: 0, unit: 'Hz', componentId: 'vvvf-drive' },
+  { id: 'ao-drive-voltage', name: 'Sürücü Gerilimi', type: 'output', category: 'analog', value: 0, unit: 'V', componentId: 'vvvf-drive' },
+];
 
 export const useElevatorStore = create<ElevatorState>((set, get) => ({
   selectedComponentId: null,
@@ -66,6 +142,27 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
   },
   infoPanelOpen: false,
 
+  animationState: {
+    cabinY: 0,
+    targetFloor: 0,
+    doorOpenPercent: 0,
+    sheaveRotation: 0,
+    brakeOpen: false,
+    contactorPulled: false,
+    isMoving: false,
+  },
+
+  ioSignals: [...defaultIOSignals],
+
+  multimeter: {
+    isActive: false,
+    mode: 'ac-voltage',
+    probeA: null,
+    probeB: null,
+    reading: null,
+    unit: 'V AC',
+  },
+
   selectComponent: (id) => set({ selectedComponentId: id, infoPanelOpen: id !== null }),
   hoverComponent: (id) => set({ hoveredComponentId: id }),
   toggleCategory: (cat) => set((state) => ({
@@ -83,9 +180,18 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
           ...link,
           isActive: !fault.affectedComponents.includes(link.componentId),
         }));
+        // Update I/O signals based on fault
+        const newSignals = defaultIOSignals.map(sig => {
+          if (sig.componentId && fault.affectedComponents.includes(sig.componentId)) {
+            if (sig.category === 'digital') return { ...sig, value: !sig.value };
+            return sig;
+          }
+          return { ...sig };
+        });
         set({
           activeFaultId: id,
           safetyChain: newChain,
+          ioSignals: newSignals,
           elevatorStatus: {
             ...get().elevatorStatus,
             safetyChainOk: newChain.every(l => l.isActive),
@@ -97,6 +203,7 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       set({
         activeFaultId: null,
         safetyChain: safetyChainLinks.map(l => ({ ...l, isActive: true })),
+        ioSignals: [...defaultIOSignals],
         elevatorStatus: { ...get().elevatorStatus, safetyChainOk: true, errorCodes: [] },
       });
     }
@@ -126,5 +233,188 @@ export const useElevatorStore = create<ElevatorState>((set, get) => ({
       }
       return true;
     });
+  },
+
+  // Animation actions
+  goToFloor: (floor: number) => {
+    const state = get();
+    if (!state.elevatorStatus.safetyChainOk) return;
+    if (state.animationState.isMoving) return;
+    
+    const direction = floor > state.elevatorStatus.floor ? 'up' : floor < state.elevatorStatus.floor ? 'down' : 'idle';
+    if (direction === 'idle') return;
+
+    set({
+      animationState: {
+        ...state.animationState,
+        targetFloor: floor,
+        brakeOpen: true,
+        contactorPulled: true,
+        isMoving: true,
+      },
+      elevatorStatus: {
+        ...state.elevatorStatus,
+        direction,
+        doorState: 'closed',
+      },
+      ioSignals: state.ioSignals.map(sig => {
+        if (sig.id === 'do-main-contactor') return { ...sig, value: true };
+        if (sig.id === 'do-brake-contactor') return { ...sig, value: true };
+        if (sig.id === 'do-up-direction') return { ...sig, value: direction === 'up' };
+        if (sig.id === 'do-down-direction') return { ...sig, value: direction === 'down' };
+        if (sig.id === 'ai-speed') return { ...sig, value: 1.6 };
+        if (sig.id === 'ai-motor-current') return { ...sig, value: 12.5 };
+        if (sig.id === 'ao-drive-freq') return { ...sig, value: 50 };
+        if (sig.id === 'ao-drive-voltage') return { ...sig, value: 380 };
+        return sig;
+      }),
+    });
+  },
+
+  toggleDoor: () => {
+    const state = get();
+    if (state.animationState.isMoving) return;
+    const currentDoor = state.elevatorStatus.doorState;
+    if (currentDoor === 'open' || currentDoor === 'opening') {
+      set({
+        elevatorStatus: { ...state.elevatorStatus, doorState: 'closing' },
+        ioSignals: state.ioSignals.map(sig => {
+          if (sig.id === 'do-door-close') return { ...sig, value: true };
+          if (sig.id === 'do-door-open') return { ...sig, value: false };
+          return sig;
+        }),
+      });
+    } else {
+      set({
+        elevatorStatus: { ...state.elevatorStatus, doorState: 'opening' },
+        ioSignals: state.ioSignals.map(sig => {
+          if (sig.id === 'do-door-open') return { ...sig, value: true };
+          if (sig.id === 'do-door-close') return { ...sig, value: false };
+          return sig;
+        }),
+      });
+    }
+  },
+
+  tickAnimation: () => {
+    const state = get();
+    const anim = state.animationState;
+    const status = state.elevatorStatus;
+    let newAnim = { ...anim };
+    let newStatus = { ...status };
+    let newSignals = [...state.ioSignals];
+
+    // Cabin movement
+    if (anim.isMoving) {
+      const targetY = anim.targetFloor * 3; // 3 units per floor
+      const diff = targetY - anim.cabinY;
+      const step = 0.05;
+      
+      if (Math.abs(diff) < step) {
+        newAnim.cabinY = targetY;
+        newAnim.isMoving = false;
+        newAnim.brakeOpen = false;
+        newAnim.contactorPulled = false;
+        newStatus.floor = anim.targetFloor;
+        newStatus.direction = 'idle';
+        newStatus.speed = 0;
+        newStatus.doorState = 'opening';
+        newSignals = newSignals.map(sig => {
+          if (sig.id === 'do-main-contactor') return { ...sig, value: false };
+          if (sig.id === 'do-brake-contactor') return { ...sig, value: false };
+          if (sig.id === 'do-up-direction') return { ...sig, value: false };
+          if (sig.id === 'do-down-direction') return { ...sig, value: false };
+          if (sig.id === 'ai-speed') return { ...sig, value: 0 };
+          if (sig.id === 'ai-motor-current') return { ...sig, value: 0 };
+          if (sig.id === 'ao-drive-freq') return { ...sig, value: 0 };
+          if (sig.id === 'ao-drive-voltage') return { ...sig, value: 0 };
+          if (sig.id === 'do-door-open') return { ...sig, value: true };
+          return sig;
+        });
+      } else {
+        newAnim.cabinY += diff > 0 ? step : -step;
+        newAnim.sheaveRotation += diff > 0 ? 2 : -2;
+        newStatus.speed = 1.6;
+      }
+    }
+
+    // Door animation
+    if (status.doorState === 'opening') {
+      newAnim.doorOpenPercent = Math.min(100, anim.doorOpenPercent + 2);
+      if (newAnim.doorOpenPercent >= 100) {
+        newStatus.doorState = 'open';
+        newSignals = newSignals.map(sig => {
+          if (sig.id === 'do-door-open') return { ...sig, value: false };
+          if (sig.id === 'di-door-lock') return { ...sig, value: false };
+          if (sig.id === 'di-cabin-door') return { ...sig, value: false };
+          return sig;
+        });
+      }
+    } else if (status.doorState === 'closing') {
+      newAnim.doorOpenPercent = Math.max(0, anim.doorOpenPercent - 2);
+      if (newAnim.doorOpenPercent <= 0) {
+        newStatus.doorState = 'closed';
+        newSignals = newSignals.map(sig => {
+          if (sig.id === 'do-door-close') return { ...sig, value: false };
+          if (sig.id === 'di-door-lock') return { ...sig, value: true };
+          if (sig.id === 'di-cabin-door') return { ...sig, value: true };
+          return sig;
+        });
+      }
+    }
+
+    set({ animationState: newAnim, elevatorStatus: newStatus, ioSignals: newSignals });
+  },
+
+  // Multimeter
+  toggleMultimeter: () => set(s => ({
+    multimeter: { ...s.multimeter, isActive: !s.multimeter.isActive, reading: null, probeA: null, probeB: null },
+  })),
+  setMultimeterMode: (mode) => {
+    const units: Record<MultimeterState['mode'], string> = {
+      'ac-voltage': 'V AC',
+      'dc-voltage': 'V DC',
+      'resistance': 'Ω',
+      'continuity': '',
+    };
+    set(s => ({ multimeter: { ...s.multimeter, mode, unit: units[mode], reading: null } }));
+  },
+  setProbe: (probe, terminalId) => set(s => ({
+    multimeter: { ...s.multimeter, [probe === 'A' ? 'probeA' : 'probeB']: terminalId },
+  })),
+  measureReading: () => {
+    const { multimeter, elevatorStatus, activeFaultId } = get();
+    if (!multimeter.probeA || !multimeter.probeB) {
+      set(s => ({ multimeter: { ...s.multimeter, reading: null } }));
+      return;
+    }
+    let reading = 0;
+    const hasFault = activeFaultId !== null;
+    
+    switch (multimeter.mode) {
+      case 'ac-voltage':
+        if (multimeter.probeA === 'L1-N' || multimeter.probeB === 'L1-N') reading = hasFault ? 185 : 230;
+        else if (multimeter.probeA === 'L1-L2' || multimeter.probeB === 'L1-L2') reading = hasFault ? 320 : 400;
+        else if (multimeter.probeA === 'motor-U-V' || multimeter.probeB === 'motor-U-V') reading = hasFault ? 0 : 380;
+        else reading = Math.random() * 5;
+        break;
+      case 'dc-voltage':
+        if (multimeter.probeA === 'brake-coil' || multimeter.probeB === 'brake-coil') reading = hasFault ? 0 : 110;
+        else if (multimeter.probeA === 'control-24v' || multината.probeB === 'control-24v') reading = 24.1;
+        else if (multimeter.probeA === 'battery' || multimeter.probeB === 'battery') reading = hasFault ? 18 : 24;
+        else reading = Math.random() * 2;
+        break;
+      case 'resistance':
+        if (multimeter.probeA === 'brake-coil' || multimeter.probeB === 'brake-coil') reading = hasFault ? 99999 : 45;
+        else if (multimeter.probeA === 'motor-winding' || multimeter.probeB === 'motor-winding') reading = 2.3;
+        else if (multimeter.probeA === 'thermistor' || multimeter.probeB === 'thermistor') reading = hasFault ? 5000 : 120;
+        else reading = Math.random() * 10;
+        break;
+      case 'continuity':
+        reading = (multimeter.probeA === multimeter.probeB || 
+                   (multimeter.probeA === 'safety-chain-start' && multimeter.probeB === 'safety-chain-end' && !hasFault)) ? 1 : 0;
+        break;
+    }
+    set(s => ({ multimeter: { ...s.multimeter, reading } }));
   },
 }));
