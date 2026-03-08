@@ -369,6 +369,8 @@ export const controllerBoards: ControllerBoardSpec[] = [
     },
   },
 ];
+
+export interface IOSignal {
   id: string;
   name: string;
   type: 'input' | 'output';
