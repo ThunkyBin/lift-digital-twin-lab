@@ -1,7 +1,9 @@
 import Header from '@/components/layout/Header';
-import { useState, useRef, useCallback, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, XCircle, RotateCcw, ChevronRight, Zap, Cable, GripVertical, ArrowRight, Trophy, BookOpen } from 'lucide-react';
+import { CheckCircle2, XCircle, RotateCcw, ChevronRight, Zap, Cable, GripVertical, ArrowRight, Trophy, BookOpen, AlertTriangle, HelpCircle } from 'lucide-react';
+import TutorialOverlay, { type TutorialStep } from '@/components/builder/TutorialOverlay';
+import ErrorScenarioPanel, { type ErrorScenario } from '@/components/builder/ErrorScenarioPanel';
 
 // ═══════════════════════════════════════
 // TYPES
@@ -46,6 +48,8 @@ interface BuildLevel {
   components: DragItem[];
   wires: WireConnection[];
   tips: string[];
+  tutorialSteps: TutorialStep[];
+  errorScenarios: ErrorScenario[];
 }
 
 // ═══════════════════════════════════════
@@ -66,7 +70,7 @@ const levels: BuildLevel[] = [
       { id: 's-tr1', label: 'Trafo', labelEn: 'Transformer', x: 375, y: 80, w: 80, h: 100, acceptTypes: ['transformer'] },
     ],
     components: [
-      { id: 'c-q1', type: 'breaker', label: 'Ana Şalter', labelEn: 'Main Switch', icon: '🔌', description: 'Panoya giren 3 fazlı gücü açıp kapatır. İlk eleman budur.', rating: '3×63A' },
+      { id: 'c-q1', type: 'breaker', label: 'Ana Şalter', labelEn: 'Main Switch', icon: '🔌', description: 'Panoya giren 3 fazlı gücü açıp kapatır.', rating: '3×63A' },
       { id: 'c-f1', type: 'fuse', label: 'Sigorta L1', labelEn: 'Fuse L1', icon: '🔧', description: 'L1 fazını aşırı akımdan korur.', rating: '25A gG' },
       { id: 'c-f2', type: 'fuse', label: 'Sigorta L2', labelEn: 'Fuse L2', icon: '🔧', description: 'L2 fazını aşırı akımdan korur.', rating: '25A gG' },
       { id: 'c-f3', type: 'fuse', label: 'Sigorta L3', labelEn: 'Fuse L3', icon: '🔧', description: 'L3 fazını aşırı akımdan korur.', rating: '25A gG' },
@@ -85,6 +89,17 @@ const levels: BuildLevel[] = [
       'Parafudr sigortalardan sonra, trafodan önce gelir',
       'Trafo 400V AC\'yi 24V DC\'ye dönüştürür',
     ],
+    tutorialSteps: [
+      { title: 'Hoş geldin! 👋', description: 'Bu bölümde asansör panosunun güç dağıtım kısmını kuracaksın. Soldan elemanları sürükleyip sağdaki yuvalara bırakacaksın.', icon: '📍' },
+      { title: 'Elemanı Sürükle', description: 'Sol panelden bir elemanın üzerine tıklayıp basılı tut, sonra sağdaki DIN ray üzerindeki uygun yuvaya sürükle.', icon: '✋' },
+      { title: 'Doğru Sıra Önemli', description: 'Ana şalter en sola, sigortalar ortaya, parafudr ve trafo sağa gelir. Yanlış yere bırakırsan eleman yerleşmez.', icon: '📐' },
+      { title: 'Kablolama Aşaması', description: 'Tüm elemanlar yerleşince "Kablolama" aşamasına geçersin. İki elemanı sırayla tıklayarak kablo çekersin.', icon: '🔌' },
+    ],
+    errorScenarios: [
+      { id: 'e1', title: 'Sigortasız Besleme', icon: '💥', description: 'Ana şalterden doğrudan trafoya kablo çekilirse ne olur?', wrongAction: 'Sigortaları atlayıp şalterden trafoya bağlamak', consequence: 'Aşırı akımda koruma yok! Trafo yanar, kablolar erir, yangın riski!', explanation: 'Her fazda mutlaka sigorta olmalı. Sigorta, aşırı akımda eriyerek devreyi açar ve cihazları korur.', severity: 'critical' },
+      { id: 'e2', title: 'Yanlış Sigorta Boyutu', icon: '🔥', description: '25A yerine 100A sigorta takılırsa ne olur?', wrongAction: '25A sigorta yerine 100A sigorta takmak', consequence: 'Kablo 25A taşır ama sigorta 100A\'da atar — kablo ısınır ve erir!', explanation: 'Sigorta değeri kablo kesitine uygun seçilmeli. 2.5mm² kablo max 25A taşır.', severity: 'high' },
+      { id: 'e3', title: 'Parafudr Unutulursa', icon: '⚡', description: 'Parafudr takılmadan pano çalıştırılırsa ne olur?', wrongAction: 'SPD (parafudr) olmadan panoya enerji vermek', consequence: 'İlk yıldırımda veya şebeke darbisinde VVVF sürücü ve PLC yanar!', explanation: 'Parafudr (SPD) aşırı gerilimi toprağa aktararak elektronik cihazları korur.', severity: 'medium' },
+    ],
   },
   {
     id: 'level-2',
@@ -99,11 +114,11 @@ const levels: BuildLevel[] = [
       { id: 's-vfd', label: 'VVVF Sürücü', labelEn: 'VFD', x: 435, y: 70, w: 120, h: 130, acceptTypes: ['drive'] },
     ],
     components: [
-      { id: 'c-km1', type: 'contactor', label: 'Ana Kontaktör', labelEn: 'KM1 - Main', icon: '🔘', description: 'Motor güç hattını açar/kapar. Emniyet zinciri kesilince düşer.', rating: 'LC1-D25' },
+      { id: 'c-km1', type: 'contactor', label: 'Ana Kontaktör', labelEn: 'KM1 - Main', icon: '🔘', description: 'Motor güç hattını açar/kapar.', rating: 'LC1-D25' },
       { id: 'c-km2', type: 'contactor', label: 'Yukarı Kontaktör', labelEn: 'KM2 - Up', icon: '⬆️', description: 'Motor yön kontrolü — yukarı hareket.', rating: 'LC1-D18' },
       { id: 'c-km3', type: 'contactor', label: 'Aşağı Kontaktör', labelEn: 'KM3 - Down', icon: '⬇️', description: 'Motor yön kontrolü — aşağı hareket.', rating: 'LC1-D18' },
-      { id: 'c-ol1', type: 'relay', label: 'Termik Röle', labelEn: 'OL1 - Thermal', icon: '🌡️', description: 'Motoru aşırı akımdan korur. Uzun süreli yüksek akımda açar.', rating: '12-18A' },
-      { id: 'c-vfd', type: 'drive', label: 'VVVF Sürücü', labelEn: 'VFD Drive', icon: '📊', description: 'Motor hızını ve torkunu frekans değiştirerek kontrol eder.', rating: '7.5kW' },
+      { id: 'c-ol1', type: 'relay', label: 'Termik Röle', labelEn: 'OL1 - Thermal', icon: '🌡️', description: 'Motoru aşırı akımdan korur.', rating: '12-18A' },
+      { id: 'c-vfd', type: 'drive', label: 'VVVF Sürücü', labelEn: 'VFD Drive', icon: '📊', description: 'Motor hızını frekans değiştirerek kontrol eder.', rating: '7.5kW' },
     ],
     wires: [
       { id: 'w1', from: 'c-km1', to: 'c-km2', label: 'Yukarı Güç', color: 'hsl(0 70% 50%)', connected: false },
@@ -116,6 +131,15 @@ const levels: BuildLevel[] = [
       'Yukarı ve aşağı kontaktörler aynı anda çekilemez (interlock)',
       'Termik röle motorun nominal akımına göre ayarlanır',
       'VVVF sürücü frekans ve voltajı birlikte değiştirir',
+    ],
+    tutorialSteps: [
+      { title: 'Motor Kontrol 🏗️', description: 'Bu seviyede motorun güç ve yön kontrolünü sağlayan kontaktörleri, termik röleyi ve VVVF sürücüyü monte edeceksin.', icon: '⚙️' },
+      { title: 'Kontaktör Nedir?', description: 'Kontaktör, elektromanyetik bir anahtardır. Bobinine gerilim verilince kontakları kapanır ve motor güç alır. Bobinden gerilim kesilince açılır.', icon: '🔘' },
+      { title: 'Yön Kilitleme (Interlock)', description: 'Yukarı ve aşağı kontaktörler asla aynı anda çekilemez! Bu durum kısa devreye neden olur. Elektriksel ve mekanik kilitleme yapılır.', icon: '🔒' },
+    ],
+    errorScenarios: [
+      { id: 'e4', title: 'Interlock Arızası', icon: '💥', description: 'İki yön kontaktörü aynı anda çekilirse ne olur?', wrongAction: 'KM2 ve KM3 kontaktörlerinin aynı anda çekmesi', consequence: 'İki faz kısa devre! Motor sargıları yanar, sigortalar atar, VVVF sürücü hasar görür.', explanation: 'Mekanik interlock + elektriksel kilitleme devreleri kullanılır. KM2 çekerken KM3 bobini kesilir.', severity: 'critical' },
+      { id: 'e5', title: 'Termik Röle Bypassı', icon: '🔥', description: 'Termik röle sürekli atıyor diye devre dışı bırakılırsa?', wrongAction: 'Termik röleyi köprüleyerek devre dışı bırakmak', consequence: 'Motor aşırı ısınır → izolasyon bozulur → sargılar yanar → motor çöpe gider!', explanation: 'Termik röle motoru korur. Sürekli atıyorsa motor yükü, rulman veya bağlantı kontrol edilmeli.', severity: 'critical' },
     ],
   },
   {
@@ -131,11 +155,11 @@ const levels: BuildLevel[] = [
       { id: 's-enc', label: 'Encoder Kartı', labelEn: 'Encoder Card', x: 445, y: 85, w: 90, h: 80, acceptTypes: ['encoder'] },
     ],
     components: [
-      { id: 'c-plc', type: 'plc', label: 'Kumanda Kartı', labelEn: 'PLC', icon: '🧠', description: 'Asansörün beyni — tüm kararları bu verir. Kat çağrıları, yön, hız, kapı kontrolü.', rating: 'ARKEL ARL-300' },
-      { id: 'c-k1', type: 'safety-relay', label: 'Emniyet Rölesi', labelEn: 'Safety Relay', icon: '🛡️', description: 'Emniyet zincirindeki herhangi bir cihaz açılınca tüm sistemi durdurur.', rating: 'Pilz PNOZ X3' },
+      { id: 'c-plc', type: 'plc', label: 'Kumanda Kartı', labelEn: 'PLC', icon: '🧠', description: 'Asansörün beyni — tüm kararları verir.', rating: 'ARKEL ARL-300' },
+      { id: 'c-k1', type: 'safety-relay', label: 'Emniyet Rölesi', labelEn: 'Safety Relay', icon: '🛡️', description: 'Emniyet zincirindeki cihaz açılınca sistemi durdurur.', rating: 'Pilz PNOZ X3' },
       { id: 'c-tmr1', type: 'timer', label: 'Kapı Zamanlayıcı', labelEn: 'Door Timer', icon: '⏱️', description: 'Kapının ne kadar süre açık kalacağını belirler.', rating: '0-30s' },
-      { id: 'c-ard', type: 'ard', label: 'Kurtarıcı', labelEn: 'ARD', icon: '🆘', description: 'Elektrik kesilince kabini en yakın kata taşıyıp kapıları açar.', rating: '24V/7Ah' },
-      { id: 'c-enc', type: 'encoder', label: 'Encoder Kartı', labelEn: 'Encoder', icon: '📡', description: 'Motor dönüş hızını ve konumunu ölçer, sürücüye geri bildirim sağlar.', rating: 'SinCos 1Vpp' },
+      { id: 'c-ard', type: 'ard', label: 'Kurtarıcı', labelEn: 'ARD', icon: '🆘', description: 'Elektrik kesilince kabini en yakın kata taşır.', rating: '24V/7Ah' },
+      { id: 'c-enc', type: 'encoder', label: 'Encoder Kartı', labelEn: 'Encoder', icon: '📡', description: 'Motor dönüş hızını ve konumunu ölçer.', rating: 'SinCos 1Vpp' },
     ],
     wires: [
       { id: 'w1', from: 'c-plc', to: 'c-k1', label: 'Emniyet Zinciri', color: 'hsl(142 60% 45%)', connected: false },
@@ -148,6 +172,14 @@ const levels: BuildLevel[] = [
       'Emniyet rölesi "fail-safe" çalışır — enerji kesilirse durur',
       'ARD kurtarıcı bataryalı çalışır, elektrik kesintisinde devreye girer',
       'Encoder motor hızını 1024 puls/devir hassasiyetle ölçer',
+    ],
+    tutorialSteps: [
+      { title: 'Kumanda & Güvenlik 🛡️', description: 'Son seviye! Asansörün beynini (PLC), emniyet sistemlerini ve yardımcı cihazları monte edeceksin.', icon: '🛡️' },
+      { title: 'Emniyet Zinciri', description: 'Emniyet rölesi seri bağlı bir zincir oluşturur. Zincirdeki herhangi bir eleman açılırsa (kapı, regülatör, tampon) asansör DURUR.', icon: '⛓️' },
+    ],
+    errorScenarios: [
+      { id: 'e6', title: 'Emniyet Zinciri Bypass', icon: '☠️', description: 'Emniyet zinciri sürekli düşüyor diye köprülenirse?', wrongAction: 'Emniyet rölesi kontaklarını köprüleyerek bypass etmek', consequence: 'CAN GÜVENLİĞİ TEHLİKESİ! Kapılar açıkken hareket, regülatör çalışmaz, tampon koruması yok!', explanation: 'Emniyet zinciri ASLA bypass edilmez. Düşüyorsa sebebi bulunup onarılmalıdır.', severity: 'critical' },
+      { id: 'e7', title: 'ARD Bataryası Boş', icon: '🔋', description: 'ARD kurtarıcının bataryası şarj edilmezse?', wrongAction: 'ARD bataryasını kontrol etmemek', consequence: 'Elektrik kesintisinde yolcular kabinde mahsur kalır! Kurtarma yapılamaz.', explanation: 'ARD batarya gerilimi ayda bir kontrol edilmeli. 24V altına düştüyse batarya değişmeli.', severity: 'high' },
     ],
   },
 ];
@@ -164,6 +196,10 @@ const PanelBuilder = () => {
   const [wireStart, setWireStart] = useState<string | null>(null);
   const [showTips, setShowTips] = useState(true);
   const [completedLevels, setCompletedLevels] = useState<Set<string>>(new Set());
+  const [showTutorial, setShowTutorial] = useState(true);
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [showErrors, setShowErrors] = useState(false);
+  const [wrongPlacement, setWrongPlacement] = useState<string | null>(null);
 
   const level = levels[currentLevel];
 
@@ -193,17 +229,20 @@ const PanelBuilder = () => {
 
     if (slot.acceptTypes.includes(comp.type)) {
       setPlacements(prev => ({ ...prev, [slotId]: comp.id }));
+      setWrongPlacement(null);
+    } else {
+      // Wrong placement feedback
+      setWrongPlacement(slotId);
+      setTimeout(() => setWrongPlacement(null), 1500);
     }
     setDraggingItem(null);
   };
 
   const handleWireClick = (componentId: string) => {
     if (phase !== 'wire') return;
-
     if (!wireStart) {
       setWireStart(componentId);
     } else {
-      // Check if this connection matches any wire
       const matchingWire = level.wires.find(w =>
         (w.from === wireStart && w.to === componentId) ||
         (w.to === wireStart && w.from === componentId)
@@ -220,6 +259,7 @@ const PanelBuilder = () => {
     setWireConnections({});
     setPhase('mount');
     setWireStart(null);
+    setWrongPlacement(null);
   };
 
   const handleNextPhase = () => {
@@ -235,6 +275,8 @@ const PanelBuilder = () => {
     if (currentLevel < levels.length - 1) {
       setCurrentLevel(currentLevel + 1);
       handleReset();
+      setShowTutorial(true);
+      setTutorialStep(0);
     }
   };
 
@@ -251,6 +293,22 @@ const PanelBuilder = () => {
             <h1 className="text-2xl font-bold text-foreground">Pano Kur — Adım Adım</h1>
             <p className="text-sm text-muted-foreground">Elemanları sürükle, doğru yere monte et, sonra kabloları bağla</p>
           </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => { setShowTutorial(true); setTutorialStep(0); }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-mono hover:bg-primary/20 transition-colors"
+            >
+              <HelpCircle className="w-3 h-3" /> Rehber
+            </button>
+            <button
+              onClick={() => setShowErrors(!showErrors)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors ${
+                showErrors ? 'bg-destructive/20 text-destructive' : 'bg-secondary text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <AlertTriangle className="w-3 h-3" /> Hatalar
+            </button>
+          </div>
         </div>
 
         {/* Level selector */}
@@ -258,7 +316,7 @@ const PanelBuilder = () => {
           {levels.map((lvl, i) => (
             <button
               key={lvl.id}
-              onClick={() => { setCurrentLevel(i); handleReset(); }}
+              onClick={() => { setCurrentLevel(i); handleReset(); setShowTutorial(true); setTutorialStep(0); }}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-mono transition-colors ${
                 i === currentLevel
                   ? 'bg-primary text-primary-foreground font-bold'
@@ -276,7 +334,7 @@ const PanelBuilder = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: Component inventory */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-4">
             <div className="industrial-panel p-4 sticky top-20">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-sm font-bold text-foreground font-mono">
@@ -368,7 +426,7 @@ const PanelBuilder = () => {
 
             {/* Tips */}
             {showTips && phase !== 'complete' && (
-              <div className="industrial-panel p-4 mt-4">
+              <div className="industrial-panel p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <BookOpen className="w-4 h-4 text-accent" />
                   <h3 className="text-xs font-bold text-foreground font-mono">İPUÇLARI</h3>
@@ -382,6 +440,14 @@ const PanelBuilder = () => {
                   ))}
                 </ul>
               </div>
+            )}
+
+            {/* Error Scenarios */}
+            {showErrors && (
+              <ErrorScenarioPanel
+                scenarios={level.errorScenarios}
+                onClose={() => setShowErrors(false)}
+              />
             )}
           </div>
 
@@ -408,20 +474,21 @@ const PanelBuilder = () => {
               <div className="bg-muted/30 rounded-lg border-2 border-dashed border-border p-4 min-h-[400px]">
                 {/* DIN Rail */}
                 <div className="relative w-full h-[220px]">
-                  {/* DIN rail bar */}
                   <div className="absolute top-[70px] left-0 right-0 h-2 bg-gradient-to-b from-muted-foreground/30 to-muted-foreground/15 rounded" />
 
-                  {/* Slots */}
                   {level.slots.map(slot => {
                     const placed = placements[slot.id];
                     const comp = placed ? level.components.find(c => c.id === placed) : null;
                     const isWireTarget = phase === 'wire' && wireStart && wireStart !== placed;
+                    const isWrong = wrongPlacement === slot.id;
 
                     return (
                       <div
                         key={slot.id}
                         className={`absolute rounded-lg border-2 transition-all flex flex-col items-center justify-center ${
-                          comp
+                          isWrong
+                            ? 'border-destructive bg-destructive/10 animate-pulse'
+                            : comp
                             ? 'border-primary/40 bg-card shadow-lg'
                             : draggingItem
                             ? 'border-primary border-dashed bg-primary/5 animate-pulse'
@@ -457,13 +524,22 @@ const PanelBuilder = () => {
                         ) : (
                           <div className="text-center">
                             <div className="text-[9px] font-mono text-muted-foreground/60">{slot.label}</div>
+                            {isWrong && (
+                              <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="text-[8px] text-destructive font-bold mt-1"
+                              >
+                                ❌ Yanlış yere!
+                              </motion.div>
+                            )}
                           </div>
                         )}
                       </div>
                     );
                   })}
 
-                  {/* Connected wires visualization */}
+                  {/* Connected wires */}
                   <svg className="absolute inset-0 w-full h-full pointer-events-none">
                     {level.wires.filter(w => wireConnections[w.id]).map(wire => {
                       const fromSlot = level.slots.find(s => placements[s.id] === wire.from);
@@ -516,6 +592,18 @@ const PanelBuilder = () => {
           </div>
         </div>
       </div>
+
+      {/* Tutorial overlay */}
+      {showTutorial && level.tutorialSteps.length > 0 && (
+        <TutorialOverlay
+          steps={level.tutorialSteps}
+          currentStep={tutorialStep}
+          onNext={() => setTutorialStep(s => Math.min(s + 1, level.tutorialSteps.length - 1))}
+          onPrev={() => setTutorialStep(s => Math.max(s - 1, 0))}
+          onClose={() => setShowTutorial(false)}
+          onComplete={() => setShowTutorial(false)}
+        />
+      )}
     </div>
   );
 };

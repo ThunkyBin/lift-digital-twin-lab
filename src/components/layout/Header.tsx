@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library } from 'lucide-react';
+import { Box, Wrench, AlertTriangle, BookOpen, Gauge, Shield, Cable, Library, Plug } from 'lucide-react';
 
 const navItems = [
   { path: '/', label: 'Ana Sayfa', icon: Box },
@@ -8,6 +8,7 @@ const navItems = [
   { path: '/faults', label: 'Arıza Lab', icon: AlertTriangle },
   { path: '/panel', label: 'Pano Lab', icon: Wrench },
   { path: '/builder', label: 'Pano Kur', icon: Cable },
+  { path: '/motor', label: 'Motor Bağlantı', icon: Plug },
   { path: '/encyclopedia', label: 'Ansiklopedi', icon: Library },
   { path: '/inspection', label: 'Denetim', icon: Shield },
   { path: '/learn', label: 'Öğrenme', icon: BookOpen },

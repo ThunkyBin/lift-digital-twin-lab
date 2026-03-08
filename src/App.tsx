@@ -11,6 +11,7 @@ import PanelBuilder from "./pages/PanelBuilder";
 import Encyclopedia from "./pages/Encyclopedia";
 import Inspection from "./pages/Inspection";
 import Learn from "./pages/Learn";
+import MotorConnection from "./pages/MotorConnection";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/encyclopedia" element={<Encyclopedia />} />
           <Route path="/inspection" element={<Inspection />} />
           <Route path="/learn" element={<Learn />} />
+          <Route path="/motor" element={<MotorConnection />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
