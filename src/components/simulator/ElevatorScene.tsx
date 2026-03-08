@@ -271,8 +271,8 @@ const GearedAssembly = () => {
       {/* Larger motor for geared system */}
       <CustomPart position={[-1.6, 7.2, 0]} scale={[0.8, 0.7, 0.8]} color="#1e40af" label="Asenkron Motor" meshType="cylinder" metalness={0.65} roughness={0.35} />
       {/* Motor fan shroud */}
-      <mesh position={[-2.1, 7.2, 0]}>
-        <cylinderGeometry args={[0.35, 0.4, 0.15, 8]} rotation={[0, 0, Math.PI / 2]} />
+      <mesh position={[-2.1, 7.2, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.35, 0.4, 0.15, 8]} />
         <meshStandardMaterial color="#374151" metalness={0.6} roughness={0.4} />
       </mesh>
 
