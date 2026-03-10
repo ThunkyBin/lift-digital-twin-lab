@@ -43,6 +43,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapı motorunu değiştir. Mekanik sürtünmeyi kontrol et.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-rail-dirty',
