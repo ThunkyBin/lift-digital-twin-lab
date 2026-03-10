@@ -243,6 +243,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kontaktörü hemen değiştir. Yapışma nedeni araştırılmalı (aşırı akım, ark hasarı).',
     difficulty: 'intermediate',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-fuse-blown',
