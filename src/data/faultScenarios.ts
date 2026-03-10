@@ -285,6 +285,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Akü değişimi veya kurtarıcı kart değişimi.',
     difficulty: 'intermediate',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-transformer-burned',
