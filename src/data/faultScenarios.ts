@@ -29,6 +29,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Fotosel lensini temizle, hizalamayı düzelt. Arızalıysa değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-motor-burned',
