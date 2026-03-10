@@ -155,6 +155,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Switch pozisyonunu ayarla veya switch değiştir.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-nudging',
