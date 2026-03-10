@@ -15,6 +15,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapı ayarını düzelt, kilit kavrama mesafesini 7mm üzerine çıkar. Gerekirse kilit mekanizmasını değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-photocell-active',
