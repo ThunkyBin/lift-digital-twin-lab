@@ -127,6 +127,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapı kartını değiştir veya firmware güncelle.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-glass-broken',
