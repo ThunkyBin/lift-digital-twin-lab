@@ -229,6 +229,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Emniyet zincirindeki açık kontağı düzelt veya kontaktörü değiştir.',
     difficulty: 'intermediate',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-contactor-stuck',
