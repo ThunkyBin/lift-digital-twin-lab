@@ -183,6 +183,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Aşınmış makaraları değiştir. Ray yüzeyini temizle.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-retire-mechanism',
