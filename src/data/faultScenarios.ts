@@ -71,6 +71,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Bıçak hizasını düzelt, makara aralığını ayarla.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-spring-broken',
