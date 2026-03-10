@@ -28,6 +28,9 @@ const categoryLabels: Record<string, string> = {
   electrical: 'Elektrik',
   mechanical: 'Mekanik',
   sensor: 'Sensör',
+  hydraulic: 'Hidrolik',
+  communication: 'Haberleşme',
+  controller: 'Kumanda',
 };
 
 const categoryColors: Record<string, string> = {
@@ -37,12 +40,35 @@ const categoryColors: Record<string, string> = {
   electrical: 'hsl(48 90% 50%)',
   mechanical: 'hsl(220 10% 50%)',
   sensor: 'hsl(270 50% 55%)',
+  hydraulic: 'hsl(190 60% 45%)',
+  communication: 'hsl(30 70% 50%)',
+  controller: 'hsl(310 50% 50%)',
+};
+
+const elevatorTypeLabels: Record<string, string> = {
+  all: 'Genel',
+  mrl: 'MRL (Makine Dairesiz)',
+  geared: 'Dişlili',
+  hydraulic: 'Hidrolik',
+  freight: 'Yük/Monşarj',
+};
+
+const controllerBrandLabels: Record<string, string> = {
+  arkel: 'ARKEL',
+  kone: 'KONE',
+  otis: 'OTIS',
+  schindler: 'Schindler',
+  thyssen: 'ThyssenKrupp',
+  yilmaz: 'Yılmaz',
+  generic: 'Genel/PLC',
 };
 
 const Faults = () => {
   const [search, setSearch] = useState('');
   const [selectedFault, setSelectedFault] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeType, setActiveType] = useState<string | null>(null);
+  const [activeBrand, setActiveBrand] = useState<string | null>(null);
   const { activateFault, setViewMode } = useElevatorStore();
   const navigate = useNavigate();
 
@@ -55,15 +81,34 @@ const Faults = () => {
   const filtered = useMemo(() => {
     return faultScenarios.filter(f => {
       if (activeCategory && f.category !== activeCategory) return false;
+      if (activeType && (f.elevatorType || 'all') !== activeType) return false;
+      if (activeBrand && f.controllerBrand !== activeBrand) return false;
       if (!search) return true;
       const q = search.toLowerCase();
       return f.name.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q) || f.description.toLowerCase().includes(q);
     });
-  }, [search, activeCategory]);
+  }, [search, activeCategory, activeType, activeBrand]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     faultScenarios.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
+    return counts;
+  }, []);
+
+  const typeCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    faultScenarios.forEach(f => {
+      const t = f.elevatorType || 'all';
+      counts[t] = (counts[t] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  const brandCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    faultScenarios.forEach(f => {
+      if (f.controllerBrand) counts[f.controllerBrand] = (counts[f.controllerBrand] || 0) + 1;
+    });
     return counts;
   }, []);
 
@@ -94,37 +139,117 @@ const Faults = () => {
           />
         </div>
 
-        {/* Category filter tags */}
-        <div className="flex flex-wrap gap-1.5 mb-6">
-          <button
-            onClick={() => setActiveCategory(null)}
-            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
-              !activeCategory ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
-            }`}
-          >
-            Tümü ({faultScenarios.length})
-          </button>
-          {Object.entries(categoryLabels).map(([key, label]) => {
-            const count = categoryCounts[key] || 0;
-            if (count === 0) return null;
-            const isActive = activeCategory === key;
-            const color = categoryColors[key];
-            return (
-              <button
-                key={key}
-                onClick={() => setActiveCategory(isActive ? null : key)}
-                className="px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border"
-                style={{
-                  backgroundColor: isActive ? color : color + '15',
-                  color: isActive ? '#fff' : color,
-                  borderColor: isActive ? color : color + '40',
-                }}
-              >
-                {label} ({count})
-              </button>
-            );
-          })}
+        {/* Elevator Type filter */}
+        <div className="mb-3">
+          <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Asansör Tipi</div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setActiveType(null)}
+              className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
+                !activeType ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
+              }`}
+            >
+              Tümü
+            </button>
+            {Object.entries(elevatorTypeLabels).map(([key, label]) => {
+              const count = typeCounts[key] || 0;
+              if (count === 0) return null;
+              const isActive = activeType === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setActiveType(isActive ? null : key)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
+                    isActive ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
+                  }`}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Controller Brand filter */}
+        <div className="mb-3">
+          <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Kumanda Kartı</div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setActiveBrand(null)}
+              className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
+                !activeBrand ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
+              }`}
+            >
+              Tümü
+            </button>
+            {Object.entries(controllerBrandLabels).map(([key, label]) => {
+              const count = brandCounts[key] || 0;
+              if (count === 0) return null;
+              const isActive = activeBrand === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setActiveBrand(isActive ? null : key)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
+                    isActive ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
+                  }`}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Category filter tags */}
+        <div className="mb-3">
+          <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Kategori</div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setActiveCategory(null)}
+              className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border ${
+                !activeCategory ? 'bg-primary text-primary-foreground border-primary' : 'bg-secondary text-muted-foreground border-border hover:border-primary/30'
+              }`}
+            >
+              Tümü
+            </button>
+            {Object.entries(categoryLabels).map(([key, label]) => {
+              const count = categoryCounts[key] || 0;
+              if (count === 0) return null;
+              const isActive = activeCategory === key;
+              const color = categoryColors[key];
+              return (
+                <button
+                  key={key}
+                  onClick={() => setActiveCategory(isActive ? null : key)}
+                  className="px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-colors border"
+                  style={{
+                    backgroundColor: isActive ? color : color + '15',
+                    color: isActive ? '#fff' : color,
+                    borderColor: isActive ? color : color + '40',
+                  }}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Active filter count & clear */}
+        {(activeCategory || activeType || activeBrand || search) && (
+          <div className="flex items-center justify-between mb-4 px-3 py-2 rounded-lg bg-secondary/50 border border-border">
+            <span className="text-xs text-muted-foreground font-mono">
+              {filtered.length} / {faultScenarios.length} arıza gösteriliyor
+            </span>
+            <button
+              onClick={() => { setActiveCategory(null); setActiveType(null); setActiveBrand(null); setSearch(''); }}
+              className="text-xs text-primary hover:underline font-mono"
+            >
+              Filtreleri Temizle
+            </button>
+          </div>
+        )}
 
         <div className="space-y-3">
           {filtered.map((fault) => {
