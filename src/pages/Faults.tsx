@@ -82,7 +82,7 @@ const Faults = () => {
     return faultScenarios.filter(f => {
       if (activeCategory && f.category !== activeCategory) return false;
       if (activeType && (f.elevatorType || 'all') !== activeType) return false;
-      if (activeBrand && f.controllerBrand !== activeBrand) return false;
+      if (activeBrand && (f.controllerBrand || 'generic') !== activeBrand) return false;
       if (!search) return true;
       const q = search.toLowerCase();
       return f.name.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q) || f.description.toLowerCase().includes(q);
