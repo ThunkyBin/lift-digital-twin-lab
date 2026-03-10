@@ -141,6 +141,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Cam paneli değiştir. Kapı dengesini yeniden ayarla.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-vane-switch',
