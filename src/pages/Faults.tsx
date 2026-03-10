@@ -107,7 +107,8 @@ const Faults = () => {
   const brandCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     faultScenarios.forEach(f => {
-      if (f.controllerBrand) counts[f.controllerBrand] = (counts[f.controllerBrand] || 0) + 1;
+      const b = f.controllerBrand || 'generic';
+      counts[b] = (counts[b] || 0) + 1;
     });
     return counts;
   }, []);
