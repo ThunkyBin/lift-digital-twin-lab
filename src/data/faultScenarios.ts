@@ -271,6 +271,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Eksik fazı bul. Faz sırası yanlışsa iki fazın yerini değiştir.',
     difficulty: 'beginner',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-ard-not-working',
