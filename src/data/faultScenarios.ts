@@ -257,6 +257,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kısa devre nedenini bul ve gider. Aynı değerde sigortayla değiştir.',
     difficulty: 'beginner',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-phase-error',
