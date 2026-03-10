@@ -15,6 +15,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapı ayarını düzelt, kilit kavrama mesafesini 7mm üzerine çıkar. Gerekirse kilit mekanizmasını değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-photocell-active',
@@ -27,6 +29,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Fotosel lensini temizle, hizalamayı düzelt. Arızalıysa değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-motor-burned',
@@ -39,6 +43,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapı motorunu değiştir. Mekanik sürtünmeyi kontrol et.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-rail-dirty',
@@ -51,6 +57,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Alt eşik rayını temizle, makaraları yağla veya değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-coupler-misaligned',
@@ -63,6 +71,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Bıçak hizasını düzelt, makara aralığını ayarla.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-spring-broken',
@@ -75,6 +85,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapanma yayını değiştir. Kapı ağırlık dengesini ayarla.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-belt-worn',
@@ -87,6 +99,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kayışı değiştir veya gerginliğini ayarla.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-timeout',
@@ -99,6 +113,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Mekanik engeli kaldır, kapı kartı ayarlarını düzelt.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-operator-card',
@@ -111,6 +127,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapı kartını değiştir veya firmware güncelle.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-glass-broken',
@@ -123,6 +141,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Cam paneli değiştir. Kapı dengesini yeniden ayarla.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-vane-switch',
@@ -135,6 +155,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Switch pozisyonunu ayarla veya switch değiştir.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-nudging',
@@ -147,6 +169,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Nudging parametresini aktifleştir, buzzer bağlantısını kontrol et.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-hanger-roller',
@@ -159,6 +183,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Aşınmış makaraları değiştir. Ray yüzeyini temizle.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-retire-mechanism',
@@ -171,6 +197,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Mekanizmayı yağla/temizle, yay değiştir. Gerekirse tüm mekanizmayı değiştir.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-safety-edge',
@@ -183,6 +211,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Safety edge profilini düzelt veya değiştir. Switch arızalıysa değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
 
   // ═══════════════════════════════════════════════════
@@ -199,6 +229,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Emniyet zincirindeki açık kontağı düzelt veya kontaktörü değiştir.',
     difficulty: 'intermediate',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-contactor-stuck',
@@ -211,6 +243,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kontaktörü hemen değiştir. Yapışma nedeni araştırılmalı (aşırı akım, ark hasarı).',
     difficulty: 'intermediate',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-fuse-blown',
@@ -223,6 +257,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kısa devre nedenini bul ve gider. Aynı değerde sigortayla değiştir.',
     difficulty: 'beginner',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-phase-error',
@@ -235,6 +271,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Eksik fazı bul. Faz sırası yanlışsa iki fazın yerini değiştir.',
     difficulty: 'beginner',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-ard-not-working',
@@ -247,6 +285,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Akü değişimi veya kurtarıcı kart değişimi.',
     difficulty: 'intermediate',
     category: 'electrical',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-transformer-burned',

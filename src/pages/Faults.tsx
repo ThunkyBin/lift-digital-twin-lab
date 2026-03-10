@@ -82,7 +82,7 @@ const Faults = () => {
     return faultScenarios.filter(f => {
       if (activeCategory && f.category !== activeCategory) return false;
       if (activeType && (f.elevatorType || 'all') !== activeType) return false;
-      if (activeBrand && f.controllerBrand !== activeBrand) return false;
+      if (activeBrand && (f.controllerBrand || 'generic') !== activeBrand) return false;
       if (!search) return true;
       const q = search.toLowerCase();
       return f.name.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q) || f.description.toLowerCase().includes(q);
@@ -107,7 +107,8 @@ const Faults = () => {
   const brandCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     faultScenarios.forEach(f => {
-      if (f.controllerBrand) counts[f.controllerBrand] = (counts[f.controllerBrand] || 0) + 1;
+      const b = f.controllerBrand || 'generic';
+      counts[b] = (counts[b] || 0) + 1;
     });
     return counts;
   }, []);
