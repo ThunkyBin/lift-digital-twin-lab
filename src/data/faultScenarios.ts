@@ -57,6 +57,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Alt eşik rayını temizle, makaraları yağla veya değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-coupler-misaligned',
