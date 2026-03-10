@@ -37,6 +37,27 @@ const categoryColors: Record<string, string> = {
   electrical: 'hsl(48 90% 50%)',
   mechanical: 'hsl(220 10% 50%)',
   sensor: 'hsl(270 50% 55%)',
+  hydraulic: 'hsl(190 60% 45%)',
+  communication: 'hsl(30 70% 50%)',
+  controller: 'hsl(310 50% 50%)',
+};
+
+const elevatorTypeLabels: Record<string, string> = {
+  all: 'Genel',
+  mrl: 'MRL (Makine Dairesiz)',
+  geared: 'Dişlili',
+  hydraulic: 'Hidrolik',
+  freight: 'Yük/Monşarj',
+};
+
+const controllerBrandLabels: Record<string, string> = {
+  arkel: 'ARKEL',
+  kone: 'KONE',
+  otis: 'OTIS',
+  schindler: 'Schindler',
+  thyssen: 'ThyssenKrupp',
+  yilmaz: 'Yılmaz',
+  generic: 'Genel/PLC',
 };
 
 const Faults = () => {
