@@ -169,6 +169,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Nudging parametresini aktifleştir, buzzer bağlantısını kontrol et.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-hanger-roller',
