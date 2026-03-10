@@ -99,6 +99,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kayışı değiştir veya gerginliğini ayarla.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-timeout',
