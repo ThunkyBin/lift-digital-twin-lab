@@ -211,6 +211,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Safety edge profilini düzelt veya değiştir. Switch arızalıysa değiştir.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
 
   // ═══════════════════════════════════════════════════
