@@ -78,15 +78,34 @@ const Faults = () => {
   const filtered = useMemo(() => {
     return faultScenarios.filter(f => {
       if (activeCategory && f.category !== activeCategory) return false;
+      if (activeType && (f.elevatorType || 'all') !== activeType) return false;
+      if (activeBrand && f.controllerBrand !== activeBrand) return false;
       if (!search) return true;
       const q = search.toLowerCase();
       return f.name.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q) || f.description.toLowerCase().includes(q);
     });
-  }, [search, activeCategory]);
+  }, [search, activeCategory, activeType, activeBrand]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     faultScenarios.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
+    return counts;
+  }, []);
+
+  const typeCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    faultScenarios.forEach(f => {
+      const t = f.elevatorType || 'all';
+      counts[t] = (counts[t] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  const brandCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    faultScenarios.forEach(f => {
+      if (f.controllerBrand) counts[f.controllerBrand] = (counts[f.controllerBrand] || 0) + 1;
+    });
     return counts;
   }, []);
 
