@@ -28,6 +28,9 @@ const categoryLabels: Record<string, string> = {
   electrical: 'Elektrik',
   mechanical: 'Mekanik',
   sensor: 'Sensör',
+  hydraulic: 'Hidrolik',
+  communication: 'Haberleşme',
+  controller: 'Kumanda',
 };
 
 const categoryColors: Record<string, string> = {
