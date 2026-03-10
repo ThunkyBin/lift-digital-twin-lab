@@ -197,6 +197,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Mekanizmayı yağla/temizle, yay değiştir. Gerekirse tüm mekanizmayı değiştir.',
     difficulty: 'intermediate',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-safety-edge',
