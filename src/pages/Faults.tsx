@@ -64,6 +64,8 @@ const Faults = () => {
   const [search, setSearch] = useState('');
   const [selectedFault, setSelectedFault] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeType, setActiveType] = useState<string | null>(null);
+  const [activeBrand, setActiveBrand] = useState<string | null>(null);
   const { activateFault, setViewMode } = useElevatorStore();
   const navigate = useNavigate();
 
