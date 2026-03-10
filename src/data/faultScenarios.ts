@@ -85,6 +85,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Kapanma yayını değiştir. Kapı ağırlık dengesini ayarla.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-belt-worn',
