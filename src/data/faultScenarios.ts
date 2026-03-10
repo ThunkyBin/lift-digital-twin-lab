@@ -113,6 +113,8 @@ export const faultScenarios: FaultScenario[] = [
     solution: 'Mekanik engeli kaldır, kapı kartı ayarlarını düzelt.',
     difficulty: 'beginner',
     category: 'door',
+    elevatorType: 'all',
+    controllerBrand: 'generic',
   },
   {
     id: 'fault-door-operator-card',
