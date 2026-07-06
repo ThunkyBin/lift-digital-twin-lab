@@ -1,73 +1,85 @@
-# Welcome to your Lovable project
+# Lift Digital Twin Lab
 
-## Project info
+Lift Digital Twin Lab is an interactive elevator training environment built with
+Vite, React, TypeScript, shadcn-ui, and Tailwind CSS. It combines simulation,
+fault diagnostics, panel practice, inspection checklists, and reference cards for
+technicians learning elevator systems.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- Elevator simulator with component, safety-chain, and status views
+- Fault scenario library with diagnostic steps and suggested fixes
+- Panel lab and panel builder flows for control-board training
+- Schematic reading tools for hydraulic, geared, freight, and MRL systems
+- Inspection checklist and progress tracking modules
+- Bilingual UI support through the local i18n layer
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+- Vite
+- React
+- TypeScript
+- React Router
+- Tailwind CSS
+- shadcn-ui / Radix UI
+- Vitest
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting Started
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Install dependencies:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+npm install
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Start the development server:
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```sh
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Run the production build:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build
+```
 
-**Use GitHub Codespaces**
+Run tests:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+npm run test
+```
 
-## What technologies are used for this project?
+Run linting:
 
-This project is built with:
+```sh
+npm run lint
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Project Structure
 
-## How can I deploy this project?
+```text
+src/components     Reusable UI, simulator, builder, and panel-lab components
+src/data           Elevator component, fault, checklist, and panel datasets
+src/pages          Route-level application screens
+src/store          Local progress and simulator state stores
+src/test           Vitest setup and tests
+src/lib            Shared utilities, i18n, and sound helpers
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Main Routes
 
-## Can I connect a custom domain to my Lovable project?
+- `/` - Home dashboard
+- `/simulator` - Elevator simulation
+- `/faults` - Fault scenario library
+- `/panel` - Panel lab
+- `/builder` - Panel builder
+- `/inspection` - Inspection checklist
+- `/schematics` - Schematic reading
+- `/progress` - Training progress
+- `/cards` - Reference cards
 
-Yes, you can!
+## Notes
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+This repository was originally generated from a Lovable/Vite template and then
+adapted into an elevator digital-twin training project.
