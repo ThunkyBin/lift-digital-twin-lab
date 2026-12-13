@@ -2,7 +2,6 @@ import Header from '@/components/layout/Header';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Gauge, AlertTriangle, Wrench, Shield, BookOpen, ChevronRight, Box, Zap, Cog } from 'lucide-react';
-import heroImage from '@/assets/hero-elevator.jpg';
 import { elevatorComponents } from '@/data/elevatorComponents';
 import { faultScenarios } from '@/data/faultScenarios';
 import { inspectionChecklist } from '@/data/inspectionChecklist';
@@ -33,10 +32,10 @@ const Index = () => {
 
       {/* Hero */}
       <section className="relative pt-14 overflow-hidden">
-        <div className="absolute inset-0 pt-14">
-          <img src={heroImage} alt={t('page.home.title')} className="w-full h-full object-cover opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
-        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.12),transparent_70%)]"
+        />
 
         <div className="relative max-w-5xl mx-auto px-4 py-24 md:py-36 text-center">
           <motion.div

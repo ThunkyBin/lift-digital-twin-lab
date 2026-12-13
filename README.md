@@ -79,7 +79,8 @@ src/lib            Shared utilities, i18n, and sound helpers
 - `/progress` - Training progress
 - `/cards` - Reference cards
 
-## Notes
+## License
 
-This repository was originally generated from a Lovable/Vite template and then
-adapted into an elevator digital-twin training project.
+Project-owned code and documentation are available under the [MIT license](LICENSE).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for upstream code, dependency
+licenses, and the scope of this release.
