@@ -1,6 +1,8 @@
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Environment, ContactShadows, PerspectiveCamera, Html } from '@react-three/drei';
-import { Suspense, useRef, useState } from 'react';
+import { OrbitControls } from '@react-three/drei/core/OrbitControls';
+import { PerspectiveCamera } from '@react-three/drei/core/PerspectiveCamera';
+import { Html } from '@react-three/drei/web/Html';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { elevatorComponents } from '@/data/elevatorComponents';
 import * as THREE from 'three';
@@ -14,10 +16,11 @@ import {
   PBR_GovernorTensionWeight, PBR_PitStopButton, PBR_CompensatingChain,
   PBR_InspectionBox, PBR_RailBracket
 } from './PBRShaftEquipment';
-import { GearedPBRAssembly } from './PBRGearedComponents';
-import { HydraulicPBRAssembly } from './PBRHydraulicComponents';
-import { FreightPBRAssembly } from './PBRFreightComponents';
-import { FaultEffectsController } from './FaultEffects';
+
+const GearedPBRAssembly = lazy(async () => ({ default: (await import('./PBRGearedComponents')).GearedPBRAssembly }));
+const HydraulicPBRAssembly = lazy(async () => ({ default: (await import('./PBRHydraulicComponents')).HydraulicPBRAssembly }));
+const FreightPBRAssembly = lazy(async () => ({ default: (await import('./PBRFreightComponents')).FreightPBRAssembly }));
+const FaultEffectsController = lazy(async () => ({ default: (await import('./FaultEffects')).FaultEffectsController }));
 
 // ─── Reusable clickable part ───
 const ElevatorPart = ({ component }: { component: typeof elevatorComponents[0] }) => {
@@ -275,7 +278,9 @@ const GearedAssembly = () => {
     <>
       {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-      <GearedPBRAssembly />
+      <Suspense fallback={null}>
+        <GearedPBRAssembly />
+      </Suspense>
       <Html position={[0, 12, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
           ⚙️ MAKİNE DAİRELİ – DİŞLİLİ (PBR)
@@ -293,7 +298,9 @@ const HydraulicAssembly = () => {
   return (
     <>
       {staticComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
-      <HydraulicPBRAssembly />
+      <Suspense fallback={null}>
+        <HydraulicPBRAssembly />
+      </Suspense>
       <Html position={[0, 6, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
           🛢️ HİDROLİK ASANSÖR (PBR)
@@ -312,7 +319,9 @@ const FreightAssembly = () => {
     <>
       {structuralComps.map(comp => <ElevatorPart key={comp.id} component={comp} />)}
       <AnimatedSheave />
-      <FreightPBRAssembly />
+      <Suspense fallback={null}>
+        <FreightPBRAssembly />
+      </Suspense>
       <Html position={[0, 12, 0]} distanceFactor={10}>
         <div className="text-[8px] font-mono text-primary/60 pointer-events-none whitespace-nowrap">
           📦 MONŞARJ – YÜK ASANSÖRÜ (PBR)
@@ -500,10 +509,16 @@ const ShaftStructure = () => {
 const ElevatorScene = () => {
   const selectComponent = useElevatorStore(s => s.selectComponent);
   const elevatorType = useElevatorStore(s => s.elevatorType);
+  const activeFaultId = useElevatorStore(s => s.activeFaultId);
 
   return (
     <div className="w-full h-full canvas-container">
-      <Canvas shadows onPointerMissed={() => selectComponent(null)}>
+      <Canvas
+        shadows
+        dpr={[1, 1.25]}
+        gl={{ powerPreference: 'high-performance' }}
+        onPointerMissed={() => selectComponent(null)}
+      >
         <PerspectiveCamera makeDefault position={[8, 4, 8]} fov={45} />
         <OrbitControls enableDamping dampingFactor={0.05} minDistance={1} maxDistance={25} maxPolarAngle={Math.PI * 0.85} zoomToCursor />
 
@@ -513,7 +528,6 @@ const ElevatorScene = () => {
         <pointLight position={[0, 0, 3]} intensity={0.5} color="#e8a020" />
 
         <Suspense fallback={null}>
-          <Environment preset="warehouse" />
           <ShaftStructure />
           <AnimatedCabin />
 
@@ -523,9 +537,16 @@ const ElevatorScene = () => {
           {elevatorType === 'freight' && <FreightAssembly />}
 
           {/* Fault visual effects */}
-          <FaultEffectsController />
+          {activeFaultId && (
+            <Suspense fallback={null}>
+              <FaultEffectsController />
+            </Suspense>
+          )}
 
-          <ContactShadows position={[0, -5.1, 0]} opacity={0.4} scale={20} blur={2} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -5.08, 0]} receiveShadow>
+            <planeGeometry args={[20, 20]} />
+            <shadowMaterial transparent opacity={0.28} />
+          </mesh>
         </Suspense>
       </Canvas>
     </div>

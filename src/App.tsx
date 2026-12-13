@@ -11,6 +11,7 @@ import PanelBuilder from "./pages/PanelBuilder";
 import Encyclopedia from "./pages/Encyclopedia";
 import Inspection from "./pages/Inspection";
 import Learn from "./pages/Learn";
+import BufferLesson from "./pages/BufferLesson";
 import MotorConnection from "./pages/MotorConnection";
 import ToolGuide from "./pages/ToolGuide";
 import Troubleshooting from "./pages/Troubleshooting";
@@ -37,6 +38,7 @@ const App = () => (
           <Route path="/encyclopedia" element={<Encyclopedia />} />
           <Route path="/inspection" element={<Inspection />} />
           <Route path="/learn" element={<Learn />} />
+          <Route path="/learn/buffer" element={<BufferLesson />} />
           <Route path="/motor" element={<MotorConnection />} />
           <Route path="/tools" element={<ToolGuide />} />
           <Route path="/troubleshoot" element={<Troubleshooting />} />

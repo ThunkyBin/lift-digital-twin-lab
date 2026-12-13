@@ -1,8 +1,9 @@
 import Header from '@/components/layout/Header';
 import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, DragEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, CheckCircle2, XCircle, RotateCcw, ChevronRight, HelpCircle, Gauge, Thermometer, Cable, ArrowRight } from 'lucide-react';
+import { soundEngine } from '@/lib/soundEngine';
 
 // ═══════════════════════════════════════
 // TYPES
@@ -261,11 +262,45 @@ const ColorCodeExercise = () => {
   const [connections, setConnections] = useState<Record<string, string>>({});
   const [selectedWire, setSelectedWire] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [dragOverTerminal, setDragOverTerminal] = useState<string | null>(null);
 
   const handleTerminalClick = (terminalId: string) => {
     if (!selectedWire) return;
     setConnections(prev => ({ ...prev, [terminalId]: selectedWire }));
     setSelectedWire(null);
+  };
+
+  const removeConnection = (terminalId: string) => {
+    setShowResult(false);
+    setConnections(prev => {
+      const next = { ...prev };
+      delete next[terminalId];
+      return next;
+    });
+  };
+
+  // Drag-and-drop handlers
+  const handleDragStart = (e: DragEvent<HTMLButtonElement>, wireId: string) => {
+    e.dataTransfer.setData('wireId', wireId);
+    e.dataTransfer.effectAllowed = 'move';
+    setSelectedWire(wireId);
+  };
+  const handleDragOver = (e: DragEvent<HTMLDivElement>, terminalId: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverTerminal(terminalId);
+  };
+  const handleDragLeave = () => setDragOverTerminal(null);
+  const handleDrop = (e: DragEvent<HTMLDivElement>, terminalId: string) => {
+    e.preventDefault();
+    setDragOverTerminal(null);
+    const wireId = e.dataTransfer.getData('wireId');
+    if (colorCodeWires.some(wire => wire.id === wireId)) {
+      setConnections(prev => (
+        Object.values(prev).includes(wireId) ? prev : { ...prev, [terminalId]: wireId }
+      ));
+      setSelectedWire(null);
+    }
   };
 
   const allConnected = colorCodeTerminals.every(t => connections[t.id]);
@@ -274,29 +309,69 @@ const ColorCodeExercise = () => {
     return colorCodeTerminals.every(t => connections[t.id] === t.correctTarget);
   };
 
-  const handleCheck = () => setShowResult(true);
-  const handleReset = () => { setConnections({}); setSelectedWire(null); setShowResult(false); };
+  const handleCheck = () => {
+    setShowResult(true);
+    if (checkCorrect()) {
+      soundEngine.diagnosticComplete();
+    } else {
+      soundEngine.multimeterClick();
+    }
+  };
+  const handleReset = () => { setConnections({}); setSelectedWire(null); setShowResult(false); setDragOverTerminal(null); };
 
   const connectedWireIds = new Set(Object.values(connections));
+  const connectedCount = Object.keys(connections).length;
+  const totalCount = colorCodeTerminals.length;
 
   return (
     <div className="industrial-panel p-6">
       <h2 className="text-sm font-bold text-foreground font-mono mb-1">🎨 KABLO RENK KODLARI</h2>
-      <p className="text-[10px] text-muted-foreground mb-4">Kabloyu seç, sonra doğru terminale tıkla</p>
+
+      {/* Step indicator */}
+      <div className="rounded-xl border border-primary/15 bg-primary/5 p-3 mb-4">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-1.5">
+            <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold ${!selectedWire && connectedCount < totalCount ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>1</span>
+            <span className="text-[11px] text-muted-foreground">Kablo sec</span>
+          </div>
+          <ArrowRight className="w-3 h-3 text-muted-foreground/40" />
+          <div className="flex items-center gap-1.5">
+            <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold ${selectedWire ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>2</span>
+            <span className="text-[11px] text-muted-foreground">Sürükle veya tıkla</span>
+          </div>
+          <ArrowRight className="w-3 h-3 text-muted-foreground/40" />
+          <div className="flex items-center gap-1.5">
+            <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold ${allConnected ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>3</span>
+            <span className="text-[11px] text-muted-foreground">Kontrol</span>
+          </div>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          {showResult
+            ? (checkCorrect() ? 'Tebrikler! Tum kablolar dogru baglandi!' : 'Bazi kablolar yanlis — yanlis baglantilara tiklayarak kaldir, sonra tekrar kontrol et.')
+            : selectedWire
+              ? `"${colorCodeWires.find(w => w.id === selectedWire)?.label}" kablosu secili — simdi dogru terminale tikla`
+              : connectedCount === totalCount
+                ? 'Tum kablolar baglandi — Kontrol Et butonuna bas!'
+                : `Asagidan bir kablo sec ve motor klemens blogundaki dogru terminale tikla (${connectedCount}/${totalCount})`
+          }
+        </p>
+      </div>
 
       {/* Wires to pick */}
       <div className="flex flex-wrap gap-2 mb-6">
         {colorCodeWires.map(wire => (
           <button
             key={wire.id}
+            draggable={!connectedWireIds.has(wire.id)}
+            onDragStart={(e) => handleDragStart(e, wire.id)}
             onClick={() => !connectedWireIds.has(wire.id) && setSelectedWire(wire.id)}
             disabled={connectedWireIds.has(wire.id)}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${
               selectedWire === wire.id
-                ? 'border-primary bg-primary/10 ring-2 ring-primary'
+                ? 'border-primary bg-primary/10 ring-2 ring-primary shadow-[0_8px_20px_-12px_rgba(217,133,19,0.5)]'
                 : connectedWireIds.has(wire.id)
                 ? 'opacity-40 border-border'
-                : 'border-border hover:border-primary/30'
+                : 'border-border hover:border-primary/30 cursor-grab active:cursor-grabbing'
             }`}
           >
             <div className="w-5 h-3 rounded" style={{ backgroundColor: wire.color }} />
@@ -307,7 +382,9 @@ const ColorCodeExercise = () => {
 
       {/* Terminal block */}
       <div className="bg-muted/30 rounded-lg border-2 border-dashed border-border p-6">
-        <div className="text-[10px] font-mono text-muted-foreground mb-4 text-center">MOTOR KLEMENS BLOĞU</div>
+        <div className="text-[10px] font-mono text-muted-foreground mb-4 text-center">
+          MOTOR KLEMENS BLOGU {selectedWire && <span className="text-primary">— Kabloyu baglamak icin terminale tikla</span>}
+        </div>
         <div className="relative h-[120px]">
           {colorCodeTerminals.map(terminal => {
             const connectedWire = connections[terminal.id] ? colorCodeWires.find(w => w.id === connections[terminal.id]) : null;
@@ -317,13 +394,18 @@ const ColorCodeExercise = () => {
             return (
               <div
                 key={terminal.id}
-                onClick={() => handleTerminalClick(terminal.id)}
+                onClick={() => connectedWire ? removeConnection(terminal.id) : handleTerminalClick(terminal.id)}
+                onDragOver={(e) => !connectedWire && handleDragOver(e, terminal.id)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => !connectedWire && handleDrop(e, terminal.id)}
                 className={`absolute w-14 h-16 rounded-lg border-2 flex flex-col items-center justify-center cursor-pointer transition-all ${
                   connectedWire
-                    ? isWrong ? 'border-destructive bg-destructive/10' : isCorrect ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                    ? isWrong ? 'border-destructive bg-destructive/10' : isCorrect ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-destructive/50'
+                    : dragOverTerminal === terminal.id ? 'border-primary bg-primary/15 scale-105 shadow-lg'
                     : selectedWire ? 'border-primary border-dashed bg-primary/5 animate-pulse' : 'border-border bg-muted/20'
                 }`}
                 style={{ left: terminal.x, top: terminal.y }}
+                title={connectedWire ? 'Tikla: baglantiyi kaldir' : ''}
               >
                 <span className="text-[10px] font-mono font-bold text-foreground">{terminal.label}</span>
                 {connectedWire && (
@@ -334,6 +416,9 @@ const ColorCodeExercise = () => {
                     {isCorrect ? <CheckCircle2 className="w-4 h-4 text-primary" /> : isWrong ? <XCircle className="w-4 h-4 text-destructive" /> : null}
                   </span>
                 )}
+                {connectedWire && !showResult && (
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-secondary border border-border flex items-center justify-center text-[8px] text-muted-foreground hover:bg-destructive/20 hover:text-destructive">x</span>
+                )}
               </div>
             );
           })}
@@ -343,16 +428,16 @@ const ColorCodeExercise = () => {
       {/* Actions */}
       <div className="flex items-center justify-between mt-4">
         <button onClick={handleReset} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
-          <RotateCcw className="w-3 h-3" /> Sıfırla
+          <RotateCcw className="w-3 h-3" /> Sifirla
         </button>
         {allConnected && !showResult && (
-          <button onClick={handleCheck} className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold">
-            Kontrol Et ✅
+          <button onClick={handleCheck} className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold shadow-[0_12px_24px_-16px_rgba(217,133,19,0.5)]">
+            Kontrol Et
           </button>
         )}
         {showResult && (
           <span className={`text-xs font-bold ${checkCorrect() ? 'text-primary' : 'text-destructive'}`}>
-            {checkCorrect() ? '✅ Tebrikler! Tüm kablolar doğru!' : '❌ Bazı kablolar yanlış — tekrar dene!'}
+            {checkCorrect() ? 'Tebrikler! Tum kablolar dogru!' : 'Bazi kablolar yanlis — yanlis olanlari kaldir ve tekrar bagla!'}
           </span>
         )}
       </div>
@@ -716,6 +801,7 @@ const EncoderExercise = () => {
   const [connections, setConnections] = useState<Record<string, string>>({});
   const [selectedWire, setSelectedWire] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [dragOverTerminal, setDragOverTerminal] = useState<string | null>(null);
 
   const handleTerminalClick = (terminalId: string) => {
     if (!selectedWire) return;
@@ -723,30 +809,102 @@ const EncoderExercise = () => {
     setSelectedWire(null);
   };
 
+  const removeConnection = (terminalId: string) => {
+    setShowResult(false);
+    setConnections(prev => {
+      const next = { ...prev };
+      delete next[terminalId];
+      return next;
+    });
+  };
+
+  const handleDragStart = (e: DragEvent<HTMLButtonElement>, wireId: string) => {
+    e.dataTransfer.setData('wireId', wireId);
+    e.dataTransfer.effectAllowed = 'move';
+    setSelectedWire(wireId);
+  };
+  const handleDragOver = (e: DragEvent<HTMLDivElement>, terminalId: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverTerminal(terminalId);
+  };
+  const handleDragLeave = () => setDragOverTerminal(null);
+  const handleDrop = (e: DragEvent<HTMLDivElement>, terminalId: string) => {
+    e.preventDefault();
+    setDragOverTerminal(null);
+    const wireId = e.dataTransfer.getData('wireId');
+    if (encoderWires.some(wire => wire.id === wireId)) {
+      setConnections(prev => (
+        Object.values(prev).includes(wireId) ? prev : { ...prev, [terminalId]: wireId }
+      ));
+      setSelectedWire(null);
+    }
+  };
+
   const allConnected = encoderTerminals.every(t => connections[t.id]);
   const checkCorrect = () => encoderTerminals.every(t => connections[t.id] === t.correctTarget);
-  const handleCheck = () => setShowResult(true);
-  const handleReset = () => { setConnections({}); setSelectedWire(null); setShowResult(false); };
+  const handleCheck = () => {
+    setShowResult(true);
+    if (checkCorrect()) {
+      soundEngine.diagnosticComplete();
+    } else {
+      soundEngine.multimeterClick();
+    }
+  };
+  const handleReset = () => { setConnections({}); setSelectedWire(null); setShowResult(false); setDragOverTerminal(null); };
   const connectedWireIds = new Set(Object.values(connections));
+  const connectedCount = Object.keys(connections).length;
+  const totalCount = encoderTerminals.length;
 
   return (
     <div className="industrial-panel p-6">
       <h2 className="text-sm font-bold text-foreground font-mono mb-1">📡 ENCODER & TERMİSTÖR BAĞLANTISI</h2>
-      <p className="text-[10px] text-muted-foreground mb-4">Motor sensör kablolarını sürücü/termistör rölesi terminallerine bağla</p>
+
+      {/* Step indicator */}
+      <div className="rounded-xl border border-primary/15 bg-primary/5 p-3 mb-4">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-1.5">
+            <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold ${!selectedWire && connectedCount < totalCount ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>1</span>
+            <span className="text-[11px] text-muted-foreground">Kablo seç</span>
+          </div>
+          <ArrowRight className="w-3 h-3 text-muted-foreground/40" />
+          <div className="flex items-center gap-1.5">
+            <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold ${selectedWire ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>2</span>
+            <span className="text-[11px] text-muted-foreground">Terminale tıkla</span>
+          </div>
+          <ArrowRight className="w-3 h-3 text-muted-foreground/40" />
+          <div className="flex items-center gap-1.5">
+            <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[9px] font-bold ${allConnected ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}>3</span>
+            <span className="text-[11px] text-muted-foreground">Kontrol</span>
+          </div>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          {showResult
+            ? (checkCorrect() ? '✅ Tebrikler! Encoder ve termistör bağlantıları doğru!' : '❌ Bazı bağlantılar yanlış — yanlış olanları kaldır ve tekrar bağla.')
+            : selectedWire
+              ? `🔌 "${encoderWires.find(w => w.id === selectedWire)?.label}" kablosu seçili — doğru terminale tıkla`
+              : connectedCount === totalCount
+                ? '✅ Tüm kablolar bağlandı — Kontrol Et!'
+                : `Motor sensör kablolarını sürücü/termistör rölesi terminallerine bağla (${connectedCount}/${totalCount})`
+          }
+        </p>
+      </div>
 
       {/* Wires */}
       <div className="flex flex-wrap gap-2 mb-4">
         {encoderWires.map(wire => (
           <button
             key={wire.id}
+            draggable={!connectedWireIds.has(wire.id)}
+            onDragStart={(e) => handleDragStart(e, wire.id)}
             onClick={() => !connectedWireIds.has(wire.id) && setSelectedWire(wire.id)}
             disabled={connectedWireIds.has(wire.id)}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${
               selectedWire === wire.id
-                ? 'border-primary bg-primary/10 ring-2 ring-primary'
+                ? 'border-primary bg-primary/10 ring-2 ring-primary shadow-[0_8px_20px_-12px_rgba(217,133,19,0.5)]'
                 : connectedWireIds.has(wire.id)
                 ? 'opacity-40 border-border'
-                : 'border-border hover:border-primary/30'
+                : 'border-border hover:border-primary/30 cursor-grab active:cursor-grabbing'
             }`}
           >
             <div className="w-4 h-2.5 rounded" style={{ backgroundColor: wire.color }} />
@@ -770,13 +928,18 @@ const EncoderExercise = () => {
             return (
               <div
                 key={terminal.id}
-                onClick={() => handleTerminalClick(terminal.id)}
+                onClick={() => connectedWire ? removeConnection(terminal.id) : handleTerminalClick(terminal.id)}
+                onDragOver={(e) => !connectedWire && handleDragOver(e, terminal.id)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => !connectedWire && handleDrop(e, terminal.id)}
                 className={`absolute w-12 h-14 rounded-lg border-2 flex flex-col items-center justify-center cursor-pointer transition-all ${
                   connectedWire
-                    ? isWrong ? 'border-destructive bg-destructive/10' : isCorrect ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                    ? isWrong ? 'border-destructive bg-destructive/10' : isCorrect ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-destructive/50'
+                    : dragOverTerminal === terminal.id ? 'border-primary bg-primary/15 scale-105 shadow-lg'
                     : selectedWire ? 'border-primary border-dashed bg-primary/5 animate-pulse' : 'border-border bg-muted/20'
                 }`}
                 style={{ left: terminal.x, top: terminal.y }}
+                title={connectedWire ? 'Tıkla → bağlantıyı kaldır' : ''}
               >
                 <span className="text-[9px] font-mono font-bold text-foreground">{terminal.label}</span>
                 {connectedWire && (
@@ -786,6 +949,9 @@ const EncoderExercise = () => {
                   <span className="absolute -top-2 -right-2">
                     {isCorrect ? <CheckCircle2 className="w-3 h-3 text-primary" /> : <XCircle className="w-3 h-3 text-destructive" />}
                   </span>
+                )}
+                {connectedWire && !showResult && (
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-secondary border border-border flex items-center justify-center text-[8px] text-muted-foreground hover:bg-destructive/20 hover:text-destructive">✕</span>
                 )}
               </div>
             );
