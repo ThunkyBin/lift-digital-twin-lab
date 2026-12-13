@@ -4,7 +4,7 @@
  */
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cable, CheckCircle2, XCircle, RotateCcw, ChevronRight, Zap, Shield, Cpu, Trophy, HelpCircle } from 'lucide-react';
+import { Cable, CheckCircle2, XCircle, RotateCcw, ChevronRight, Zap, Shield, Cpu, Trophy, HelpCircle, Undo2 } from 'lucide-react';
 import { soundEngine } from '@/lib/soundEngine';
 
 // ─── Types ───
@@ -340,8 +340,8 @@ const WiringExercise = () => {
             <h3 className="text-sm font-bold text-foreground">{selectedExercise.title}</h3>
             <p className="text-[10px] text-muted-foreground">{selectedExercise.description}</p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-mono text-muted-foreground mr-2">
               {userConnections.length}/{selectedExercise.correctConnections.length}
             </span>
             <button
@@ -352,6 +352,15 @@ const WiringExercise = () => {
               <HelpCircle className="w-4 h-4" />
             </button>
             <button
+              onClick={() => { setUserConnections(prev => prev.slice(0, -1)); setResults(null); soundEngine.multimeterClick(); }}
+              disabled={userConnections.length === 0}
+              className="p-1.5 rounded bg-secondary text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              aria-label="Son bağlantıyı geri al"
+              title="Son bağlantıyı geri al"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
               onClick={() => { setUserConnections([]); setResults(null); }}
               className="p-1.5 rounded bg-secondary text-muted-foreground hover:text-foreground transition-colors"
               title="Sıfırla"
@@ -360,7 +369,7 @@ const WiringExercise = () => {
             </button>
             <button
               onClick={() => { setSelectedExercise(null); setResults(null); setUserConnections([]); setIsOpen(true); }}
-              className="px-3 py-1.5 rounded text-xs font-mono bg-secondary text-muted-foreground hover:text-foreground transition-colors"
+              className="px-3 py-1.5 rounded text-xs font-mono bg-secondary text-muted-foreground hover:text-foreground transition-colors ml-2"
             >
               GERİ
             </button>
@@ -368,7 +377,20 @@ const WiringExercise = () => {
         </div>
 
         {/* Wiring Canvas */}
-        <div className="flex-1 p-4">
+        <div className="flex-1 p-4 relative">
+          <AnimatePresence>
+            {userConnections.length === 0 && !dragging && !results && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="absolute top-8 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-2 rounded-full text-xs font-bold shadow-lg flex items-center gap-2 pointer-events-none z-10"
+              >
+                <Cable className="w-4 h-4" />
+                Başlamak için bir terminale basılı tut ve karşıya sürükle
+              </motion.div>
+            )}
+          </AnimatePresence>
           <svg
             ref={svgRef}
             viewBox="0 0 600 320"
@@ -588,8 +610,8 @@ const WiringExercise = () => {
                 <CheckCircle2 className="w-4 h-4" />
                 KONTROL ET
               </button>
-              <div className="text-[10px] text-muted-foreground">
-                Terminalden terminale sürükle · Tıkla: bağlantı kaldır
+              <div className="text-[11px] text-muted-foreground font-medium">
+                <span className="text-foreground font-bold">Kullanım:</span> Bir terminale basılı tut ve karşıya sürükle · Tıkla: tek bağlantıyı sil
               </div>
             </div>
           )}

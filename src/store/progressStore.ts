@@ -23,6 +23,7 @@ export const MODULES: Module[] = [
   { id: 'troubleshoot', title: 'Sorun Giderme', description: 'Sorun giderme akışlarını takip et', path: '/troubleshoot', category: 'reference', badge: 'Sorun Çözücü', badgeIcon: '🧩' },
   { id: 'encyclopedia', title: 'Ansiklopedi', description: 'Bileşen ansiklopedisini incele', path: '/encyclopedia', category: 'reference', badge: 'Bilgi Deposu', badgeIcon: '📚' },
   { id: 'inspection', title: 'Denetim', description: 'Periyodik kontrol listesini öğren', path: '/inspection', category: 'reference', badge: 'Denetçi', badgeIcon: '🛡️' },
+  { id: 'buffer-lab', title: 'Tampon Laboratuvarı', description: 'Tampon animasyonunda hız ve enerji ilişkisini incele', path: '/learn/buffer', category: 'education', badge: 'Enerji Modellemesi', badgeIcon: '🧮' },
   { id: 'learn', title: 'Öğrenme Merkezi', description: 'Senaryo bazlı eğitim', path: '/learn', category: 'education', badge: 'Öğrenci', badgeIcon: '🎓' },
 ];
 

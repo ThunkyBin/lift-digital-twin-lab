@@ -1,5 +1,5 @@
 import { useElevatorStore } from '@/store/elevatorStore';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { ChevronDown, Gauge } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -15,7 +15,7 @@ const SpeedSelector = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const speeds = speedOptions[elevatorType] || [1.0, 1.6];
+  const speeds = useMemo(() => speedOptions[elevatorType] || [1.0, 1.6], [elevatorType]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -30,7 +30,7 @@ const SpeedSelector = () => {
     if (!speeds.includes(ratedSpeed)) {
       setRatedSpeed(speeds[Math.floor(speeds.length / 2)]);
     }
-  }, [elevatorType]);
+  }, [ratedSpeed, setRatedSpeed, speeds]);
 
   return (
     <div ref={ref} className="relative">

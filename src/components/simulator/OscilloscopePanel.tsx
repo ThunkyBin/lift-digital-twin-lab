@@ -183,7 +183,11 @@ const OscilloscopePanel = () => {
         const t = now + (x / w) * timebase * gridDivX;
         const val = channel.normalGen(t, freq);
         const y = centerY - val * scale;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        if (x === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
       }
       ctx.stroke();
       ctx.globalAlpha = 1;
@@ -199,7 +203,11 @@ const OscilloscopePanel = () => {
           const t = now + (x / w) * timebase * gridDivX;
           const val = channel.faultGen(t, freq, activeFaultId);
           const y = centerY - val * scale;
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          if (x === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
         }
         ctx.stroke();
         ctx.shadowBlur = 0;

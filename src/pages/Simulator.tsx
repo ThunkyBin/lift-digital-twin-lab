@@ -1,7 +1,6 @@
 import Header from '@/components/layout/Header';
 import ModuleCompleteButton from '@/components/progress/ModuleCompleteButton';
 import { useI18n } from '@/lib/i18n';
-import ElevatorScene from '@/components/simulator/ElevatorScene';
 import ComponentTree from '@/components/simulator/ComponentTree';
 import InfoPanel from '@/components/simulator/InfoPanel';
 import SafetyChainPanel from '@/components/simulator/SafetyChainPanel';
@@ -15,12 +14,16 @@ import ElevatorTypeSelector from '@/components/simulator/ElevatorTypeSelector';
 import OscilloscopePanel from '@/components/simulator/OscilloscopePanel';
 import { useElevatorStore } from '@/store/elevatorStore';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { soundEngine } from '@/lib/soundEngine';
+
+const ElevatorScene = lazy(() => import('@/components/simulator/ElevatorScene'));
+const ElevatorJourneyAnimation = lazy(() => import('@/components/simulator/ElevatorJourneyAnimation'));
 
 const Simulator = () => {
   const { infoPanelOpen, viewMode, setViewMode, tickAnimation } = useElevatorStore();
   const [showOscilloscope, setShowOscilloscope] = useState(false);
+  const [showJourney, setShowJourney] = useState(false);
   const { t } = useI18n();
 
   // Animation loop
@@ -75,9 +78,12 @@ const Simulator = () => {
             ]).map(v => (
               <button
                 key={v.key}
-                onClick={() => setViewMode(v.key)}
+                onClick={() => {
+                  setShowJourney(false);
+                  setViewMode(v.key);
+                }}
                 className={`px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-colors ${
-                  viewMode === v.key
+                  !showJourney && viewMode === v.key
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                 }`}
@@ -87,9 +93,21 @@ const Simulator = () => {
             ))}
             <div className="w-px h-5 bg-border mx-1" />
             <button
-              onClick={() => setShowOscilloscope(!showOscilloscope)}
+              type="button"
+              aria-pressed={showJourney}
+              onClick={() => setShowJourney((value) => !value)}
               className={`px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-colors ${
-                showOscilloscope
+                showJourney ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
+              }`}
+            >
+              Yolculuk animasyonu
+            </button>
+            <button
+              disabled={showJourney}
+              aria-pressed={showOscilloscope && !showJourney}
+              onClick={() => setShowOscilloscope((value) => !value)}
+              className={`px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-colors disabled:opacity-50 ${
+                showOscilloscope && !showJourney
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
               }`}
@@ -102,24 +120,36 @@ const Simulator = () => {
           </div>
 
           <div className="flex-1 flex flex-col relative overflow-hidden">
-            <div className={`${showOscilloscope ? 'flex-1 min-h-0' : 'flex-1'} relative`}>
-              {viewMode === 'physical' && (
-                <>
-                  <ElevatorScene />
-                  <AnimationControls />
-                  <MultimeterPanel />
-                  <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
-                    Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
-                  </div>
-                </>
-              )}
-              {viewMode === 'schematic' && <CircuitSchematicView />}
-              {viewMode === 'logical' && <LogicalFlowView />}
-            </div>
-            {showOscilloscope && (
-              <div className="h-[250px] border-t border-border flex-shrink-0">
-                <OscilloscopePanel />
+            {showJourney ? (
+              <div className="flex-1 overflow-y-auto p-4">
+                <Suspense fallback={<p role="status">Yolculuk animasyonu yükleniyor…</p>}>
+                  <ElevatorJourneyAnimation />
+                </Suspense>
               </div>
+            ) : (
+              <>
+                <div className={`${showOscilloscope ? 'flex-1 min-h-0' : 'flex-1'} relative`}>
+                  {viewMode === 'physical' && (
+                    <>
+                      <Suspense fallback={<p className="p-4" role="status">3B sahne yükleniyor…</p>}>
+                        <ElevatorScene />
+                      </Suspense>
+                      <AnimationControls />
+                      <MultimeterPanel />
+                      <div className="absolute bottom-3 left-3 text-[10px] font-mono text-muted-foreground bg-card/80 backdrop-blur-sm px-2 py-1 rounded border border-border">
+                        Fare: Döndür • Scroll: Yakınlaştır • Sağ tık: Kaydır
+                      </div>
+                    </>
+                  )}
+                  {viewMode === 'schematic' && <CircuitSchematicView />}
+                  {viewMode === 'logical' && <LogicalFlowView />}
+                </div>
+                {showOscilloscope && (
+                  <div className="h-[250px] border-t border-border flex-shrink-0">
+                    <OscilloscopePanel />
+                  </div>
+                )}
+              </>
             )}
           </div>
           <StatusBar />
